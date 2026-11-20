@@ -1293,7 +1293,9 @@ class WorkspaceManager: ObservableObject {
             }
             self.knownWorkspaceRefIds = ids
         }
-        addWorkspace(workingDirectory: initialWorkingDirectory)
+        // c12: a window opens on one terminal, in the home directory unless
+        // a directory was given; no welcome quad and no default grid.
+        addWorkspace(workingDirectory: initialWorkingDirectory ?? NSHomeDirectory(), autoWelcomeIfNeeded: false)
         observers.append(NotificationCenter.default.addObserver(
             forName: .ghosttyDidSetTitle,
             object: nil,
