@@ -70,7 +70,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
             ink: dark ? "#E6E6E6" : "#1F1F1F",
             muted: dark ? "#8C8C8C" : "#6E6E6E",
             edge: dark ? "#4A4A4A" : "#C4C4C4",
-            accent: cmuxAccentNSColor().hexString(),
+            accent: cmuxAccentNSColor(for: colorScheme).hexString(),
             surface: dark ? "#262626" : "#FFFFFF"
         )
         return SidebarGraphPayload(
@@ -83,7 +83,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
 }
 
 /// Rebuilds the payload when anything the graph draws changes: the window's
-/// workspaces, groups, root order and selection, and each workspace's title,
+/// workspaces (whose order is the root order), groups and selection, and each workspace's title,
 /// colour and group. Coalesced to one rebuild per run-loop turn.
 @MainActor
 final class SidebarGraphModel: ObservableObject {
@@ -109,7 +109,6 @@ final class SidebarGraphModel: ObservableObject {
             }
             .store(in: &managerSubscriptions)
         manager.$workspaceGroups.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
-        manager.$workspaceRootOrder.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         manager.$storedSelectedWorkspaceId.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
     }
 

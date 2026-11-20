@@ -8536,8 +8536,8 @@ struct WorkspaceSidebar: View {
     @StateObject private var dragFailsafeMonitor = SidebarDragFailsafeMonitor()
     @StateObject private var horizontalScrollMonitor = SidebarHorizontalScrollWorkspaceMonitor()
     @StateObject private var groupCoordinator = WorkspaceGroupSidebarCoordinator()
-    @State private var showingNewGroup = false
-    @State private var newGroupFocusTarget: WorkspaceGroupEditorFocusTarget?
+    /// c12: the sidebar shows the group and workspace graph instead of the list.
+    @AppStorage(SidebarGraphSettings.showGraphKey) private var showsSidebarGraph = false
     @State private var draggedGroupId: UUID?
     @State private var draggedWorkspaceId: UUID?
     @State private var dropIndicator: SidebarDropIndicator?
@@ -8700,7 +8700,7 @@ struct WorkspaceSidebar: View {
                             Spacer()
                                 .frame(height: sidebarTopReservedHeight + firstRowTopInset)
 
-                            groupControls
+                            viewControls
 
                             // Eager stacks, never LazyVStack. Cards differ widely in
                             // height, and a lazy stack estimates the unbuilt ones:
@@ -8715,7 +8715,10 @@ struct WorkspaceSidebar: View {
                             // row bodies, but `workspaceRow`'s input work now runs
                             // for every card on each sidebar evaluation.
                             Group {
-                                if compact {
+                                if showsSidebarGraph {
+                                    sidebarGraph(height: max(200, proxy.size.height - sidebarTopReservedHeight
+                                        - firstRowTopInset - 30 - 16))
+                                } else if compact {
                                     VStack(spacing: tabRowSpacing) {
                                         let columns = SidebarLayoutPolicy.columns(width: Double(proxy.size.width),
                                                                                   scale: Double(chromeTokens.multiplier))
@@ -8960,17 +8963,23 @@ struct WorkspaceSidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var groupControls: some View {
-        Button {
-            newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
-            showingNewGroup = true
+    /// c12: Toggle View, which swaps the group and workspace list for its
+    /// graph and back. While a workspace is dragged it is the Move to
+    /// Ungrouped drop target, as New Group was. New Group is a title bar
+    /// button now (TitlebarControlsView).
+    private var viewControls: some View {
+        let dragging = draggedWorkspaceId != nil
+        let icon = dragging ? "tray.and.arrow.down" : (showsSidebarGraph ? "list.bullet" : "point.3.connected.trianglepath.dotted")
+        return Button {
+            guard !dragging else { return }
+            showsSidebarGraph.toggle()
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: draggedWorkspaceId == nil ? "folder.badge.plus" : "tray.and.arrow.down")
+                Image(systemName: icon)
                     .frame(width: 18)
-                Text(draggedWorkspaceId == nil
-                    ? String(localized: "workspaceGroup.new", defaultValue: "New Group")
-                    : String(localized: "workspaceGroup.drop.ungroup", defaultValue: "Move to Ungrouped"))
+                Text(dragging
+                    ? String(localized: "workspaceGroup.drop.ungroup", defaultValue: "Move to Ungrouped")
+                    : String(localized: "sidebar.toggleView", defaultValue: "Toggle View"))
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -8980,7 +8989,10 @@ struct WorkspaceSidebar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("WorkspaceGroupNew")
+        .accessibilityIdentifier("SidebarToggleView")
+        .accessibilityLabel(showsSidebarGraph
+            ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
+            : String(localized: "sidebar.toggleView.showGraph", defaultValue: "Show Workspace Graph"))
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
         .overlay {
             if draggedWorkspaceId != nil, let indicator = dropIndicator,
@@ -8994,22 +9006,36 @@ struct WorkspaceSidebar: View {
             selectedWorkspaceIds: $selectedWorkspaceIds, lastSidebarSelectionIndex: $lastSidebarSelectionIndex,
             targetRowHeight: nil, dragAutoScrollController: dragAutoScrollController, dropIndicator: $dropIndicator
         ))
-        .contextMenu {
-            Button(String(localized: "workspaceGroup.new", defaultValue: "New Group")) {
-                newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
-                showingNewGroup = true
+        .padding(.horizontal, 6)
+    }
+
+    /// c12: the graph in the list's place. A workspace click selects it as a
+    /// card click does; a group click focuses it as its header does.
+    private func sidebarGraph(height: CGFloat) -> some View {
+        SidebarGraphView(
+            workspaceManager: workspaceManager,
+            onSelectWorkspace: { id in
+                guard let workspace = workspaceManager.workspaces.first(where: { $0.id == id }) else { return }
+                let wasSelected = workspaceManager.selectedWorkspaceId == id
+                selectedWorkspaceIds = [id]
+                lastSidebarSelectionIndex = workspaceManager.workspaces.firstIndex { $0.id == id }
+                SocketCommandContext.withContext(nil) { workspaceManager.selectWorkspace(workspace, cause: "sidebar") }
+                if wasSelected {
+                    workspaceManager.dismissNotificationOnDirectInteraction(
+                        workspaceId: id,
+                        surfaceId: workspaceManager.focusedSurfaceId(for: id)
+                    )
+                }
+                selection = .tabs
+            },
+            onSelectGroup: { id in
+                guard let selected = try? SocketCommandContext.withContext(nil, { try workspaceManager.withWorkspaceSelectionCause("sidebar") { try workspaceManager.focusWorkspaceGroup(id: id) } }) else { return }
+                selectedWorkspaceIds = [selected]
+                lastSidebarSelectionIndex = workspaceManager.workspaces.firstIndex { $0.id == selected }
+                selection = .tabs
             }
-        }
-        .popover(isPresented: $showingNewGroup) {
-            WorkspaceGroupNameEditor(
-                initialName: "",
-                title: String(localized: "workspaceGroup.new", defaultValue: "New Group"),
-                submitTitle: String(localized: "workspaceGroup.create", defaultValue: "Create"),
-                focusTarget: newGroupFocusTarget,
-                onSubmit: { name in _ = try workspaceManager.createWorkspaceGroup(name: name) },
-                onDismiss: { showingNewGroup = false }
-            )
-        }
+        )
+        .frame(height: height)
         .padding(.horizontal, 6)
     }
 
