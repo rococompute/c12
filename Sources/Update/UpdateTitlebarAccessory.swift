@@ -409,6 +409,9 @@ struct TitlebarControlsView: View {
     @State private var shortcutRefreshTick = 0
     @State private var isHoveringControls = false
     @State private var isNotificationsPopoverShown = false
+    /// c12: New Group moved here from the top of the sidebar.
+    @State private var showingNewGroup = false
+    @State private var newGroupFocusTarget: WorkspaceGroupEditorFocusTarget?
     @StateObject private var modifierKeyMonitor = TitlebarShortcutHintModifierMonitor()
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.colorScheme) private var colorScheme
@@ -421,24 +424,38 @@ struct TitlebarControlsView: View {
     @State private var hostWindowId: UUID?
     private let titlebarHintBaseXShift: CGFloat = -10
 
+    /// The workspace manager of the window these controls sit in, else the
+    /// active window's.
+    private var newGroupWorkspaceManager: WorkspaceManager? {
+        if let hostWindowId, let manager = AppDelegate.shared?.workspaceManagerFor(windowId: hostWindowId) {
+            return manager
+        }
+        return AppDelegate.shared?.workspaceManager
+    }
+
     private var windowThemeName: String? {
         if let environmentWindowThemeName { return environmentWindowThemeName }
         return hostWindowId.flatMap { windowAttributes.themeName(for: $0) }
     }
 
+    /// The title bar's buttons in order; a slot's raw value is its position.
     private enum HintSlot: Int, CaseIterable {
         case toggleSidebar
         case showNotifications
+        case newGroup
         case newTab
         case historyBack
         case historyForward
 
-        var action: KeyboardShortcutSettings.Action {
+        /// The shortcut a slot's hint shows; New Group has none.
+        var action: KeyboardShortcutSettings.Action? {
             switch self {
             case .toggleSidebar:
                 return .toggleSidebar
             case .showNotifications:
                 return .showNotifications
+            case .newGroup:
+                return nil
             case .newTab:
                 return .newWorkspace
             case .historyBack:
@@ -577,6 +594,33 @@ struct TitlebarControlsView: View {
 
             TitlebarControlButton(config: config, cornerRadius: buttonRadius, action: {
                 #if DEBUG
+                dlog("titlebar.newGroup")
+                #endif
+                newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
+                showingNewGroup = true
+            }) {
+                iconLabel(systemName: "folder.badge.plus", config: config, radius: buttonRadius)
+            }
+            .foregroundStyle(controlForeground(config: config, theme: theme))
+            .accessibilityIdentifier("titlebarControl.newGroup")
+            .accessibilityLabel(String(localized: "titlebar.newGroup.accessibilityLabel", defaultValue: "New Group"))
+            .help(String(localized: "workspaceGroup.new", defaultValue: "New Group"))
+            .popover(isPresented: $showingNewGroup, arrowEdge: .bottom) {
+                WorkspaceGroupNameEditor(
+                    initialName: "",
+                    title: String(localized: "workspaceGroup.new", defaultValue: "New Group"),
+                    submitTitle: String(localized: "workspaceGroup.create", defaultValue: "Create"),
+                    focusTarget: newGroupFocusTarget,
+                    onSubmit: { name in
+                        guard let manager = newGroupWorkspaceManager else { return }
+                        _ = try manager.createWorkspaceGroup(name: name)
+                    },
+                    onDismiss: { showingNewGroup = false }
+                )
+            }
+
+            TitlebarControlButton(config: config, cornerRadius: buttonRadius, action: {
+                #if DEBUG
                 dlog("titlebar.newTab")
                 #endif
                 onNewTab()
@@ -691,7 +735,8 @@ struct TitlebarControlsView: View {
         guard shouldShowTitlebarShortcutHints else { return [] }
 
         return HintSlot.allCases.compactMap { slot in
-            let shortcut = KeyboardShortcutSettings.shortcut(for: slot.action)
+            guard let action = slot.action else { return nil }
+            let shortcut = KeyboardShortcutSettings.shortcut(for: action)
             guard shortcut.command else { return nil }
 
             let width = titlebarHintWidth(for: shortcut, config: config)
@@ -701,7 +746,7 @@ struct TitlebarControlsView: View {
                 + TitlebarControlsStyleConfig.hintRightSafetyShift
                 + titlebarHintBaseXShift
             let index = slot.rawValue
-            return (slot.action, shortcut, width, (rightEdge - width)...rightEdge, wrapsRows ? index / 3 : 0)
+            return (action, shortcut, width, (rightEdge - width)...rightEdge, wrapsRows ? index / 3 : 0)
         }
     }
 
