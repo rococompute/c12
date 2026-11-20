@@ -63,7 +63,6 @@ final class AgoraIntegration {
     private func groupManager() -> WorkspaceManager? {
         let all = managers
         if let group = bindings.group, let owner = all.first(where: { $0.workspaceGroups.contains { $0.id == group } }) {
-            try? owner.setWorkspaceGroupBottomAnchored(id: group)
             presentedGroup = true; return owner
         }
         // Native session descriptors are authoritative if the preferences
@@ -75,7 +74,6 @@ final class AgoraIntegration {
                         (panel as? TerminalPanel)?.agoraObserver?.root == configuration.stateDirectory.path
                     }
                 }), let group = workspace.groupId, owner.workspaceGroups.contains(where: { $0.id == group }) {
-                    try? owner.setWorkspaceGroupBottomAnchored(id: group)
                     bindings.group = group; presentedGroup = true; save(); return owner
                 }
             }
@@ -84,7 +82,6 @@ final class AgoraIntegration {
         guard !presentedGroup, let owner = all.first else { return nil }
         do {
             let group = try owner.createWorkspaceGroup(name: String(localized: "agora.group.name", defaultValue: "Agora"))
-            try owner.setWorkspaceGroupBottomAnchored(id: group.id)
             bindings.group = group.id; presentedGroup = true; save()
             return owner
         } catch { NSLog("Agora group: %@", String(describing: error)); return nil }
