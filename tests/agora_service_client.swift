@@ -23,7 +23,8 @@ struct AgoraClientChecks {
                                   "runs":[["id":"calc", "state":["stopped"], "participants":[["name":"codex-1","provider":"codex"],["name":"pi-1","provider":"pi"]]]]]
         let data = try JSONSerialization.data(withJSONObject: value)
         let snapshot = try AgoraServiceSnapshot.decode(data, configuration: config)
-        check("retained participants become workspace views", snapshot.views.count == 4)
+        check("a retained market has one workspace rather than a workspace per participant", snapshot.views.count == 2)
+        check("market plan has a stable native Markdown path", snapshot.planURL(for: snapshot.runs[0]).path == state.appendingPathComponent("runtime/calc/plan.md").path)
         check("view keys are stable across decoding", snapshot.views.map(\.observer.key) == (try! AgoraServiceSnapshot.decode(data, configuration: config)).views.map(\.observer.key))
         check("viewing stopped runs does not produce a start command", snapshot.views.allSatisfy { !($0.observer.command(configuration: config) ?? "").contains("'start'") })
         let descriptor = snapshot.views.last!.observer
@@ -31,6 +32,15 @@ struct AgoraClientChecks {
         check("observer refuses another registry", descriptor.command(configuration: .init(executable: executable, stateDirectory: root)) == nil)
         check("observer rejects traversal IDs", AgoraObserverDescriptor(root: state.path, market: "../escape", participant: nil).command(configuration: config) == nil)
         check("observer rejects malformed root observer", AgoraObserverDescriptor(root: state.path, market: nil, participant: "agent").command(configuration: config) == nil)
+        let agent = AgoraObserverDescriptor(root: state.path, market: "calc", participant: "codex-1", stream: .agent)
+        let node = AgoraObserverDescriptor(root: state.path, market: "calc", participant: "codex-1", stream: .node)
+        check("agent and coordinator tabs have distinct stable identities", agent.key != node.key)
+        check("agent tab follows only the coding-agent stream", agent.command(configuration: config)!.contains("'--agent'"))
+        check("Pantheon tab follows only the coordinator stream", node.command(configuration: config)!.contains("'--node'"))
+        check("stream selection survives native restoration", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(node)) == node)
+        let legacy = Data("{\"root\":\"\(state.path)\",\"market\":\"calc\",\"participant\":\"codex-1\"}".utf8)
+        check("legacy observer descriptors still decode", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: legacy).stream == nil)
+        check("a stream requires a participant", AgoraObserverDescriptor(root: state.path, market: "calc", participant: nil, stream: .node).command(configuration: config) == nil)
         var bad = value; bad["version"] = 2
         check("unknown catalog versions are rejected", (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: bad), configuration: config)) == nil)
         bad = value; bad["root"] = root.path

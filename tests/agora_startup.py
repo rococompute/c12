@@ -116,13 +116,20 @@ def groups():
 
 def group_ready():
     result = groups()
-    return result[0] if len(result) == 1 and result[0]["member_count"] == 4 else None
+    return result[0] if len(result) == 1 and result[0]["member_count"] == 2 else None
 
 def alpha_workspace():
-    return next(w for w in rpc("workspace.list")["workspaces"] if w["title"] == "retained / alpha")
+    return next(w for w in rpc("workspace.list")["workspaces"] if w["title"] == "retained")
+
+def alpha_panel(node=False):
+    panels = rpc("panel.list", workspace_id=alpha_workspace()["id"])["panels"]
+    return next(p for p in panels if p["title"] == ("alpha / Pantheon" if node else "alpha"))
+
+def market_tree():
+    return rpc("system.tree", workspace_id=alpha_workspace()["id"])["windows"][0]["workspaces"][0]
 
 def has_text(text):
-    result = rpc("panel.read_text", workspace_id=alpha_workspace()["id"], scrollback=True)
+    result = rpc("panel.read_text", workspace_id=alpha_workspace()["id"], panel_id=alpha_panel()["id"], scrollback=True)
     return text in json.dumps(result)
 
 try:
@@ -140,12 +147,12 @@ try:
     run("git", "init", "-q", cwd=seed); run("git", "add", ".", cwd=seed)
     run("git", "-c", "user.name=Agora", "-c", "user.email=agora@localhost", "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture", cwd=seed)
     cli("init")
-    cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--participant", "alpha=sh", "--participant", "beta=sh")
+    cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--participant", "alpha=sh", "--participant", "beta=sh", "--participant", "gamma=sh", "--participant", "delta=sh")
     cli("market", "start", "retained", "--no-agents")
     cli("market", "stop", "retained")
     launch(False)
     group = wait(group_ready)
-    check("C12 automatically creates the Agora group and four retained-run views", True)
+    check("C12 creates the Agora group with a backend and one combined market workspace", True)
     check("C12 gets or creates a live Agora service", json.loads(cli("service", "snapshot", "--json"))["service"]["running"])
     service = folder / "state/service.json"
     pid = json.loads(service.read_text())["pid"]
@@ -159,11 +166,33 @@ try:
     service_panels = rpc("panel.list", workspace_id=backend["id"])["panels"]
     check("service terminal is named Agora service", len(service_panels) == 1 and service_panels[0]["title"] == "Agora service")
     check("restoring Agora views does not steal the selected workspace", not any(w["selected"] and w["id"] in group["member_workspace_ids"] for w in workspaces))
+    tree = market_tree()
+    areas = tree["areas"]
+    markdown_areas = [a for a in areas if len(a["panels"]) == 1 and a["panels"][0]["type"] == "markdown"]
+    check("market has a native Markdown plan on the left half", len(markdown_areas) == 1 and markdown_areas[0]["layout"]["split_path"] == ["H:left"])
+    plan_panel = markdown_areas[0]["panels"][0]
+    check("plan viewer binds plan.md rather than HTML", plan_panel["file_path"] == str(folder / "state/runtime/retained/plan.md"))
+    agent_areas = [a for a in areas if a not in markdown_areas]
+    check("four participants form a grid in the right half", len(agent_areas) == 4 and all(a["layout"]["split_path"][0] == "H:right" for a in agent_areas))
+    expected_paths = {"alpha": ["H:right", "H:left", "V:top"], "beta": ["H:right", "H:right", "V:top"],
+                      "gamma": ["H:right", "H:left", "V:bottom"], "delta": ["H:right", "H:right", "V:bottom"]}
+    check("participant placement matches cmux's two-row layout", all(a["layout"]["split_path"] == expected_paths[a["panels"][0]["title"]] for a in agent_areas))
+    for area in agent_areas:
+        tabs = area["panels"]
+        check("agent pane has agent first, Pantheon node second, with agent selected: " + tabs[0]["title"],
+              len(tabs) == 2 and tabs[0]["type"] == tabs[1]["type"] == "terminal" and tabs[1]["title"] == tabs[0]["title"] + " / Pantheon" and tabs[0]["selected"] and not tabs[1]["selected"])
+    original_panel_ids = {p["id"] for a in areas for p in a["panels"]}
     runtime = folder / "state/runtime/retained"
+    wait(lambda: "Preserve README.md." in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
+    check("Markdown viewer reads actual plan content", True)
     log = runtime / "logs/worker-alpha.log"
     log.write_text("AGORA_FIRST_OBSERVATION\n")
     wait(lambda: has_text("AGORA_FIRST_OBSERVATION"))
-    check("agent workspace actually follows retained output", True)
+    check("agent tab actually follows retained output", True)
+    (runtime / "GOAL.md").write_text("Preserve README.md.\n\nAGORA_UPDATED_PLAN\n")
+    cli("service", "once", "retained")
+    wait(lambda: "AGORA_UPDATED_PLAN" in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
+    check("Agora refresh reaches the native Markdown file watcher", True)
     time.sleep(11)
     check("repeated discovery does not duplicate workspaces", group_ready()["member_workspace_ids"] == group["member_workspace_ids"])
     check("repeated discovery does not add home workspaces", len(rpc("workspace.list")["workspaces"]) == len(workspaces))
@@ -183,6 +212,9 @@ try:
     with log.open("a") as stream: stream.write("AGORA_AFTER_RESTORE\n")
     wait(lambda: has_text("AGORA_AFTER_RESTORE"))
     check("restored observer terminals reattach to output", True)
+    restored_tree = market_tree()
+    check("native restore preserves every market panel and tab ID", {p["id"] for a in restored_tree["areas"] for p in a["panels"]} == original_panel_ids)
+    check("native restore preserves the five-area market layout", len(restored_tree["areas"]) == 5)
     check("retained stopped markets remain stopped", not list((runtime / "processes").glob("*.json")))
 finally:
     if process is not None:

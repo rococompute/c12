@@ -1,4 +1,5 @@
 import AppKit
+import Bonsplit
 
 /// C12 is a view of Agora-owned runs. Neither UI restore nor closing a view
 /// starts/stops a market or changes its participants' lifecycle.
@@ -122,29 +123,119 @@ final class AgoraIntegration {
         let all = managers
         for view in snapshot.views {
             let key = view.observer.key
+            let run = snapshot.runs.first { $0.id == view.observer.market }
+            let planPath = run.map { snapshot.planURL(for: $0).path }
             if let existing = bindings.workspaces[key],
                let workspace = all.lazy.flatMap(\.workspaces).first(where: { $0.id == existing }) {
                 setServiceTitles(in: workspace, observer: view.observer)
+                if let run, let planPath { upgradeMarket(workspace, run: run, planPath: planPath) }
                 seen.insert(key); continue
             }
             if let restored = all.lazy.flatMap(\.workspaces).first(where: { workspace in
-                workspace.panels.values.contains { ($0 as? TerminalPanel)?.agoraObserver == view.observer }
+                workspace.panels.values.contains { panel in
+                    if let terminal = panel as? TerminalPanel, let observer = terminal.agoraObserver {
+                        return observer == view.observer ||
+                            (run != nil && observer.root == snapshot.root && observer.market == run?.id && observer.stream != nil)
+                    }
+                    return planPath != nil && (panel as? MarkdownPanel)?.filePath == planPath
+                }
             }) {
                 setServiceTitles(in: restored, observer: view.observer)
+                if let run, let planPath { upgradeMarket(restored, run: run, planPath: planPath) }
                 bindings.workspaces[key] = restored.id; seen.insert(key); save(); continue
             }
             // A user-closed view stays closed until the next app launch.
-            guard !seen.contains(key), let command = view.observer.command(configuration: configuration) else { continue }
+            let firstObserver = run?.participants.first.map {
+                AgoraObserverDescriptor(root: snapshot.root, market: run?.id, participant: $0.name, stream: .agent)
+            } ?? view.observer
+            guard !seen.contains(key), let command = firstObserver.command(configuration: configuration) else { continue }
             let workspace = owner.addWorkspace(workingDirectory: configuration.executable.deletingLastPathComponent().path,
                                                initialTerminalCommand: command, select: false,
                                                eagerLoadTerminal: true, autoWelcomeIfNeeded: false)
             workspace.setCustomTitle(view.observer.market == nil ? String(localized: "agora.backend.title", defaultValue: "Agora backend") : view.title)
             workspace.groupId = group
-            workspace.focusedTerminalPanel?.agoraObserver = view.observer
+            workspace.focusedTerminalPanel?.agoraObserver = firstObserver
+            if let run, let planPath { configureMarket(workspace, run: run, planPath: planPath, firstAgentReady: true) }
             setServiceTitles(in: workspace, observer: view.observer)
             bindings.workspaces[key] = workspace.id
             seen.insert(key)
             save()
         }
+        // Older versions made a workspace per participant. Retire only untouched
+        // observer-only views, after the market's combined view exists. User
+        // workspaces, added panels and the selected workspace are left alone.
+        for manager in managers {
+            for workspace in manager.workspaces where workspace.id != manager.selectedWorkspaceId && workspace.panels.count == 1 {
+                guard let terminal = workspace.panels.values.first as? TerminalPanel,
+                      let observer = terminal.agoraObserver, observer.root == snapshot.root,
+                      let market = observer.market, let participant = observer.participant, observer.stream == nil,
+                      workspace.groupId == bindings.group, workspace.customTitle == market + " / " + participant,
+                      let combined = bindings.workspaces["market/" + market], combined != workspace.id,
+                      managers.contains(where: { $0.workspaces.contains(where: { $0.id == combined }) }) else { continue }
+                manager.closeWorkspace(workspace)
+                bindings.workspaces.removeValue(forKey: observer.key)
+            }
+        }
+        save()
+    }
+
+    private func upgradeMarket(_ workspace: Workspace, run: AgoraServiceSnapshot.Run, planPath: String) {
+        // Native panel descriptors survive even when the preference cache did
+        // not. A user's closed tabs and rearranged splits are not rebuilt on polls.
+        let legacy = AgoraObserverDescriptor(root: configuration.stateDirectory.path, market: run.id, participant: nil)
+        guard workspace.panels.count == 1,
+              let terminal = workspace.panels.values.first as? TerminalPanel,
+              terminal.agoraObserver == legacy else { return }
+        configureMarket(workspace, run: run, planPath: planPath, firstAgentReady: false)
+    }
+
+    private func configureMarket(_ workspace: Workspace, run: AgoraServiceSnapshot.Run, planPath: String, firstAgentReady: Bool) {
+        guard var anchor = workspace.panels.values.compactMap({ $0 as? TerminalPanel }).first,
+              let first = run.participants.first else { return }
+        if !firstAgentReady {
+            guard let pane = workspace.paneId(forPanelId: anchor.id),
+                  let command = observer(run, first, .agent).command(configuration: configuration),
+                  let replacement = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { return }
+            let previous = anchor
+            anchor = replacement
+            _ = workspace.closePanel(previous.id, force: true)
+        }
+        guard workspace.newMarkdownSplit(from: anchor.id, orientation: .horizontal,
+                                         insertFirst: true, filePath: planPath, focus: false) != nil else { return }
+        arrangeParticipants(in: workspace, run: run, anchor: anchor)
+    }
+
+    private func observer(_ run: AgoraServiceSnapshot.Run, _ participant: AgoraServiceSnapshot.Participant,
+                          _ stream: AgoraObserverDescriptor.Stream) -> AgoraObserverDescriptor {
+        .init(root: configuration.stateDirectory.path, market: run.id, participant: participant.name, stream: stream)
+    }
+
+    private func arrangeParticipants(in workspace: Workspace, run: AgoraServiceSnapshot.Run, anchor: TerminalPanel) {
+        // Match pantheon-cmux's layout_plan: fill the top row left to right,
+        // then split below each corresponding top cell for the bottom row.
+        let columns = (run.participants.count + 1) / 2
+        var tops = [TerminalPanel]()
+        for (index, participant) in run.participants.enumerated() {
+            let agent: TerminalPanel
+            if index == 0 { agent = anchor }
+            else {
+                let source = index < columns ? tops.last! : tops[index - columns]
+                guard let command = observer(run, participant, .agent).command(configuration: configuration),
+                      let panel = workspace.newTerminalSplit(from: source.id,
+                          orientation: index < columns ? .horizontal : .vertical,
+                          focus: false, initialCommand: command) else { return }
+                agent = panel
+            }
+            if index < columns { tops.append(agent) }
+            agent.agoraObserver = observer(run, participant, .agent)
+            workspace.setPanelCustomTitle(panelId: agent.id, title: participant.name)
+            guard let pane = workspace.paneId(forPanelId: agent.id),
+                  let command = observer(run, participant, .node).command(configuration: configuration),
+                  let node = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { return }
+            node.agoraObserver = observer(run, participant, .node)
+            workspace.setPanelCustomTitle(panelId: node.id, title: participant.name + " / Pantheon")
+            if let tab = workspace.bonsplitTabIdFromTabId(agent.id) { workspace.bonsplitController.selectTab(tab) }
+        }
+        if let tab = workspace.bonsplitTabIdFromTabId(anchor.id) { workspace.bonsplitController.selectTab(tab) }
     }
 }

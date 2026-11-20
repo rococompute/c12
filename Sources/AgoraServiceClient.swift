@@ -45,6 +45,8 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
     let root: String
     let market: String?
     let participant: String?
+    enum Stream: String, Codable, Sendable { case agent, node }
+    var stream: Stream? = nil
 
     static func validID(_ value: String) -> Bool {
         let bytes = Array(value.utf8)
@@ -53,7 +55,8 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
     }
     var key: String {
         guard let market else { return "overview" }
-        return participant.map { "market/\(market)/participant/\($0)" } ?? "market/\(market)"
+        let base = participant.map { "market/\(market)/participant/\($0)" } ?? "market/\(market)"
+        return stream.map { base + "/" + $0.rawValue } ?? base
     }
     func command(configuration: AgoraServiceConfiguration?) -> String? {
         guard let configuration, configuration.stateDirectory.path == root else { return nil }
@@ -61,11 +64,13 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
             guard Self.validID(market) else { return nil }
             if let participant {
                 guard Self.validID(participant) else { return nil }
-                return configuration.command(["participant", "watch", market, participant])
+                let args = ["participant", "watch", market, participant] + (stream.map { ["--" + $0.rawValue] } ?? [])
+                return configuration.command(args)
             }
+            guard stream == nil else { return nil }
             return configuration.command(["watch", market])
         }
-        guard participant == nil else { return nil }
+        guard participant == nil, stream == nil else { return nil }
         return configuration.command(["service", "watch"])
     }
 }
@@ -98,11 +103,13 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         var result = [View(title: "Agora", observer: .init(root: root, market: nil, participant: nil))]
         for run in runs {
             result.append(View(title: run.id, observer: .init(root: root, market: run.id, participant: nil)))
-            for participant in run.participants {
-                result.append(View(title: "\(run.id) / \(participant.name)", observer: .init(root: root, market: run.id, participant: participant.name)))
-            }
         }
         return result
+    }
+
+    func planURL(for run: Run) -> URL {
+        URL(fileURLWithPath: root).appendingPathComponent("runtime", isDirectory: true)
+            .appendingPathComponent(run.id, isDirectory: true).appendingPathComponent("plan.md")
     }
 }
 
