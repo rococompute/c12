@@ -3,7 +3,7 @@
 // and panes link to their surfaces (tabs). Nothing links groups or
 // ungrouped workspaces to each other: each is its own cluster, held near
 // the middle by a weak pull. Each cluster's root is grey; descendants
-// inherit their workspace/group colour and grow toward the largest leaves.
+// inherit their workspace/group colour and grow by two units per visible edge.
 // A group's sole workspace is collapsed, linking the group to its panes.
 // The app pushes the model with
 // window.c12Graph.render(payload) and hears clicks through the "c12graph"
@@ -26,7 +26,6 @@
   var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
   var ROOT_RADIUS = 4;
   var RADIUS_STEP = 2;
-  var LEAF_RADIUS = 10;
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e" };
@@ -104,9 +103,8 @@
       node.parent = parent;
       var parentNode = parent && nodesById.get(parent);
       node.depth = parentNode ? parentNode.depth + 1 : 0;
-      node.r = Math.min(LEAF_RADIUS, ROOT_RADIUS + RADIUS_STEP * node.depth);
-      if (parentNode) parentNode.hasChildren = true;
-      else node.color = theme.muted;
+      node.r = ROOT_RADIUS + RADIUS_STEP * node.depth;
+      if (!parentNode) node.color = theme.muted;
       nodesById.set(node.id, node);
       nodes.push(node);
       if (parent) links.push({ source: parent, target: node.id, color: linkColor || null,
@@ -147,11 +145,6 @@
       } else {
         workspace(item, null, null);
       }
-    });
-    // A single-surface pane is already collapsed to a leaf. Give all leaves
-    // the same largest radius even when another branch has more tab levels.
-    nodes.forEach(function (node) {
-      if (node.parent && !node.hasChildren) node.r = LEAF_RADIUS;
     });
     return { nodes: nodes, links: links };
   }

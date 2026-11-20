@@ -9,7 +9,7 @@ import WebKit
 /// group and workspace list for this: the window as a d3 force-directed
 /// graph (`Resources/sidebar-graph`). Groups and ungrouped workspaces are
 /// separate grey roots. Descendants use the workspace/group colour and grow
-/// toward the largest leaves. A group's sole workspace is collapsed, linking
+/// one radius step per visible link. A group's sole workspace is collapsed, linking
 /// the group directly to that workspace's panes and then their surfaces (tabs).
 /// Clicking a workspace selects it, as a card click does; clicking a group
 /// focuses it, as its header does; clicking a pane or surface selects its
