@@ -37,6 +37,10 @@ svg.graph:active {
   cursor: grabbing;
 }
 
+.node {
+  cursor: grab;
+}
+
 .node.clickable {
   cursor: pointer;
 }

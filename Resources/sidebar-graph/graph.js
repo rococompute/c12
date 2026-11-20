@@ -124,8 +124,10 @@
 
     var graph = items.length ? model(payload) : { nodes: [], links: [] };
     graph.nodes.forEach(function (node, i) {
-      if (node.kind === "root") { node.fx = 0; node.fy = 0; }
       place(node, i);
+      // The window is the anchor: pinned where it is (the centre at first,
+      // or wherever it was dragged).
+      if (node.kind === "root") { node.fx = node.x; node.fy = node.y; }
       positions.set(node.id, { x: node.x, y: node.y });
     });
     var ids = new Set(graph.nodes.map(function (n) { return n.id; }));
@@ -142,7 +144,9 @@
       .data(graph.nodes, function (n) { return n.id; })
       .join(function (enter) {
         var g = enter.append("g").attr("class", "node");
-        g.append("circle");
+        // A larger, invisible target, so small dots are easy to grab.
+        g.append("circle").attr("class", "hit").attr("fill", "transparent");
+        g.append("circle").attr("class", "dot");
         g.append("text").attr("text-anchor", "middle");
         g.on("mouseenter", function (event, d) {
           d3.select(this).raise().select("text").text(d.label);
@@ -158,7 +162,9 @@
       .attr("data-id", function (d) { return d.id; })
       .classed("clickable", function (d) { return d.kind !== "root"; });
 
-    nodeSel.select("circle")
+    nodeSel.select("circle.hit")
+      .attr("r", function (d) { return Math.max(d.r + 3, 10); });
+    nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
       .attr("fill", function (d) { return d.color; })
       .attr("stroke", function (d) { return d.selected ? theme.accent : theme.surface; })
@@ -231,22 +237,24 @@
     simulation.nodes().forEach(function (d) { positions.set(d.id, { x: d.x, y: d.y }); });
   }
 
+  // Every node drags. A dropped node rejoins the layout; the window's root
+  // stays where it is dropped, since it anchors the graph.
   function drag() {
     return d3.drag()
       .clickDistance(4)
       .on("start", function (event, d) {
-        if (d.kind === "root") return;
         if (!event.active) simulation.alphaTarget(0.2).restart();
         d.fx = d.x; d.fy = d.y;
       })
       .on("drag", function (event, d) {
-        if (d.kind === "root") return;
-        d.fx = event.x; d.fy = event.y;
+        // Move it now, not on the simulation's next frame, so the dot stays
+        // under the pointer.
+        d.fx = d.x = event.x; d.fy = d.y = event.y;
+        ticked();
       })
       .on("end", function (event, d) {
-        if (d.kind === "root") return;
         if (!event.active) simulation.alphaTarget(0);
-        d.fx = null; d.fy = null;
+        if (d.kind !== "root") { d.fx = null; d.fy = null; }
       });
   }
 
