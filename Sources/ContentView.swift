@@ -8966,10 +8966,11 @@ struct WorkspaceSidebar: View {
     /// c12: Toggle View, which swaps the group and workspace list for its
     /// graph and back. While a workspace is dragged it is the Move to
     /// Ungrouped drop target, as New Group was. New Group is a title bar
-    /// button now (TitlebarControlsView).
+    /// button now (TitlebarControlsView). Its icon shows the current view:
+    /// a list for the list, a graph for the graph.
     private var viewControls: some View {
         let dragging = draggedWorkspaceId != nil
-        let icon = dragging ? "tray.and.arrow.down" : (showsSidebarGraph ? "list.bullet" : "point.3.connected.trianglepath.dotted")
+        let icon = dragging ? "tray.and.arrow.down" : (showsSidebarGraph ? "point.3.connected.trianglepath.dotted" : "list.bullet")
         return Button {
             guard !dragging else { return }
             showsSidebarGraph.toggle()
