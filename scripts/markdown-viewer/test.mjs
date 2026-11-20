@@ -36,6 +36,80 @@ try {
   assert.ok(policy.includes("default-src 'none'")&&policy.includes("img-src c11md-asset:")&&policy.includes("connect-src 'none'")&&policy.includes("object-src 'none'"));
   assert.equal(/\bfile:/.test(policy),false,'the app CSP must leave file: access to the native handler');
   scenario('served CSP limits assets to the private image scheme and excludes file access');
+  const disclosureMarkdown=`# Disclosures
+
+<details>
+<summary>Goals **status** \`code\` &amp; more</summary>
+
+Version one.
+
+<details open>
+<summary>Inner</summary>
+
+## Folded heading
+
+Hidden search needle.
+
+- [x] Done
+- [ ] Open
+
+| A | B |
+| - | - |
+| 1 | 2 |
+
+\`\`\`html
+</details>
+<summary>Literal code</summary>
+\`\`\`
+
+</details>
+
+</details>
+
+<details open><summary>Initially open</summary>
+
+Visible body.
+
+</details>
+`;
+  await load(disclosureMarkdown,'/synthetic/disclosures.md');
+  const outer=page.locator('#article > details').first(),inner=outer.locator('details');
+  assert.equal(await page.locator('#article details').count(),3);
+  assert.equal(await outer.evaluate(node=>node.open),false);
+  assert.equal(await page.locator('#article > details').nth(1).evaluate(node=>node.open),true);
+  assert.equal(await outer.locator(':scope > summary strong').textContent(),'status');
+  assert.equal(await outer.locator(':scope > summary code').textContent(),'code');
+  await outer.locator(':scope > summary').click();
+  assert.equal(await outer.evaluate(node=>node.open),true);
+  assert.equal(await inner.locator('table tbody tr').count(),1,'a nested table must not replace its disclosure container');
+  assert.equal(await inner.locator('input[type=checkbox]').count(),2);
+  assert.equal(await inner.locator('pre code').textContent(),'</details>\n<summary>Literal code</summary>');
+  await outer.locator(':scope > summary').focus();await page.keyboard.press('Enter');
+  assert.equal(await outer.evaluate(node=>node.open),false);
+  await page.keyboard.press('Space');assert.equal(await outer.evaluate(node=>node.open),true);
+  await inner.locator(':scope > summary').click();assert.equal(await inner.evaluate(node=>node.open),false);
+  await load(disclosureMarkdown.replace('Version one.','Version two.'),'/synthetic/disclosures.md',2);
+  assert.equal(await outer.evaluate(node=>node.open),true,'live body updates must retain the outer fold state');
+  assert.equal(await inner.evaluate(node=>node.open),false,'live body updates must retain nested fold state');
+  await page.evaluate(()=>window.savedDisclosure=document.querySelector('#article > details'));
+  await load(disclosureMarkdown.replace('Version one.','Version two.')+'\nUnrelated update.\n','/synthetic/disclosures.md',3);
+  assert.equal(await page.evaluate(()=>window.savedDisclosure===document.querySelector('#article > details')),true);
+  await page.evaluate(()=>{for(const detail of document.querySelectorAll('#article details'))detail.open=false;c11md.find('Hidden search needle');});
+  assert.equal(await outer.evaluate(node=>node.open),true);assert.equal(await inner.evaluate(node=>node.open),true);
+  await page.evaluate(()=>{c11md.find('');for(const detail of document.querySelectorAll('#article details'))detail.open=false;c11md.navigateFragment('folded-heading');});
+  assert.equal(await outer.evaluate(node=>node.open),true);assert.equal(await inner.evaluate(node=>node.open),true);
+  const foldedLine=disclosureMarkdown.split('\n').findIndex(line=>line==='Hidden search needle.')+1;
+  await page.evaluate(line=>{for(const detail of document.querySelectorAll('#article details'))detail.open=false;c11md.scrollToLine(line);},foldedLine);
+  assert.equal(await outer.evaluate(node=>node.open),true);assert.equal(await inner.evaluate(node=>node.open),true);
+  await load(disclosureMarkdown,'/synthetic/another-disclosure-document.md');
+  assert.equal(await outer.evaluate(node=>node.open),false,'fold state must not leak between documents');
+  await load('<details>\n<summary>Unclosed</summary>\n\nBody\n','/synthetic/unclosed-disclosure.md');
+  assert.equal(await page.locator('#article details').count(),0,'unclosed disclosure syntax remains literal');
+  await load('<details>\n<summary>Safe <img src=x onerror="window.disclosurePwned=1"></summary>\n\n<script>window.disclosurePwned=2</script>\n\n</details>\n\n<details onclick="window.disclosurePwned=3">\n<summary>Unsafe attributes</summary>\n</details>','/synthetic/hostile-disclosure.md');
+  assert.equal(await page.locator('#article details').count(),1);
+  assert.equal(await page.locator('#article script, #article img, #article [onclick], #article [onerror]').count(),0);
+  assert.equal(await page.evaluate(()=>window.disclosurePwned),undefined);
+  scenario('native disclosures: nested Markdown, keyboard toggles, live state, source navigation and inert HTML');
   for(const theme of ['light','dark'])for(const width of [560,820,1200]) {
     await page.setViewportSize({width,height:820});await settings({theme,scale:1,typeface:'serif',outlineOpen:'auto'});
     for(const file of files) {

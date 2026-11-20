@@ -142,6 +142,11 @@ input { font: inherit; color: inherit; }
 .frontmatter dd { margin: 0; color: var(--ink); }
 .prose strong { font-weight: var(--strong-w); color: var(--ink-strong); }
 .prose em { font-style: italic; }
+.prose details { margin: 0.8em 0; }
+.prose details > summary { cursor: pointer; color: var(--ink-strong); }
+.prose details > summary:focus-visible { outline: 2px solid var(--ink-dim); outline-offset: 4px; border-radius: 2px; }
+.prose details[open] > summary { margin-bottom: 0.7em; }
+.prose details > :last-child { margin-bottom: 0; }
 .prose a { color: inherit; text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .prose a:hover { color: var(--ink-strong); text-decoration-color: currentColor; }
 .prose a[href^="#"]:not(.h-anchor):not(.fn-back)::after { content: "↓"; font-family: var(--mono); font-size: 0.7em; color: var(--ink-faint); margin-left: 0.15em; text-decoration: none; display: inline-block; }

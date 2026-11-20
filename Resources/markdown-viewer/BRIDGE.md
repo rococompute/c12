@@ -186,7 +186,10 @@ outline visibility/layout, source toggles, font loading, resize and asynchronous
 Native must not restore a second scroll offset after an ordinary reload/settings
 change. New-document navigation and explicit scroll commands may move the reader.
 
-Raw HTML is disabled. Remote and unauthorized images are inert alt-text placeholders. Mermaid runs
+Raw HTML is disabled. A dedicated Markdown block rule accepts balanced
+`<details>`/`<summary>` disclosures and the optional Boolean `open` attribute;
+all output tags are renderer-generated and other HTML remains escaped.
+Remote and unauthorized images are inert alt-text placeholders. Mermaid runs
 with strict security, no document-supplied initialization/config directives,
 and sanitized SVG; hyperlinks inside diagrams are inert. CSP disallows network,
 frames, objects, forms and base tags. The host must additionally reject arbitrary

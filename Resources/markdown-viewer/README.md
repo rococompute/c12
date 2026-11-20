@@ -12,7 +12,13 @@ unchanged nodes. Token maps give source ranges. A text-character anchor and its
 viewport offset hold position through reflow; each asynchronous diagram update
 captures and restores independently. Native must keep pageZoom at 1.
 
-Raw HTML is disabled. Markdown images pass a directory-scoped URL policy and are
+Raw HTML is disabled. A first-party block parser recognizes `<details>` and
+`<summary>` disclosures, including nesting, inline Markdown in summaries, and
+Markdown bodies. Only the optional Boolean `open` attribute is supported;
+other HTML and attributes remain escaped. Fenced examples remain code.
+Disclosures use native mouse/keyboard toggling and retain their state across
+live updates to the same document. Find and source/heading navigation reveal
+folded targets. Markdown images pass a directory-scoped URL policy and are
 rewritten to `c11md-asset://doc/`; the host independently authorizes every request.
 Mermaid config directives are refused, rendering uses strict security, and its
 SVG crosses DOMPurify plus a resource-URL scrub before insertion. Code/math HTML

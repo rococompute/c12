@@ -16,7 +16,7 @@ Completed checks:
   are catalogued without capabilities; viewers follow replacement logs;
   closing them leaves the service running. Native Markdown plans are created
   without starting agents, and the two log streams stay separate.
-  Report: `../agora/.agora/desktop-1795215689434525000/report.json`.
+  Report: `../agora/.agora/desktop-1795217795090783000/report.json`.
 - Agora `scripts/check`: the existing 47 adapter checks and 44 kernel policy
   examples pass with the desktop commands compiled in.
 - C12's full Release application builds for native arm64 under
@@ -36,7 +36,13 @@ native workspace/group/panel identity reuse after a
 restart and preferences-cache loss; and restored terminals following new
 output. C12 leaves the service running, and stopped markets stay stopped.
 No model calls are made. Report:
-`.build/agora-startup-1795216177722893000/report.json`.
+`.build/agora-startup-1795217864936622000/report.json`.
+
+The disclosure renderer passes all 77 offline browser scenarios, including
+nested Markdown, keyboard toggling, live fold-state retention, heading/find/
+source navigation into closed folds, and inert hostile HTML. The suite reports
+zero console errors and zero network requests. Evidence:
+`/tmp/c12-markdown-details-evidence/results.json`.
 
 The earlier locked-display blocker is resolved. An unlocked display is still
 required for Ghostty terminal allocation. To rerun:
