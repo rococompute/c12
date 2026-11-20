@@ -1100,7 +1100,8 @@ extension Workspace {
             )
             terminalSnapshot = SessionTerminalPanelSnapshot(
                 workingDirectory: panelDirectories[panelId],
-                scrollback: resolvedScrollback
+                scrollback: resolvedScrollback,
+                agoraObserver: terminalPanel.agoraObserver
             )
             browserSnapshot = nil
             markdownSnapshot = nil
@@ -1353,11 +1354,13 @@ extension Workspace {
                 focus: false,
                 workingDirectory: workingDirectory,
                 startupEnvironment: replayEnvironment,
+                initialCommand: snapshot.terminal?.agoraObserver?.command(configuration: AgoraServiceConfiguration.resolve()),
                 panelId: restoredPanelId,
                 createdAt: snapshot.createdAt
             ) else {
                 return nil
             }
+            terminalPanel.agoraObserver = snapshot.terminal?.agoraObserver
             let fallbackScrollback = SessionPersistencePolicy.truncatedScrollback(snapshot.terminal?.scrollback)
             if let fallbackScrollback {
                 restoredTerminalScrollbackByPanelId[terminalPanel.id] = fallbackScrollback
@@ -10764,6 +10767,7 @@ final class Workspace: Identifiable, ObservableObject {
         workingDirectory: String? = nil,
         initialInput: String? = nil,
         startupEnvironment: [String: String] = [:],
+        initialCommand: String? = nil,
         panelId: UUID? = nil,
         createdAt: Date? = Date()
     ) -> TerminalPanel? {
@@ -10793,7 +10797,7 @@ final class Workspace: Identifiable, ObservableObject {
             configTemplate: inheritedConfig,
             workingDirectory: resolvedWorkingDirectory,
             portOrdinal: portOrdinal,
-            initialCommand: remoteTerminalStartupCommand,
+            initialCommand: initialCommand ?? remoteTerminalStartupCommand,
             initialInput: initialInput,
             additionalEnvironment: startupEnvironment
         )

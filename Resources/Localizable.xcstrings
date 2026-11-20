@@ -2,6 +2,18 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "agora.group.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Agora" } }
+      }
+    },
     "sidebar.graph.empty": {
       "extractionState": "manual",
       "localizations": {

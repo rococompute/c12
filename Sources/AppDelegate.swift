@@ -2541,6 +2541,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var lastBackgroundedAt: Date?
     private var didHandleExplicitOpenIntentAtStartup = false
     private(set) var isTerminatingApp = false
+    private var agoraIntegration: AgoraIntegration?
     private var didPersistCleanShutdownSnapshot = false
     /// The snapshot on disk was written, conversations suspended, as the last
     /// main window closed; cleared when a window registers again.
@@ -3511,6 +3512,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     func applicationWillTerminate(_ notification: Notification) {
         isTerminatingApp = true
+        agoraIntegration?.stop()
         // C11-568: count each agent's background work while it is still alive.
         writeRelaunchRecordForQuit()
         // C11-163: drain any queued events before exit so a tailing consumer
@@ -4172,6 +4174,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         TerminalController.shared.setInitialSessionRestoreReady(true)
         TerminalController.shared.v2RefreshKnownRefs()
         NSLog("session.restore.ready")
+        if !isRunningUnderXCTestCached, agoraIntegration == nil,
+           let configuration = AgoraServiceConfiguration.resolve() {
+            let integration = AgoraIntegration(configuration: configuration)
+            agoraIntegration = integration
+            integration.start()
+        }
         if let held = externalPanelLinkStartupHold.take(now: ProcessInfo.processInfo.systemUptime) {
             externalPanelLinks.receive(held.href, expiresAt: held.expiresAt)
         }

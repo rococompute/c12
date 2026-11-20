@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Isolated C12 startup/restore oracle. Never targets the installed C12/C11.
+
+Uses a separately signed test bundle and a model-free retained Agora market.
+No clicks, global keystrokes, real agents, or model calls are used.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import signal
+import socket
+import subprocess
+import time
+import AppKit
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--app", type=Path, required=True)
+args = parser.parse_args()
+here = Path(__file__).resolve().parents[1]
+agora = here.parent / "agora/agora"
+folder = here / ".build" / f"agora-startup-{time.time_ns()}"
+folder.mkdir(parents=True)
+app = folder / "c12 Agora Test.app"
+bundle = "com.stage11.c11.debug.c12-agora"
+control = f"/tmp/c12-agora-{os.getpid()}.sock"
+env = dict(os.environ, AGORA_HOME=str(folder / "state"), C12_AGORA_ENABLED="1",
+           C12_AGORA_EXECUTABLE=str(agora), C11_SOCKET_MODE="automation", C11_SOCKET_PATH=control,
+           C11_ALLOW_SOCKET_OVERRIDE="1",
+           CMUXD_UNIX_PATH=f"/tmp/c12-agora-core-{os.getpid()}.sock", C11_TAG="c12-agora",
+           C11_ACTIVITY_HISTORY_DIRECTORY=str(folder / "activity"))
+for key in ("CMUX_SOCKET_PATH", "C11_SURFACE_ID", "CMUX_SURFACE_ID", "C11_WORKSPACE_ID", "CMUX_WORKSPACE_ID",
+            "GHOSTTY_BIN_DIR", "GHOSTTY_RESOURCES_DIR", "GHOSTTY_SHELL_FEATURES"):
+    env.pop(key, None)
+passed = []
+process = None
+
+class AppHandle:
+    def __init__(self, application):
+        self.application = application
+        self.pid = application.processIdentifier()
+    def alive(self):
+        result = subprocess.run(["ps", "-ww", "-p", str(self.pid), "-o", "stat=,comm="], text=True, capture_output=True)
+        value = result.stdout.strip()
+        return result.returncode == 0 and not value.startswith("Z") and str(app / "Contents/MacOS/c11") in value
+    def terminate(self):
+        if self.alive():
+            try: os.kill(self.pid, signal.SIGTERM)
+            except ProcessLookupError: pass
+    def kill(self):
+        if self.alive():
+            try: os.kill(self.pid, signal.SIGKILL)
+            except ProcessLookupError: pass
+    def wait(self, timeout):
+        end = time.monotonic() + timeout
+        while self.alive():
+            if time.monotonic() >= end: raise subprocess.TimeoutExpired("C12 fixture", timeout)
+            time.sleep(.1)
+
+def check(name, yes):
+    assert yes, name
+    passed.append(name)
+    print("ok " + name, flush=True)
+
+def run(*argv, cwd=here):
+    return subprocess.check_output(list(map(str, argv)), cwd=cwd, env=env, text=True)
+
+def cli(*argv):
+    return run(agora, *argv)
+
+def rpc(method, **params):
+    with socket.socket(socket.AF_UNIX) as stream:
+        stream.settimeout(10)
+        stream.connect(control)
+        stream.sendall((json.dumps({"id":"agora-test", "method":method, "params":params}) + "\n").encode())
+        data = b""
+        while b"\n" not in data:
+            chunk = stream.recv(65536)
+            if not chunk: raise RuntimeError("socket closed")
+            data += chunk
+        response = json.loads(data.split(b"\n", 1)[0])
+        if not response.get("ok"): raise RuntimeError(response)
+        return response["result"]
+
+def wait(fn, seconds=60):
+    end = time.monotonic() + seconds
+    last = None
+    while time.monotonic() < end:
+        try:
+            value = fn()
+            if value: return value
+        except (OSError, RuntimeError) as exc:
+            last = exc
+        time.sleep(.3)
+    raise AssertionError(f"timeout: {last}; inspect {folder}")
+
+def launch(resume):
+    global process
+    current = dict(env, C11_QA_LAUNCH="resume" if resume else "fresh")
+    log = folder / ("resume.log" if resume else "launch.log")
+    argv = ["open", "-g", "-n", str(app), "--stdout", str(log), "--stderr", str(log)]
+    for key in ("C12_AGORA_ENABLED", "C12_AGORA_EXECUTABLE", "AGORA_HOME", "C11_SOCKET_MODE", "C11_SOCKET_PATH",
+                "C11_ALLOW_SOCKET_OVERRIDE", "CMUXD_UNIX_PATH", "C11_TAG", "C11_ACTIVITY_HISTORY_DIRECTORY", "C11_QA_LAUNCH", "PATH"):
+        argv += ["--env", key + "=" + current[key]]
+    subprocess.run(argv + ["--args", "-warnBeforeQuitShortcut", "NO"], env=current, check=True)
+    def registered():
+        return next((a for a in AppKit.NSRunningApplication.runningApplicationsWithBundleIdentifier_(bundle)
+                     if a.bundleURL().path() == str(app) and AppHandle(a).alive()), None)
+    process = AppHandle(wait(registered))
+    wait(lambda: rpc("system.ping"))
+
+def groups():
+    return [g for g in rpc("workspace.group.list")["workspace_groups"] if g["name"] == "Agora"]
+
+def group_ready():
+    result = groups()
+    return result[0] if len(result) == 1 and result[0]["member_count"] == 4 else None
+
+def alpha_workspace():
+    return next(w for w in rpc("workspace.list")["workspaces"] if w["title"] == "retained / alpha")
+
+def has_text(text):
+    result = rpc("panel.read_text", workspace_id=alpha_workspace()["id"], scrollback=True)
+    return text in json.dumps(result)
+
+try:
+    run("ditto", args.app, app)
+    info = app / "Contents/Info.plist"
+    value = plistlib.loads(info.read_bytes())
+    value.update(CFBundleIdentifier=bundle, CFBundleName="c12 Agora Test", CFBundleDisplayName="c12 Agora Test")
+    info.write_bytes(plistlib.dumps(value))
+    run("codesign", "--force", "--sign", "-", "--timestamp=none", "--preserve-metadata=entitlements,requirements,flags,runtime", app)
+    seed = folder / "seed"
+    seed.mkdir()
+    (seed / "README.md").write_text("Retained desktop fixture.\n")
+    goal = folder / "GOAL.md"
+    goal.write_text("Preserve README.md.\n")
+    run("git", "init", "-q", cwd=seed); run("git", "add", ".", cwd=seed)
+    run("git", "-c", "user.name=Agora", "-c", "user.email=agora@localhost", "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture", cwd=seed)
+    cli("init")
+    cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--participant", "alpha=sh", "--participant", "beta=sh")
+    cli("market", "start", "retained", "--no-agents")
+    cli("market", "stop", "retained")
+    launch(False)
+    group = wait(group_ready)
+    check("C12 automatically creates the Agora group and four retained-run views", True)
+    check("C12 gets or creates a live Agora service", json.loads(cli("service", "snapshot", "--json"))["service"]["running"])
+    service = folder / "state/service.json"
+    pid = json.loads(service.read_text())["pid"]
+    workspaces = rpc("workspace.list")["workspaces"]
+    check("restoring Agora views does not steal the selected workspace", not any(w["selected"] and w["id"] in group["member_workspace_ids"] for w in workspaces))
+    runtime = folder / "state/runtime/retained"
+    log = runtime / "logs/worker-alpha.log"
+    log.write_text("AGORA_FIRST_OBSERVATION\n")
+    wait(lambda: has_text("AGORA_FIRST_OBSERVATION"))
+    check("agent workspace actually follows retained output", True)
+    time.sleep(11)
+    check("repeated discovery does not duplicate workspaces", group_ready()["member_workspace_ids"] == group["member_workspace_ids"])
+    rpc("session.save")
+    process.terminate(); process.wait(timeout=15); process = None
+    check("closing C12 leaves Agora running", json.loads(cli("service", "ensure", "--json"))["disposition"] == "existing" and json.loads(service.read_text())["pid"] == pid)
+    # The native session must suffice even if the separate preference cache
+    # wasn't committed at the same instant during a crash.
+    binding = "c12.agora.bindings." + hashlib.sha256(env["AGORA_HOME"].encode()).hexdigest()
+    run("defaults", "delete", bundle, binding)
+    launch(True)
+    restored = wait(group_ready)
+    check("native session restore reuses the Agora group", restored["id"] == group["id"])
+    check("native session restore reuses managed workspace IDs", set(restored["member_workspace_ids"]) == set(group["member_workspace_ids"]))
+    with log.open("a") as stream: stream.write("AGORA_AFTER_RESTORE\n")
+    wait(lambda: has_text("AGORA_AFTER_RESTORE"))
+    check("restored observer terminals reattach to output", True)
+    check("retained stopped markets remain stopped", not list((runtime / "processes").glob("*.json")))
+finally:
+    if process is not None:
+        process.terminate()
+        try: process.wait(timeout=15)
+        except subprocess.TimeoutExpired: process.kill(); process.wait()
+    # Only this fixture's bundle may own helper processes here.
+    for line in subprocess.check_output(["ps", "-Ao", "pid=,args="], text=True).splitlines():
+        pid, _, command = line.strip().partition(" ")
+        if str(app / "Contents") in command:
+            try: os.kill(int(pid), signal.SIGTERM)
+            except ProcessLookupError: pass
+    subprocess.run([agora, "market", "stop", "retained"], env=env, stdout=subprocess.DEVNULL)
+    subprocess.run([agora, "service", "stop"], env=env, stdout=subprocess.DEVNULL)
+    (folder / "report.json").write_text(json.dumps({"passed":passed, "model_calls":0}, indent=2) + "\n")
+    print(f"Saved {folder / 'report.json'}", flush=True)

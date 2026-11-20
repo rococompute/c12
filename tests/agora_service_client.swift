@@ -1,0 +1,53 @@
+import Foundation
+
+@main
+struct AgoraClientChecks {
+    static func main() throws {
+        var passed = 0
+        func check(_ name: String, _ value: @autoclosure () -> Bool) {
+            precondition(value(), name); passed += 1; print("ok \(name)")
+        }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("c12-agora-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let executable = root.appendingPathComponent("agora's client")
+        let state = root.appendingPathComponent("state")
+        let config = AgoraServiceConfiguration(executable: executable, stateDirectory: state)
+        check("Finder-launched services can resolve Homebrew tools", config.environment(["PATH":"/usr/bin:/bin"])["PATH"]!.hasPrefix("/opt/homebrew/bin:"))
+        check("explicit developer tool paths are preserved", config.environment(["PATH":"/custom/bin:/bin"])["PATH"] == "/custom/bin:/bin")
+        check("launch override selects the service tool path", config.environment(["C12_AGORA_PATH":"/selected/bin"])["PATH"] == "/selected/bin")
+        check("C11 does not automatically start Agora", AgoraServiceConfiguration.resolve(environment: [:], bundleID: "com.stage11.c11", home: root) == nil)
+        check("C12 starts integration by default", AgoraServiceConfiguration.resolve(environment: [:], bundleID: "com.stage11.c11.c12", home: root) != nil)
+        check("launch override can disable integration", AgoraServiceConfiguration.resolve(environment: ["C12_AGORA_ENABLED":"0"], bundleID: "com.stage11.c11.c12", home: root) == nil)
+        let value: [String: Any] = ["version":1, "root":state.path, "service":["running":true],
+                                  "runs":[["id":"calc", "state":["stopped"], "participants":[["name":"codex-1","provider":"codex"],["name":"pi-1","provider":"pi"]]]]]
+        let data = try JSONSerialization.data(withJSONObject: value)
+        let snapshot = try AgoraServiceSnapshot.decode(data, configuration: config)
+        check("retained participants become workspace views", snapshot.views.count == 4)
+        check("view keys are stable across decoding", snapshot.views.map(\.observer.key) == (try! AgoraServiceSnapshot.decode(data, configuration: config)).views.map(\.observer.key))
+        check("viewing stopped runs does not produce a start command", snapshot.views.allSatisfy { !($0.observer.command(configuration: config) ?? "").contains("'start'") })
+        let descriptor = snapshot.views.last!.observer
+        check("observer descriptors survive session serialization", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(descriptor)) == descriptor)
+        check("observer refuses another registry", descriptor.command(configuration: .init(executable: executable, stateDirectory: root)) == nil)
+        check("observer rejects traversal IDs", AgoraObserverDescriptor(root: state.path, market: "../escape", participant: nil).command(configuration: config) == nil)
+        check("observer rejects malformed root observer", AgoraObserverDescriptor(root: state.path, market: nil, participant: "agent").command(configuration: config) == nil)
+        var bad = value; bad["version"] = 2
+        check("unknown catalog versions are rejected", (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: bad), configuration: config)) == nil)
+        bad = value; bad["root"] = root.path
+        check("catalog identity must match the requested registry", (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: bad), configuration: config)) == nil)
+        let encoded = String(data: data, encoding: .utf8)!
+        let script = "#!/bin/sh\nprintf '%s\\n' " + AgoraServiceConfiguration.quote(encoded) + "\n"
+        try script.write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: executable.path)
+        let acquired = try AgoraServiceClient.snapshot(configuration: config, ensure: true)
+        check("client executes the local JSON control interface", acquired.runs.count == 1 && acquired.service.running)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", config.command(["service", "snapshot", "--json"])]
+        let output = Pipe(); process.standardOutput = output
+        try process.run()
+        let bytes = output.fileHandleForReading.readDataToEndOfFile(); process.waitUntilExit()
+        check("observer quoting safely handles apostrophes in paths", process.terminationStatus == 0 && (try? AgoraServiceSnapshot.decode(bytes, configuration: config)) != nil)
+        print("PASS \(passed) Agora client checks")
+    }
+}

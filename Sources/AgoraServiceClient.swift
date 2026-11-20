@@ -1,0 +1,165 @@
+import Foundation
+import CryptoKit
+import Darwin
+
+/// The desktop selects one local Agora registry, independent of its window or cwd.
+struct AgoraServiceConfiguration: Equatable, Sendable {
+    let executable: URL
+    let stateDirectory: URL
+
+    static func resolve(environment: [String: String] = ProcessInfo.processInfo.environment,
+                        bundleID: String? = Bundle.main.bundleIdentifier,
+                        home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Self? {
+        if environment["C12_AGORA_ENABLED"] == "0" { return nil }
+        guard environment["C12_AGORA_ENABLED"] == "1" || bundleID == "com.stage11.c11.c12" else { return nil }
+        let fallback = home.appendingPathComponent("rococompute/agora/agora")
+        let executable = URL(fileURLWithPath: environment["C12_AGORA_EXECUTABLE"] ?? fallback.path)
+            .standardizedFileURL.resolvingSymlinksInPath()
+        let state = URL(fileURLWithPath: environment["AGORA_HOME"] ?? executable.deletingLastPathComponent().appendingPathComponent(".agora").path)
+            .standardizedFileURL.resolvingSymlinksInPath()
+        return Self(executable: executable, stateDirectory: state)
+    }
+
+    var bindingKey: String {
+        "c12.agora.bindings." + SHA256.hash(data: Data(stateDirectory.path.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+    func environment(_ inherited: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
+        var result = inherited
+        result["AGORA_HOME"] = stateDirectory.path
+        let path = inherited["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
+        let system = Set(["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin"])
+        let finderPath = path.split(separator: ":").allSatisfy { system.contains(String($0)) }
+        result["PATH"] = inherited["C12_AGORA_PATH"] ?? (finderPath ? "/opt/homebrew/bin:/usr/local/bin:" + path : path)
+        return result
+    }
+    func command(_ arguments: [String]) -> String {
+        (["/usr/bin/env", "AGORA_HOME=" + stateDirectory.path, "PATH=" + environment()["PATH"]!, executable.path] + arguments)
+            .map(Self.quote).joined(separator: " ")
+    }
+    static func quote(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+}
+
+/// Typed observers can only read Agora. Session restore never replays arbitrary
+/// shell commands or starts markets, coding agents, or VMs from a snapshot.
+struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
+    let root: String
+    let market: String?
+    let participant: String?
+
+    static func validID(_ value: String) -> Bool {
+        let bytes = Array(value.utf8)
+        guard let first = bytes.first, (97...122).contains(first), bytes.count <= 40 else { return false }
+        return bytes.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
+    }
+    var key: String {
+        guard let market else { return "overview" }
+        return participant.map { "market/\(market)/participant/\($0)" } ?? "market/\(market)"
+    }
+    func command(configuration: AgoraServiceConfiguration?) -> String? {
+        guard let configuration, configuration.stateDirectory.path == root else { return nil }
+        if let market {
+            guard Self.validID(market) else { return nil }
+            if let participant {
+                guard Self.validID(participant) else { return nil }
+                return configuration.command(["participant", "watch", market, participant])
+            }
+            return configuration.command(["watch", market])
+        }
+        guard participant == nil else { return nil }
+        return configuration.command(["service", "watch"])
+    }
+}
+
+struct AgoraServiceSnapshot: Decodable, Sendable {
+    struct Service: Decodable, Sendable { let running: Bool }
+    struct Participant: Decodable, Sendable { let name: String; let provider: String }
+    struct Run: Decodable, Sendable { let id: String; let state: [String]; let participants: [Participant] }
+    let version: Int
+    let root: String
+    let service: Service
+    let runs: [Run]
+
+    static func decode(_ data: Data, configuration: AgoraServiceConfiguration) throws -> Self {
+        let value = try JSONDecoder().decode(Self.self, from: data)
+        guard value.version == 1, value.root == configuration.stateDirectory.path,
+              Set(value.runs.map(\.id)).count == value.runs.count,
+              value.runs.allSatisfy({ run in
+                  AgoraObserverDescriptor.validID(run.id) &&
+                  Set(run.participants.map(\.name)).count == run.participants.count &&
+                  run.participants.allSatisfy { AgoraObserverDescriptor.validID($0.name) }
+              }) else { throw AgoraServiceError.invalidSnapshot }
+        return value
+    }
+    struct View: Sendable {
+        let title: String
+        let observer: AgoraObserverDescriptor
+    }
+    var views: [View] {
+        var result = [View(title: "Agora", observer: .init(root: root, market: nil, participant: nil))]
+        for run in runs {
+            result.append(View(title: run.id, observer: .init(root: root, market: run.id, participant: nil)))
+            for participant in run.participants {
+                result.append(View(title: "\(run.id) / \(participant.name)", observer: .init(root: root, market: run.id, participant: participant.name)))
+            }
+        }
+        return result
+    }
+}
+
+enum AgoraServiceError: Error { case invalidSnapshot, timeout, failed(Int32), outputLimit }
+
+enum AgoraServiceClient {
+    /// Run only on the integration's background queue. A bounded subprocess
+    /// cannot block AppKit or the terminal input/rendering paths.
+    static func snapshot(configuration: AgoraServiceConfiguration, ensure: Bool) throws -> AgoraServiceSnapshot {
+        let process = Process()
+        process.executableURL = configuration.executable
+        process.arguments = ["service", ensure ? "ensure" : "snapshot", "--json"]
+        process.currentDirectoryURL = configuration.executable.deletingLastPathComponent()
+        process.environment = configuration.environment()
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        process.standardInput = FileHandle.nullDevice
+        let finished = DispatchSemaphore(value: 0)
+        process.terminationHandler = { _ in finished.signal() }
+        try process.run()
+        // Drain concurrently; a large catalog must not block on a full pipe.
+        let reader = DispatchGroup()
+        let captured = AgoraCapturedOutput()
+        reader.enter()
+        DispatchQueue.global(qos: .utility).async {
+            defer { reader.leave() }
+            while let bytes = try? output.fileHandleForReading.read(upToCount: 65536), !bytes.isEmpty {
+                if !captured.append(bytes) { process.terminate(); break }
+            }
+        }
+        if finished.wait(timeout: .now() + 25) == .timedOut {
+            process.terminate()
+            if finished.wait(timeout: .now() + 2) == .timedOut { kill(process.processIdentifier, SIGKILL) }
+            output.fileHandleForReading.closeFile()
+            throw AgoraServiceError.timeout
+        }
+        guard reader.wait(timeout: .now() + 2) == .success else {
+            output.fileHandleForReading.closeFile(); throw AgoraServiceError.timeout
+        }
+        let (data, overflow) = captured.value
+        if overflow { throw AgoraServiceError.outputLimit }
+        guard process.terminationStatus == 0 else { throw AgoraServiceError.failed(process.terminationStatus) }
+        return try AgoraServiceSnapshot.decode(data, configuration: configuration)
+    }
+}
+
+private final class AgoraCapturedOutput: @unchecked Sendable {
+    private let lock = NSLock()
+    private var data = Data()
+    private var overflow = false
+    func append(_ bytes: Data) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard data.count + bytes.count <= 8 * 1024 * 1024 else { overflow = true; return false }
+        data.append(bytes); return true
+    }
+    var value: (Data, Bool) {
+        lock.lock(); defer { lock.unlock() }; return (data, overflow)
+    }
+}

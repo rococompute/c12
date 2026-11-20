@@ -7,6 +7,8 @@ import Bonsplit
 /// This allows TerminalSurface to be used within the bonsplit-based layout system.
 @MainActor
 final class TerminalPanel: Panel, ObservableObject {
+    /// Read-only attachment; this is never an agent launch/resume command.
+    var agoraObserver: AgoraObserverDescriptor?
     let id: UUID
     /// Ownership is tied to this object, independent of a restored/reused tab UUID.
     let launchPromptOwner = UUID()
