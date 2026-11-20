@@ -24,17 +24,17 @@ Completed checks:
 
 The isolated live test uses a separately signed bundle, its own socket and
 preferences, a real retained/stopped model-free Pantheon market, and a private
-Agora registry. It confirmed automatic creation of the Agora group and its
-four views, service acquisition, and preservation of the selected workspace.
+Agora registry. All 16 live checks now pass, including automatic creation of
+the Agora group and its four views; selection of an ungrouped home terminal;
+the **Agora backend** workspace and **Agora service** tab names; live terminal
+output; duplicate prevention; native workspace/group identity reuse after a
+restart and preferences-cache loss; and restored terminals following new
+output. C12 leaves the service running, and stopped markets stay stopped.
+No model calls are made. Report:
+`.build/agora-startup-1795198792985441000/report.json`.
 
-The remaining terminal-output and restart/cache-loss checks are blocked by
-the locked Mac. WindowServer reports zero active displays and Ghostty reports
-`CVDisplayLinkCreateWithCGDisplays` failure / `error.OutOfMemory`; no terminal
-surface can be allocated in that condition. The tests do not certify terminal
-output or restoration yet. The fixture and logs are retained at
-`.build/agora-startup-1795159354270096000/`.
-
-Once the Mac is unlocked, rerun:
+The earlier locked-display blocker is resolved. An unlocked display is still
+required for Ghostty terminal allocation. To rerun:
 
 ```sh
 python3 tests/agora_startup.py --app "$HOME/Library/Developer/Xcode/DerivedData/c12-release/Build/Products/Release/c11.app"
@@ -45,6 +45,6 @@ test bundle's preferences binding, then verifies that restored observer
 terminals follow newly appended output. It makes no model calls and never
 targets the installed C12/C11 app.
 
-The built update is installed at `/Applications/c12.app` without launching it.
+The built update is installed and reopened at `/Applications/c12.app`.
 The previous app is preserved under
 `.build/c12-before-agora-1795159979990651000.app` for rollback.

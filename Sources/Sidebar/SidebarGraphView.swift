@@ -8,8 +8,8 @@ import WebKit
 /// c12: the sidebar's graph view. The sidebar's Toggle View button swaps the
 /// group and workspace list for this: the window as a d3 force-directed
 /// graph (`Resources/sidebar-graph`). Groups and ungrouped workspaces are
-/// separate grey roots. Descendants use the workspace/group colour and shrink
-/// toward the smallest leaves. A group's sole workspace is collapsed, linking
+/// separate grey roots. Descendants use the workspace/group colour and grow
+/// toward the largest leaves. A group's sole workspace is collapsed, linking
 /// the group directly to that workspace's panes and then their surfaces (tabs).
 /// Clicking a workspace selects it, as a card click does; clicking a group
 /// focuses it, as its header does; clicking a pane or surface selects its

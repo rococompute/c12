@@ -23,9 +23,11 @@ final class AgoraIntegration {
         bindings = UserDefaults.standard.data(forKey: configuration.bindingKey)
             .flatMap { try? JSONDecoder().decode(Bindings.self, from: $0) } ?? Bindings()
     }
-    func start() {
+    func start(selectHomeWorkspace: Bool = true) {
         guard timer == nil, !stopped else { return }
-        _ = groupManager()
+        if let owner = groupManager() {
+            prepareHomeWorkspace(in: owner, select: selectHomeWorkspace)
+        }
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
@@ -43,6 +45,20 @@ final class AgoraIntegration {
     }
     private func save() {
         if let data = try? JSONEncoder().encode(bindings) { UserDefaults.standard.set(data, forKey: configuration.bindingKey) }
+    }
+    private func prepareHomeWorkspace(in manager: WorkspaceManager, select: Bool) {
+        let home = NSHomeDirectory()
+        // Reuse the initial terminal or its restored workspace. Older sessions
+        // containing only Agora views get a home terminal once, not on each poll.
+        let workspace = manager.workspaces.first { workspace in
+            guard workspace.groupId == nil, !workspace.isRemoteWorkspace,
+                  let terminal = workspace.focusedTerminalPanel,
+                  terminal.agoraObserver == nil else { return false }
+            return workspace.rootDirectory == home || workspace.currentDirectory == home
+        } ?? manager.addWorkspace(workingDirectory: home, select: false,
+                                   eagerLoadTerminal: true, autoWelcomeIfNeeded: false)
+        workspace.groupId = nil
+        if select { manager.selectWorkspace(workspace, cause: "restore") }
     }
     private func groupManager() -> WorkspaceManager? {
         let all = managers
@@ -88,17 +104,33 @@ final class AgoraIntegration {
             }
         }
     }
+    private func setServiceTitles(in workspace: Workspace, observer: AgoraObserverDescriptor) {
+        guard observer.market == nil, observer.participant == nil,
+              workspace.panels.values.contains(where: { ($0 as? TerminalPanel)?.agoraObserver == observer }) else { return }
+        if workspace.customTitle == nil || workspace.customTitle == String(localized: "agora.group.name", defaultValue: "Agora") {
+            workspace.setCustomTitle(String(localized: "agora.backend.title", defaultValue: "Agora backend"), recordRename: false)
+        }
+        for panel in workspace.panels.values {
+            guard let terminal = panel as? TerminalPanel, terminal.agoraObserver == observer,
+                  workspace.panelCustomTitles[panel.id] == nil else { continue }
+            workspace.setPanelCustomTitle(panelId: panel.id,
+                                          title: String(localized: "agora.service.title", defaultValue: "Agora service"))
+        }
+    }
     private func reconcile(_ snapshot: AgoraServiceSnapshot) {
         guard let owner = groupManager(), let group = bindings.group else { return }
         let all = managers
         for view in snapshot.views {
             let key = view.observer.key
-            if let existing = bindings.workspaces[key], all.contains(where: { $0.workspaces.contains { $0.id == existing } }) {
+            if let existing = bindings.workspaces[key],
+               let workspace = all.lazy.flatMap(\.workspaces).first(where: { $0.id == existing }) {
+                setServiceTitles(in: workspace, observer: view.observer)
                 seen.insert(key); continue
             }
             if let restored = all.lazy.flatMap(\.workspaces).first(where: { workspace in
                 workspace.panels.values.contains { ($0 as? TerminalPanel)?.agoraObserver == view.observer }
             }) {
+                setServiceTitles(in: restored, observer: view.observer)
                 bindings.workspaces[key] = restored.id; seen.insert(key); save(); continue
             }
             // A user-closed view stays closed until the next app launch.
@@ -106,9 +138,10 @@ final class AgoraIntegration {
             let workspace = owner.addWorkspace(workingDirectory: configuration.executable.deletingLastPathComponent().path,
                                                initialTerminalCommand: command, select: false,
                                                eagerLoadTerminal: true, autoWelcomeIfNeeded: false)
-            workspace.setCustomTitle(view.observer.market == nil ? String(localized: "agora.group.name", defaultValue: "Agora") : view.title)
+            workspace.setCustomTitle(view.observer.market == nil ? String(localized: "agora.backend.title", defaultValue: "Agora backend") : view.title)
             workspace.groupId = group
             workspace.focusedTerminalPanel?.agoraObserver = view.observer
+            setServiceTitles(in: workspace, observer: view.observer)
             bindings.workspaces[key] = workspace.id
             seen.insert(key)
             save()

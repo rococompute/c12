@@ -4178,7 +4178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
            let configuration = AgoraServiceConfiguration.resolve() {
             let integration = AgoraIntegration(configuration: configuration)
             agoraIntegration = integration
-            integration.start()
+            integration.start(selectHomeWorkspace: !didHandleExplicitOpenIntentAtStartup)
         }
         if let held = externalPanelLinkStartupHold.take(now: ProcessInfo.processInfo.systemUptime) {
             externalPanelLinks.receive(held.href, expiresAt: held.expiresAt)
@@ -11848,7 +11848,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private func presentQuitConfirmation(on host: NSWindow) -> NSApplication.TerminateReply {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = String(localized: "dialog.quitCmux.title", defaultValue: "Quit c11?")
+        alert.messageText = String(localized: "dialog.quitCmux.title", defaultValue: "Quit c12?")
         alert.informativeText = String(localized: "dialog.quitCmux.message", defaultValue: "This will close all windows and workspaces.")
         alert.addButton(withTitle: String(localized: "common.cancel", defaultValue: "Cancel"))
         let quitButton = alert.addButton(withTitle: String(localized: "dialog.quitCmux.quit", defaultValue: "Quit"))

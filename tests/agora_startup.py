@@ -150,6 +150,14 @@ try:
     service = folder / "state/service.json"
     pid = json.loads(service.read_text())["pid"]
     workspaces = rpc("workspace.list")["workspaces"]
+    home = next((w for w in workspaces if w["selected"] and w.get("group_id") is None), None)
+    check("startup selects an ungrouped home terminal workspace", home is not None and Path(home["current_directory"]).resolve() == Path.home().resolve())
+    home_panels = rpc("panel.list", workspace_id=home["id"])["panels"]
+    check("default home workspace contains one terminal", len(home_panels) == 1 and home_panels[0]["type"] == "terminal")
+    backend = next((w for w in workspaces if w["title"] == "Agora backend" and w.get("group_id") == group["id"]), None)
+    check("service workspace is named Agora backend", backend is not None)
+    service_panels = rpc("panel.list", workspace_id=backend["id"])["panels"]
+    check("service terminal is named Agora service", len(service_panels) == 1 and service_panels[0]["title"] == "Agora service")
     check("restoring Agora views does not steal the selected workspace", not any(w["selected"] and w["id"] in group["member_workspace_ids"] for w in workspaces))
     runtime = folder / "state/runtime/retained"
     log = runtime / "logs/worker-alpha.log"
@@ -158,6 +166,7 @@ try:
     check("agent workspace actually follows retained output", True)
     time.sleep(11)
     check("repeated discovery does not duplicate workspaces", group_ready()["member_workspace_ids"] == group["member_workspace_ids"])
+    check("repeated discovery does not add home workspaces", len(rpc("workspace.list")["workspaces"]) == len(workspaces))
     rpc("session.save")
     process.terminate(); process.wait(timeout=15); process = None
     check("closing C12 leaves Agora running", json.loads(cli("service", "ensure", "--json"))["disposition"] == "existing" and json.loads(service.read_text())["pid"] == pid)
@@ -169,6 +178,8 @@ try:
     restored = wait(group_ready)
     check("native session restore reuses the Agora group", restored["id"] == group["id"])
     check("native session restore reuses managed workspace IDs", set(restored["member_workspace_ids"]) == set(group["member_workspace_ids"]))
+    restored_home = next((w for w in rpc("workspace.list")["workspaces"] if w["id"] == home["id"]), None)
+    check("native restore reuses and selects the ungrouped home workspace", restored_home is not None and restored_home["selected"] and restored_home.get("group_id") is None)
     with log.open("a") as stream: stream.write("AGORA_AFTER_RESTORE\n")
     wait(lambda: has_text("AGORA_AFTER_RESTORE"))
     check("restored observer terminals reattach to output", True)

@@ -2,6 +2,18 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "agora.backend.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Agora backend" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Agora バックエンド" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Бекенд Agora" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Agora 백엔드" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Agora 后端" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Agora 後端" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бэкенд Agora" } }
+      }
+    },
     "agora.group.name": {
       "extractionState": "manual",
       "localizations": {
@@ -12,6 +24,18 @@
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "Agora" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "Agora" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Agora" } }
+      }
+    },
+    "agora.service.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Agora service" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Agora サービス" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Служба Agora" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Agora 서비스" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Agora 服务" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Agora 服務" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Служба Agora" } }
       }
     },
     "sidebar.graph.empty": {
@@ -36707,43 +36731,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit c11?"
+            "value": "Quit c12?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 を終了しますか？"
+            "value": "c12 を終了しますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出 c11？"
+            "value": "退出 c12？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要結束 c11 嗎？"
+            "value": "要結束 c12 嗎？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11를 종료하시겠습니까?"
+            "value": "c12를 종료하시겠습니까?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завершить c11?"
+            "value": "Завершить c12?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завершити c11?"
+            "value": "Завершити c12?"
           }
         }
       }
