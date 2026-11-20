@@ -1,7 +1,8 @@
-// c12 sidebar graph: the window as a d3 force-directed graph. The window
-// is the centre; groups and ungrouped workspaces link to it, each group's
+// c12 sidebar graph: the window as a d3 force-directed graph. Each group's
 // workspaces link to the group, workspaces (grey dots) link to their panes,
-// and panes link to their surfaces (tabs). The app pushes the model with
+// and panes link to their surfaces (tabs). Nothing links groups or
+// ungrouped workspaces to each other: each is its own cluster, held near
+// the middle by a weak pull. The app pushes the model with
 // window.c12Graph.render(payload) and hears clicks through the "c12graph"
 // message handler (SidebarGraphView.swift).
 //
@@ -15,12 +16,11 @@
 (function () {
   "use strict";
 
-  var ROOT = "c12:root";
   var MAX_LABEL = 18;
   // Per kind: how far a node sits from its parent, and how hard it pushes.
   var LINK_DISTANCE = { group: 50, workspace: 42, pane: 30, surface: 20 };
-  var CHARGE = { root: -120, group: -260, workspace: -140, pane: -90, surface: -40 };
-  var RADIUS = { root: 4, group: 11, workspace: 5, pane: 7, surface: 4 };
+  var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
+  var RADIUS = { group: 11, workspace: 5, pane: 7, surface: 4 };
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e" };
@@ -45,7 +45,7 @@
 
   var simulation = d3.forceSimulation()
     .force("link", d3.forceLink().id(function (d) { return d.id; })
-      .distance(function (l) { return LINK_DISTANCE[l.target.kind] + (l.source.kind === "root" ? 20 : 0); })
+      .distance(function (l) { return LINK_DISTANCE[l.target.kind]; })
       .strength(0.7))
     .force("charge", d3.forceManyBody().strength(function (d) { return CHARGE[d.kind]; }))
     // Room for the node and, roughly, its label under it.
@@ -79,8 +79,8 @@
     return { width: container.clientWidth || 1, height: container.clientHeight || 1 };
   }
 
-  // The model as nodes and links. Every node but the root has a parent; a
-  // link joins each node to it.
+  // The model as nodes and links. Groups and ungrouped workspaces have no
+  // parent; every other node is linked to its parent.
   function model(payload) {
     var nodes = [];
     var links = [];
@@ -111,14 +111,13 @@
         });
       });
     }
-    add({ id: ROOT, kind: "root", label: "", color: theme.edge }, null);
     (payload.items || []).forEach(function (item) {
       if (item.kind === "group") {
         var color = item.color || theme.accent;
-        add({ id: item.id, kind: "group", label: item.name || "Group", color: color }, ROOT);
+        add({ id: item.id, kind: "group", label: item.name || "Group", color: color }, null);
         (item.members || []).forEach(function (m) { workspace(m, item.id, color); });
       } else {
-        workspace(item, ROOT, null);
+        workspace(item, null, null);
       }
     });
     return { nodes: nodes, links: links };
@@ -146,9 +145,6 @@
     var graph = items.length ? model(payload) : { nodes: [], links: [] };
     graph.nodes.forEach(function (node, i) {
       place(node, i);
-      // The window is the anchor: pinned where it is (the centre at first,
-      // or wherever it was dragged).
-      if (node.kind === "root") { node.fx = node.x; node.fy = node.y; }
       positions.set(node.id, { x: node.x, y: node.y });
     });
     var ids = new Set(graph.nodes.map(function (n) { return n.id; }));
@@ -185,7 +181,7 @@
         return g;
       })
       .attr("data-id", function (d) { return d.id; })
-      .classed("clickable", function (d) { return d.kind !== "root"; });
+      .classed("clickable", true);
 
     nodeSel.select("circle.hit")
       .attr("r", function (d) { return Math.max(d.r + 3, 10); });
@@ -264,8 +260,7 @@
     simulation.nodes().forEach(function (d) { positions.set(d.id, { x: d.x, y: d.y }); });
   }
 
-  // Every node drags. A dropped node rejoins the layout; the window's root
-  // stays where it is dropped, since it anchors the graph.
+  // Every node drags; a dropped node rejoins the layout.
   function drag() {
     return d3.drag()
       .clickDistance(4)
@@ -281,7 +276,7 @@
       })
       .on("end", function (event, d) {
         if (!event.active) simulation.alphaTarget(0);
-        if (d.kind !== "root") { d.fx = null; d.fy = null; }
+        d.fx = null; d.fy = null;
       });
   }
 
