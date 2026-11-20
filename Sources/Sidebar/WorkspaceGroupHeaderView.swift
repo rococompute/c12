@@ -137,6 +137,10 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             .padding(.leading, 25 * scale)
             .frame(height: 18 * scale)
         }
+        // Narrow single-column sidebars must keep the header's outer gutter;
+        // fixed-width count slots must not widen the entire workspace stack.
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+        .clipped()
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, 4 * scale)
         .frame(height: Self.height(scale: scale))

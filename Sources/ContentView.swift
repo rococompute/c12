@@ -2608,7 +2608,7 @@ struct ContentView: View {
                 .overlay(alignment: .topLeading) {
                     if isFullScreen && sidebarState.isVisible && !isMinimalMode {
                         fullscreenControls
-                            .padding(.leading, 10)
+                            .padding(.leading, TitlebarControlsStyleConfig.sidebarHostLeadingPadding)
                             .padding(.top, 4)
                     }
                 }
@@ -8826,6 +8826,9 @@ struct WorkspaceSidebar: View {
                     // scroller renders as a grey bar over the cards (and the
                     // traffic-light strip) whenever the workspace list overflows.
                     .scrollIndicators(.never)
+                    // The graph owns wheel gestures for zooming; its containing
+                    // sidebar must not scroll underneath it.
+                    .scrollDisabled(showsSidebarGraph)
                     .background(SidebarHorizontalScrollAnchor(monitor: horizontalScrollMonitor))
                     .background(
                         SidebarScrollViewResolver { scrollView in
@@ -8853,7 +8856,7 @@ struct WorkspaceSidebar: View {
                     .overlay(alignment: .topLeading) {
                         if isMinimalMode {
                             HiddenTitlebarSidebarControlsView(notificationStore: notificationStore, sidebarState: sidebarState)
-                                .padding(.leading, 8)
+                                .padding(.leading, TitlebarControlsStyleConfig.sidebarHostLeadingPadding)
                                 .padding(.top, trafficLightPadding + 2)
                         }
                     }
@@ -9007,7 +9010,7 @@ struct WorkspaceSidebar: View {
             selectedWorkspaceIds: $selectedWorkspaceIds, lastSidebarSelectionIndex: $lastSidebarSelectionIndex,
             targetRowHeight: nil, dragAutoScrollController: dragAutoScrollController, dropIndicator: $dropIndicator
         ))
-        .padding(.horizontal, 6)
+        .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
     }
 
     /// c12: the graph in the list's place. A workspace click selects it as a
@@ -13440,7 +13443,10 @@ private struct WorkspaceRowView: View, Equatable {
         let moveUpActionText = String(localized: "sidebar.workspace.moveUpAction", defaultValue: "Move Up")
         let moveDownActionText = String(localized: "sidebar.workspace.moveDownAction", defaultValue: "Move Down")
         cardContents
-        .frame(maxHeight: tiled ? .infinity : nil, alignment: .top)
+        // Accept the sidebar's width even when a metadata row has a wider
+        // intrinsic size, so the card's trailing 6pt inset stays visible.
+        .frame(minWidth: 0, maxWidth: .infinity, maxHeight: tiled ? .infinity : nil, alignment: .topLeading)
+        .clipped()
         .background(workspacePulseCardBackground())
         .onChange(of: workspace.sidebarFlashRequest) { _, request in
             guard let request, request.remainingDuration > 0 else { return }

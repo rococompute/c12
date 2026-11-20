@@ -111,6 +111,10 @@ struct TitlebarControlsStyleConfig {
 
     static let trafficLightInset: CGFloat = 78
     static let leadingPadding: CGFloat = 4
+    static let sidebarInset: CGFloat = 6
+    /// The controls already include leadingPadding; sidebar hosts add only
+    /// the remainder so their backdrop aligns with the Toggle View button.
+    static let sidebarHostLeadingPadding = sidebarInset - leadingPadding
     static let controlCount = 5
     /// Space between the controls and the edge of their solid backdrop.
     static let backdropInsets = EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6)

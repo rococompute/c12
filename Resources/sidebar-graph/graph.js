@@ -41,9 +41,17 @@
 
   var zoom = d3.zoom()
     .scaleExtent([0.2, 4])
+    // Plain vertical scrolling zooms at the pointer: up in, down out.
+    // Normalize mouse-wheel lines and pages to the trackpad's pixel units.
+    .wheelDelta(function (event) {
+      var pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? size().height : 1);
+      return -pixels * 0.002;
+    })
     .on("zoom", function (event) { viewport.attr("transform", event.transform); });
   // Double click on empty space fits the graph instead of zooming in.
-  svg.call(zoom).on("dblclick.zoom", null);
+  svg.call(zoom).on("dblclick.zoom", null)
+    // Keep wheel events inside the graph even at the zoom limits.
+    .on("wheel.graph", function (event) { event.preventDefault(); }, { passive: false });
   svg.on("dblclick", function (event) {
     if (event.target === svg.node()) fit(250);
   });
@@ -139,13 +147,21 @@
     (payload.items || []).forEach(function (item) {
       if (item.kind === "group") {
         var color = item.color || theme.accent;
-        add({ id: item.id, kind: "group", label: item.name || "Group", color: color }, null);
         var members = item.members || [];
+        add({ id: item.id, kind: "group", label: item.name || "Group", color: color,
+              ring: members.some(function (m) { return m.id === selectedId; }) }, null);
         members.forEach(function (m) { workspace(m, item.id, color, members.length === 1); });
       } else {
         workspace(item, null, null);
       }
     });
+    // Focus can mark the workspace, pane and surface in the same branch.
+    // Collapse rules have already run: highlight only its deepest visible node.
+    var highlighted = null;
+    nodes.forEach(function (node) {
+      if (node.ring && (!highlighted || node.depth > highlighted.depth)) highlighted = node;
+    });
+    nodes.forEach(function (node) { node.ring = node === highlighted; });
     return { nodes: nodes, links: links };
   }
 
@@ -187,14 +203,13 @@
       .data(graph.nodes, function (n) { return n.id; })
       .join(function (enter) {
         var g = enter.append("g").attr("class", "node");
+        g.append("title");
         // A larger, invisible target, so small dots are easy to grab.
         g.append("circle").attr("class", "hit").attr("fill", "transparent");
         g.append("circle").attr("class", "dot");
         g.append("text").attr("text-anchor", "middle");
-        g.on("mouseenter", function (event, d) {
-          d3.select(this).raise().select("text").text(d.hoverLabel || d.label);
-        }).on("mouseleave", function (event, d) {
-          d3.select(this).select("text").text(shortLabel(d.label));
+        g.on("mouseenter", function () {
+          d3.select(this).raise();
         }).on("click", function (event, d) {
           if (event.defaultPrevented) return; // the end of a drag
           if (d.kind === "group" || d.kind === "workspace") {
@@ -209,6 +224,8 @@
       .attr("data-id", function (d) { return d.id; })
       .classed("clickable", true);
 
+    nodeSel.select("title")
+      .text(function (d) { return d.hoverLabel || d.label; });
     nodeSel.select("circle.hit")
       .attr("r", function (d) { return Math.max(d.r + 3, 10); });
     nodeSel.select("circle.dot")
