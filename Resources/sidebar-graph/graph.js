@@ -69,6 +69,7 @@
     .force("collide", d3.forceCollide().radius(function (d) {
       return d.r + (d.kind === "surface" ? 6 : 10) + Math.min(26, shortLabel(d.label).length * 1.4);
     }))
+    .force("edgeAvoidance", c12ForceEdgeAvoidance(d3))
     .force("x", d3.forceX(0).strength(0.08))
     .force("y", d3.forceY(0).strength(0.03))
     .alphaDecay(0.035)
@@ -262,6 +263,7 @@
 
     simulation.nodes(graph.nodes);
     simulation.force("link").links(graph.links);
+    simulation.force("edgeAvoidance").links(graph.links);
     resize();
     if (!items.length) {
       fittedOnce = false;
