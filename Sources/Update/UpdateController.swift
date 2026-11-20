@@ -98,8 +98,14 @@ class UpdateController {
     }
 
     /// Start the updater. If startup fails, the error is shown via the custom UI.
+    /// c12 has no update feed of its own, and c11's would offer to replace
+    /// c12 with a c11 release, so Sparkle never starts: updates come from
+    /// rebuilding c12.
+    static let c12UpdatesDisabled = true
+
     func startUpdaterIfNeeded() {
         guard !didStartUpdater else { return }
+        guard !Self.c12UpdatesDisabled else { return }
         ensureSparkleInstallationCache()
 #if DEBUG
         // Keep the permission-related defaults resettable for UI tests even though the
@@ -238,6 +244,10 @@ class UpdateController {
     func checkForUpdatesWhenReady(retries: Int = 10) {
         readyCheckWorkItem?.cancel()
         readyCheckWorkItem = nil
+        guard !Self.c12UpdatesDisabled else {
+            UpdateLogStore.shared.append("update check skipped: c12 has no update feed")
+            return
+        }
         startUpdaterIfNeeded()
         ensureSparkleInstallationCache()
         let canCheck = updater.canCheckForUpdates

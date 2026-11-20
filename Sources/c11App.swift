@@ -4322,7 +4322,9 @@ enum DefaultGridSettings {
 
 enum TelemetrySettings {
     static let sendAnonymousTelemetryKey = "sendAnonymousTelemetry"
-    static let defaultSendAnonymousTelemetry = true
+    /// c12: off unless turned on in Settings; c11's crash and usage reports
+    /// go to Stage 11's own projects.
+    static let defaultSendAnonymousTelemetry = false
 
     static func isEnabled(defaults: UserDefaults = .standard) -> Bool {
         if defaults.object(forKey: sendAnonymousTelemetryKey) == nil {
