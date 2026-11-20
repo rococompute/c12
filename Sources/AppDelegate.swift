@@ -8144,7 +8144,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     private func continueWelcomeWorkspaceSetup(context: MainWindowContext) {
         guard context.window != nil || windowForMainWindowId(context.windowId) != nil else { return }
-        let workspace = context.workspaceManager.addWorkspace(select: true, autoWelcomeIfNeeded: false)
+        // c12: Help → Welcome opens one terminal in the home directory.
+        let workspace = context.workspaceManager.addWorkspace(
+            workingDirectory: NSHomeDirectory(), select: true, autoWelcomeIfNeeded: false)
         sendWelcomeCommandWhenReady(to: workspace)
     }
 

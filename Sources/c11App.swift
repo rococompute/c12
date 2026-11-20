@@ -4151,66 +4151,13 @@ enum WelcomeSettings {
         !qa.isActive && !hasShown
     }
 
-    /// Turns the freshly-created welcome workspace into a 2x2 quad by performing
-    /// programmatic splits on the workspace model. Called once the initial
-    /// top-left terminal's Ghostty surface is ready.
-    ///
-    /// Layout:
-    ///   TL: initialPanel (terminal, renders `c11 welcome` ASCII)
-    ///   TR: browser → stage11.ai
-    ///   BL: markdown → bundled welcome.md
-    ///   BR: terminal → attempts `claude --dangerously-skip-permissions` if installed
-    ///
-    /// Newly-created terminal panels auto-queue `sendText` before their surfaces
-    /// finish initializing and flush on ready, so we can issue commands immediately.
-    ///
-    // TODO(CMUX-37 Phase 0+): express the quad as a WorkspaceApplyPlan and
-    // apply via WorkspaceLayoutExecutor. The current implementation runs on
-    // an already-created workspace with a live terminal panel; the executor
-    // assumes workspace-creation responsibility. Migration path: extend
-    // WorkspaceLayoutExecutor with an `applyToExistingWorkspace(_:workspace:
-    // seedPanel:)` overload that skips step 2 and reuses the seed panel.
+    /// c12: the welcome workspace is the single terminal it was created with,
+    /// in the home directory (WorkspaceManager.addWorkspace and
+    /// AppDelegate.continueWelcomeWorkspaceSetup choose it). c11 turned it
+    /// into a 2x2 quad here: `c11 welcome`, a browser on stage11.ai, the
+    /// bundled welcome.md, and `claude --dangerously-skip-permissions`.
     @MainActor
-    static func performQuadLayout(on workspace: Workspace, initialPanel: TerminalPanel) {
-        let initialPanelId = initialPanel.id
-        let welcomeMdPath = Bundle.main.url(forResource: "welcome", withExtension: "md")?.path
-
-        let browserPanel = workspace.newBrowserSplit(
-            from: initialPanelId,
-            orientation: .horizontal,
-            insertFirst: false,
-            url: URL(string: spikeURL),
-            focus: false
-        )
-
-        var bottomRightPanel: TerminalPanel?
-        if let browserPanel {
-            bottomRightPanel = workspace.newTerminalSplit(
-                from: browserPanel.id,
-                orientation: .vertical,
-                insertFirst: false,
-                focus: false
-            )
-        }
-
-        if let welcomeMdPath {
-            _ = workspace.newMarkdownSplit(
-                from: initialPanelId,
-                orientation: .vertical,
-                insertFirst: false,
-                filePath: welcomeMdPath,
-                focus: false
-            )
-        }
-
-        if let bottomRightPanel {
-            bottomRightPanel.sendText(
-                "command -v claude >/dev/null 2>&1 && claude --dangerously-skip-permissions\n"
-            )
-        }
-
-        initialPanel.sendText("c11 welcome\n")
-    }
+    static func performQuadLayout(on workspace: Workspace, initialPanel: TerminalPanel) {}
 }
 
 enum DefaultGridSettings {

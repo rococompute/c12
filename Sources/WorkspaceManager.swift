@@ -1573,9 +1573,15 @@ class WorkspaceManager: ObservableObject {
         let explicitRootDirectory = normalizedWorkingDirectory(overrideRootDirectory)
         // An explicit root places the first surface too (C11-238): the root
         // governs every new surface in the workspace, including its first.
+        // c12: the first-run welcome workspace is one terminal in the home
+        // directory (WelcomeSettings.performQuadLayout adds nothing).
+        let isFirstRunWelcome = autoWelcomeIfNeeded && select && WelcomeSettings.shouldAutoPresentFirstRunWelcome(
+            qa: qaLaunchPolicyProvider(),
+            hasShown: UserDefaults.standard.bool(forKey: WelcomeSettings.shownKey)
+        )
         let workingDirectory = explicitWorkingDirectory
             ?? explicitRootDirectory
-            ?? preferredWorkingDirectoryForNewTab(snapshot: snapshot)
+            ?? (isFirstRunWelcome ? NSHomeDirectory() : preferredWorkingDirectoryForNewTab(snapshot: snapshot))
         let rootDirectory = explicitRootDirectory
             ?? (establishRootFromWorkingDirectory ? explicitWorkingDirectory : nil)
         let inheritedConfig = inheritedTerminalConfigForNewWorkspace(snapshot: snapshot)
