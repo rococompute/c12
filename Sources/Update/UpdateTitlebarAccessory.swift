@@ -204,6 +204,22 @@ private func postNotificationsPopoverVisibilityDidChange(isShown: Bool) {
     )
 }
 
+/// c12: the sidebar footer's bell, one per window, which a notifications
+/// popover opened without an anchor (shortcut, menu) points at.
+@MainActor
+enum SidebarNotificationsAnchor {
+    private static let views = NSHashTable<NSView>.weakObjects()
+
+    static func register(_ view: NSView) {
+        views.add(view)
+    }
+
+    static func view(in window: NSWindow?) -> NSView? {
+        guard let window else { return nil }
+        return views.allObjects.first { $0.window === window && !$0.isHiddenOrHasHiddenAncestor && $0.bounds.width > 0 }
+    }
+}
+
 struct NotificationsAnchorView: NSViewRepresentable {
     let onResolve: (NSView) -> Void
 
@@ -345,7 +361,6 @@ struct TitlebarControlsView: View {
     /// The title bar's buttons in order; a slot's raw value is its position.
     private enum HintSlot: Int, CaseIterable {
         case toggleSidebar
-        case showNotifications
         case newGroup
         case newTab
         case historyBack
@@ -356,8 +371,6 @@ struct TitlebarControlsView: View {
             switch self {
             case .toggleSidebar:
                 return .toggleSidebar
-            case .showNotifications:
-                return .showNotifications
             case .newGroup:
                 return nil
             case .newTab:
@@ -456,32 +469,8 @@ struct TitlebarControlsView: View {
             .accessibilityIdentifier("titlebarControl.toggleSidebar")
             .accessibilityLabel(String(localized: "titlebar.sidebar.accessibilityLabel", defaultValue: "Toggle Sidebar"))
 
-            TitlebarControlButton(config: config, action: {
-                #if DEBUG
-                dlog("titlebar.notifications")
-                #endif
-                onToggleNotifications()
-            }) {
-                ZStack(alignment: .topTrailing) {
-                    iconLabel(systemName: "bell", config: config)
-
-                    if notificationStore.unreadCount > 0 {
-                        Text("\(min(notificationStore.unreadCount, 99))")
-                            .font(.system(size: max(8, config.badgeSize - 5), weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(width: config.badgeSize, height: config.badgeSize)
-                            .background(
-                                Circle().fill(cmuxAccentColor())
-                            )
-                            .offset(x: config.badgeOffset.width, y: config.badgeOffset.height)
-                    }
-                }
-                .frame(width: config.buttonSize, height: config.buttonSize)
-            }
-            .foregroundStyle(controlForeground(config: config))
-            .accessibilityIdentifier("titlebarControl.showNotifications")
-            .background(NotificationsAnchorView { viewModel.notificationsAnchorView = $0 })
-            .accessibilityLabel(String(localized: "titlebar.notifications.accessibilityLabel", defaultValue: "Notifications"))
+            // c12: the notifications bell is in the sidebar footer, left of Help
+            // (SidebarNotificationsButton in ContentView.swift).
 
             TitlebarControlButton(config: config, action: {
                 #if DEBUG
@@ -1132,6 +1121,10 @@ final class TitlebarControlsAccessoryViewController: NSTitlebarAccessoryViewCont
             notificationsPopover.performClose(nil)
             return
         }
+        // c12: with no anchor given (the shortcut, the menu), open from this
+        // window's sidebar bell; the title bar has no bell.
+        let externalAnchor = externalAnchor
+            ?? SidebarNotificationsAnchor.view(in: view.window ?? hostingView.window ?? NSApp.keyWindow)
         guard let window = externalAnchor?.window ?? view.window ?? hostingView.window ?? NSApp.keyWindow,
               let contentView = window.contentView else { return }
         restoreFeedFocusOnClose = true

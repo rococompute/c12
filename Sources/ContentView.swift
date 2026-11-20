@@ -10271,6 +10271,7 @@ private struct SidebarFooterButtons: View {
         VStack(alignment: .leading, spacing: 6) {
             SidebarWaitingAgentCluster(columns: columns)
             HStack(spacing: 4) {
+                SidebarNotificationsButton()
                 SidebarHelpMenuButton(onSendFeedback: onSendFeedback)
                 UpdatePill(model: updateViewModel)
             }
@@ -10974,6 +10975,47 @@ enum FeedbackComposerBridge {
                 return "Couldn't send feedback. Please try again."
             }
         }
+    }
+}
+
+/// c12: the notifications bell, moved here from the title bar, directly left
+/// of Help. Its popover opens above it; the Show Notifications shortcut opens
+/// it here too (SidebarNotificationsAnchor).
+private struct SidebarNotificationsButton: View {
+    @ObservedObject private var notificationStore = TerminalNotificationStore.shared
+    @State private var anchor: NSView?
+    private let buttonSize: CGFloat = 22
+    private let iconSize: CGFloat = 11
+
+    var body: some View {
+        Button {
+            AppDelegate.shared?.toggleNotificationsPopover(animated: true, anchorView: anchor)
+        } label: {
+            Image(systemName: "bell")
+                .symbolRenderingMode(.monochrome)
+                .font(.system(size: iconSize, weight: .medium))
+                .foregroundStyle(Color(nsColor: .secondaryLabelColor))
+                .frame(width: buttonSize, height: buttonSize, alignment: .center)
+                .overlay(alignment: .topTrailing) {
+                    if notificationStore.unreadCount > 0 {
+                        Text(verbatim: "\(min(notificationStore.unreadCount, 99))")
+                            .font(.system(size: 7, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(minWidth: 11, minHeight: 11)
+                            .background(Circle().fill(cmuxAccentColor()))
+                            .offset(x: 2, y: 1)
+                    }
+                }
+        }
+        .buttonStyle(SidebarFooterIconButtonStyle())
+        .frame(width: buttonSize, height: buttonSize, alignment: .center)
+        .background(NotificationsAnchorView { view in
+            SidebarNotificationsAnchor.register(view)
+            if anchor !== view { DispatchQueue.main.async { anchor = view } }
+        })
+        .help(String(localized: "titlebar.notifications.accessibilityLabel", defaultValue: "Notifications"))
+        .accessibilityIdentifier("sidebarFooter.notifications")
+        .accessibilityLabel(String(localized: "titlebar.notifications.accessibilityLabel", defaultValue: "Notifications"))
     }
 }
 
