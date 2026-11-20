@@ -258,7 +258,7 @@
       .attr("stroke-width", function (d) { return d.ring ? 2 : 1.5; });
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })
-      .attr("fill", function (d) { return d.kind === "surface" ? theme.muted : theme.ink; })
+      .attr("fill", theme.ink)
       .attr("font-weight", function (d) { return d.kind === "group" || d.ring ? 600 : 500; });
     updateLabelSizes(d3.zoomTransform(svg.node()).k);
     nodeSel.filter(function (d) { return d.ring; }).raise();
