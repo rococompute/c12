@@ -1,19 +1,26 @@
-// c12 sidebar graph: the window's workspace groups and workspaces as a d3
-// force-directed graph. The app pushes the model with
+// c12 sidebar graph: the window as a d3 force-directed graph. The window
+// is the centre; groups and ungrouped workspaces link to it, each group's
+// workspaces link to the group, workspaces (grey dots) link to their panes,
+// and panes link to their surfaces (tabs). The app pushes the model with
 // window.c12Graph.render(payload) and hears clicks through the "c12graph"
 // message handler (SidebarGraphView.swift).
 //
+// pane = { id, selectedSurfaceId, focused, surfaces: [{ id, title, type, focused }] }
 // payload = {
 //   theme: { ink, muted, edge, accent, surface },
 //   selectedId: "<workspace uuid>" | null,
-//   items: [ { kind: "group", id, name, color, members: [{ id, title, color }] }
-//          | { kind: "workspace", id, title, color } ]   // sidebar root order
+//   items: [ { kind: "group", id, name, color, members: [{ id, title, color, panes }] }
+//          | { kind: "workspace", id, title, color, panes } ]   // sidebar root order
 // }
 (function () {
   "use strict";
 
   var ROOT = "c12:root";
   var MAX_LABEL = 18;
+  // Per kind: how far a node sits from its parent, and how hard it pushes.
+  var LINK_DISTANCE = { group: 50, workspace: 42, pane: 30, surface: 20 };
+  var CHARGE = { root: -120, group: -260, workspace: -140, pane: -90, surface: -40 };
+  var RADIUS = { root: 4, group: 11, workspace: 5, pane: 7, surface: 4 };
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e" };
@@ -38,12 +45,12 @@
 
   var simulation = d3.forceSimulation()
     .force("link", d3.forceLink().id(function (d) { return d.id; })
-      .distance(function (l) { return l.source.kind === "root" ? 70 : 42; })
+      .distance(function (l) { return LINK_DISTANCE[l.target.kind] + (l.source.kind === "root" ? 20 : 0); })
       .strength(0.7))
-    .force("charge", d3.forceManyBody().strength(function (d) { return d.kind === "group" ? -260 : -120; }))
+    .force("charge", d3.forceManyBody().strength(function (d) { return CHARGE[d.kind]; }))
     // Room for the node and, roughly, its label under it.
     .force("collide", d3.forceCollide().radius(function (d) {
-      return d.r + 10 + Math.min(26, shortLabel(d.label).length * 1.6);
+      return d.r + (d.kind === "surface" ? 6 : 10) + Math.min(26, shortLabel(d.label).length * 1.4);
     }))
     .force("x", d3.forceX(0).strength(0.08))
     .force("y", d3.forceY(0).strength(0.03))
@@ -72,32 +79,46 @@
     return { width: container.clientWidth || 1, height: container.clientHeight || 1 };
   }
 
-  // The model as nodes and links: the window in the centre (pinned), its
-  // root items (groups and ungrouped workspaces) linked to it, and each
-  // group's workspaces linked to the group.
+  // The model as nodes and links. Every node but the root has a parent; a
+  // link joins each node to it.
   function model(payload) {
     var nodes = [];
     var links = [];
     var selectedId = payload.selectedId;
-    function workspace(id, title, color, parent) {
-      var selected = id === selectedId;
-      nodes.push({ id: id, kind: "workspace", label: title || "Workspace", color: color || theme.muted,
-                   r: selected ? 8 : 6, selected: selected, parent: parent });
-      links.push({ source: parent, target: id, color: null, width: 1 });
+    function add(node, parent, linkColor) {
+      node.parent = parent;
+      node.r = node.r || RADIUS[node.kind];
+      nodes.push(node);
+      if (parent) links.push({ source: parent, target: node.id, color: linkColor || null,
+                               width: node.kind === "group" ? 1.5 : 1 });
     }
-    nodes.push({ id: ROOT, kind: "root", label: "", color: theme.edge, r: 4, selected: false, parent: null });
+    function workspace(ws, parent, groupColor) {
+      var selected = ws.id === selectedId;
+      var paneColor = ws.color || groupColor || theme.accent;
+      add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace", color: theme.muted,
+            r: selected ? 6 : RADIUS.workspace, ring: selected }, parent, groupColor);
+      (ws.panes || []).forEach(function (pane) {
+        var tabs = (pane.surfaces || []).length;
+        add({ id: pane.id, kind: "pane", label: "", color: paneColor, workspaceId: ws.id,
+              surfaceId: pane.selectedSurfaceId,
+              hoverLabel: tabs === 1 ? "1 tab" : tabs + " tabs",
+              ring: selected && pane.focused }, ws.id, paneColor);
+        (pane.surfaces || []).forEach(function (surface) {
+          add({ id: surface.id, kind: "surface", label: surface.title || surface.type || "Surface",
+                hoverLabel: (surface.title || "Surface") + (surface.type ? " \u00b7 " + surface.type : ""),
+                color: paneColor, workspaceId: ws.id, surfaceId: surface.id,
+                ring: selected && surface.focused }, pane.id, paneColor);
+        });
+      });
+    }
+    add({ id: ROOT, kind: "root", label: "", color: theme.edge }, null);
     (payload.items || []).forEach(function (item) {
       if (item.kind === "group") {
         var color = item.color || theme.accent;
-        nodes.push({ id: item.id, kind: "group", label: item.name || "Group", color: color, r: 11,
-                     selected: false, parent: ROOT });
-        links.push({ source: ROOT, target: item.id, color: null, width: 1.5 });
-        (item.members || []).forEach(function (m) {
-          workspace(m.id, m.title, m.color || color, item.id);
-          links[links.length - 1].color = color;
-        });
+        add({ id: item.id, kind: "group", label: item.name || "Group", color: color }, ROOT);
+        (item.members || []).forEach(function (m) { workspace(m, item.id, color); });
       } else {
-        workspace(item.id, item.title, item.color, ROOT);
+        workspace(item, ROOT, null);
       }
     });
     return { nodes: nodes, links: links };
@@ -149,12 +170,16 @@
         g.append("circle").attr("class", "dot");
         g.append("text").attr("text-anchor", "middle");
         g.on("mouseenter", function (event, d) {
-          d3.select(this).raise().select("text").text(d.label);
+          d3.select(this).raise().select("text").text(d.hoverLabel || d.label);
         }).on("mouseleave", function (event, d) {
           d3.select(this).select("text").text(shortLabel(d.label));
         }).on("click", function (event, d) {
           if (event.defaultPrevented) return; // the end of a drag
-          if (d.kind === "group" || d.kind === "workspace") post({ type: "select", kind: d.kind, id: d.id });
+          if (d.kind === "group" || d.kind === "workspace") {
+            post({ type: "select", kind: d.kind, id: d.id });
+          } else if ((d.kind === "pane" || d.kind === "surface") && d.surfaceId) {
+            post({ type: "select", kind: d.kind, id: d.id, workspaceId: d.workspaceId, surfaceId: d.surfaceId });
+          }
         });
         g.call(drag());
         return g;
@@ -167,14 +192,16 @@
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
       .attr("fill", function (d) { return d.color; })
-      .attr("stroke", function (d) { return d.selected ? theme.accent : theme.surface; })
-      .attr("stroke-width", function (d) { return d.selected ? 3 : 1.5; });
+      .attr("fill-opacity", function (d) { return d.kind === "surface" ? 0.7 : 1; })
+      .attr("stroke", function (d) { return d.ring ? theme.ink : theme.surface; })
+      .attr("stroke-width", function (d) { return d.ring ? 2 : 1.5; });
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })
-      .attr("dy", function (d) { return d.r + 12; })
-      .attr("fill", theme.ink)
-      .attr("font-weight", function (d) { return d.kind === "group" || d.selected ? 600 : 500; });
-    nodeSel.filter(function (d) { return d.selected; }).raise();
+      .attr("dy", function (d) { return d.r + (d.kind === "surface" ? 10 : 12); })
+      .attr("fill", function (d) { return d.kind === "surface" ? theme.muted : theme.ink; })
+      .attr("font-size", function (d) { return d.kind === "surface" ? 9.5 : 11; })
+      .attr("font-weight", function (d) { return d.kind === "group" || d.ring ? 600 : 500; });
+    nodeSel.filter(function (d) { return d.ring; }).raise();
 
     simulation.nodes(graph.nodes);
     simulation.force("link").links(graph.links);

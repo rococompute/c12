@@ -46,6 +46,6 @@ svg.graph:active {
 }
 
 .node text {
-  font: 500 11px -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   pointer-events: none;
 }

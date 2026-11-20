@@ -1,16 +1,19 @@
 import AppKit
 import Bonsplit
 import Combine
+import Observation
 import SwiftUI
 import WebKit
 
 /// c12: the sidebar's graph view. The sidebar's Toggle View button swaps the
-/// group and workspace list for this: the window's groups and workspaces
-/// as a d3 force-directed graph (`Resources/sidebar-graph`): the window in
-/// the centre, its root items linked to it and each group's workspaces
-/// linked to the group.
+/// group and workspace list for this: the window as a d3 force-directed
+/// graph (`Resources/sidebar-graph`). The window is the centre; groups and
+/// ungrouped workspaces link to it, and each group's workspaces to the
+/// group. Workspaces are grey dots, each linked to its panes, and each pane
+/// is linked to its surfaces (tabs), so a busy workspace spreads wide.
 /// Clicking a workspace selects it, as a card click does; clicking a group
-/// focuses it, as its header does.
+/// focuses it, as its header does; clicking a pane or surface selects its
+/// workspace and focuses that surface (for a pane, its selected tab).
 enum SidebarGraphSettings {
     /// Whether the sidebar shows the graph instead of the list (all windows).
     static let showGraphKey = "c12.sidebarShowsGraph"
@@ -25,10 +28,27 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let surface: String
     }
 
+    struct Surface: Encodable, Equatable {
+        let id: String
+        let title: String
+        /// "terminal", "browser", "markdown", ...
+        let type: String
+        let focused: Bool
+    }
+
+    struct Pane: Encodable, Equatable {
+        let id: String
+        /// The surface a click on the pane focuses: its selected tab.
+        let selectedSurfaceId: String?
+        let focused: Bool
+        let surfaces: [Surface]
+    }
+
     struct Member: Encodable, Equatable {
         let id: String
         let title: String
         let color: String?
+        let panes: [Pane]
     }
 
     struct Item: Encodable, Equatable {
@@ -38,6 +58,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         var title: String? = nil
         let color: String?
         var members: [Member]? = nil
+        var panes: [Pane]? = nil
     }
 
     let theme: Theme
@@ -57,13 +78,15 @@ struct SidebarGraphPayload: Encodable, Equatable {
             case .group(let group, let memberIds):
                 let members = memberIds.compactMap { id -> Member? in
                     guard let ws = workspacesById[id] else { return nil }
-                    return Member(id: id.uuidString, title: ws.title, color: color(ws.customColor))
+                    return Member(id: id.uuidString, title: ws.title, color: color(ws.customColor),
+                                  panes: panes(of: ws))
                 }
                 return Item(kind: "group", id: group.id.uuidString, name: group.name,
                             color: color(group.color), members: members)
             case .workspace(let id):
                 guard let ws = workspacesById[id] else { return nil }
-                return Item(kind: "workspace", id: id.uuidString, title: ws.title, color: color(ws.customColor))
+                return Item(kind: "workspace", id: id.uuidString, title: ws.title, color: color(ws.customColor),
+                            panes: panes(of: ws))
             }
         }
         let dark = colorScheme == .dark
@@ -80,6 +103,35 @@ struct SidebarGraphPayload: Encodable, Equatable {
             emptyText: String(localized: "sidebar.graph.empty", defaultValue: "No workspaces"),
             items: items
         )
+    }
+
+    /// A workspace's panes in layout order, each with its tabs in tab order.
+    /// Reads bonsplit's observable state, so SidebarGraphModel's observation
+    /// tracking sees splits, closed panes and moved tabs.
+    @MainActor
+    static func panes(of workspace: Workspace) -> [Pane] {
+        let controller = workspace.bonsplitController
+        let focusedPaneId = controller.focusedPaneId
+        let focusedPanelId = workspace.focusedPanelId
+        return controller.allPaneIds.map { paneId in
+            let selectedTabId = controller.selectedTab(inPane: paneId)?.id
+            var selectedSurfaceId: String?
+            let surfaces: [Surface] = controller.tabs(inPane: paneId).compactMap { tab in
+                guard let panelId = workspace.tabIdFromBonsplitTabId(tab.id),
+                      let panel = workspace.panels[panelId] else { return nil }
+                if tab.id == selectedTabId { selectedSurfaceId = panelId.uuidString }
+                return Surface(
+                    id: panelId.uuidString,
+                    title: workspace.panelTitle(panelId: panelId) ?? panel.displayTitle,
+                    type: panel.panelType.rawValue,
+                    focused: panelId == focusedPanelId
+                )
+            }
+            return Pane(id: paneId.id.uuidString,
+                        selectedSurfaceId: selectedSurfaceId ?? surfaces.first?.id,
+                        focused: paneId == focusedPaneId,
+                        surfaces: surfaces)
+        }
     }
 }
 
@@ -125,6 +177,11 @@ final class SidebarGraphModel: ObservableObject {
             ws.$title.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
             ws.$customColor.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
             ws.$groupId.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
+            // Surfaces and their titles. Panes, tab order and focus are
+            // bonsplit's observable state, tracked in rebuild().
+            ws.$panels.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
+            ws.$panelTitles.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
+            ws.$panelCustomTitles.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
         }
     }
 
@@ -136,7 +193,14 @@ final class SidebarGraphModel: ObservableObject {
             guard let self else { return }
             self.rebuildScheduled = false
             guard let manager = self.manager else { return }
-            let next = SidebarGraphPayload.make(manager: manager, colorScheme: self.colorScheme)
+            let scheme = self.colorScheme
+            // Track the @Observable state the payload reads (bonsplit's panes,
+            // tabs and focus) and rebuild when any of it changes.
+            let next = withObservationTracking {
+                SidebarGraphPayload.make(manager: manager, colorScheme: scheme)
+            } onChange: { [weak self] in
+                DispatchQueue.main.async { self?.scheduleRebuild() }
+            }
             if next != self.payload { self.payload = next }
         }
     }
@@ -146,6 +210,8 @@ struct SidebarGraphView: View {
     @ObservedObject var workspaceManager: WorkspaceManager
     let onSelectWorkspace: (UUID) -> Void
     let onSelectGroup: (UUID) -> Void
+    /// A pane or surface click: select the workspace, focus the surface.
+    let onFocusSurface: (_ workspaceId: UUID, _ surfaceId: UUID) -> Void
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var model = SidebarGraphModel()
 
@@ -169,6 +235,12 @@ struct SidebarGraphView: View {
         switch message["kind"] as? String {
         case "workspace": onSelectWorkspace(id)
         case "group": onSelectGroup(id)
+        case "pane", "surface":
+            guard let rawWorkspace = message["workspaceId"] as? String,
+                  let workspaceId = UUID(uuidString: rawWorkspace),
+                  let rawSurface = message["surfaceId"] as? String,
+                  let surfaceId = UUID(uuidString: rawSurface) else { return }
+            onFocusSurface(workspaceId, surfaceId)
         default: break
         }
     }

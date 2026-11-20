@@ -9011,7 +9011,8 @@ struct WorkspaceSidebar: View {
     }
 
     /// c12: the graph in the list's place. A workspace click selects it as a
-    /// card click does; a group click focuses it as its header does.
+    /// card click does; a group click focuses it as its header does; a pane
+    /// or surface click selects its workspace and focuses that surface.
     private func sidebarGraph(height: CGFloat) -> some View {
         SidebarGraphView(
             workspaceManager: workspaceManager,
@@ -9033,6 +9034,18 @@ struct WorkspaceSidebar: View {
                 guard let selected = try? SocketCommandContext.withContext(nil, { try workspaceManager.withWorkspaceSelectionCause("sidebar") { try workspaceManager.focusWorkspaceGroup(id: id) } }) else { return }
                 selectedWorkspaceIds = [selected]
                 lastSidebarSelectionIndex = workspaceManager.workspaces.firstIndex { $0.id == selected }
+                selection = .tabs
+            },
+            onFocusSurface: { workspaceId, surfaceId in
+                guard let workspace = workspaceManager.workspaces.first(where: { $0.id == workspaceId }) else { return }
+                selectedWorkspaceIds = [workspaceId]
+                lastSidebarSelectionIndex = workspaceManager.workspaces.firstIndex { $0.id == workspaceId }
+                SocketCommandContext.withContext(nil) {
+                    if workspaceManager.selectedWorkspaceId != workspaceId {
+                        workspaceManager.selectWorkspace(workspace, cause: "sidebar")
+                    }
+                    workspaceManager.focusSurface(workspaceId: workspaceId, surfaceId: surfaceId)
+                }
                 selection = .tabs
             }
         )
