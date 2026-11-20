@@ -9,6 +9,24 @@ import Combine
 #endif
 
 final class WorkspaceGroupSidebarProjectionTests: XCTestCase {
+    func testBottomAnchoredGroupKeepsMembersAndSummariesAfterUngroupedRows() {
+        var backend = WorkspaceGroup(name: "Service", isPinned: true, isBottomAnchored: true)
+        let ordinary = WorkspaceGroup(name: "Project")
+        let home = UUID(), agent = UUID()
+        let entries = [WorkspaceOrderEntry(id: agent, isPinned: true, groupId: backend.id),
+                       WorkspaceOrderEntry(id: home, isPinned: false)]
+        let expanded = WorkspaceGroupSidebarProjection.make(groups: [backend, ordinary], workspaces: entries,
+                                                           selectedWorkspaceId: agent)
+        XCTAssertEqual(expanded.rows.map(\.id), [.group(ordinary.id), .workspace(home), .group(backend.id), .workspace(agent)])
+        XCTAssertEqual(expanded.visibleWorkspaceIds, [home, agent])
+        XCTAssertEqual(expanded.headersById[backend.id]?.summary.memberCount, 1)
+        XCTAssertEqual(expanded.headersById[backend.id]?.isActive, true)
+        backend.isCollapsed = true
+        let collapsed = WorkspaceGroupSidebarProjection.make(groups: [backend, ordinary], workspaces: entries)
+        XCTAssertEqual(collapsed.rows.map(\.id), [.group(ordinary.id), .workspace(home), .group(backend.id)])
+        XCTAssertEqual(collapsed.visibleWorkspaceIds, [home])
+    }
+
     func testTileRunsKeepFolderBoundariesAndCanonicalRowMajorOrder() {
         let group = WorkspaceGroup(name: "Three members")
         let empty = WorkspaceGroup(name: "Empty")

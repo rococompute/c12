@@ -8,6 +8,9 @@ struct WorkspaceGroup: Identifiable, Equatable, Codable, Sendable {
     var icon: String? = nil
     var isCollapsed: Bool = false
     var isPinned: Bool = false
+    /// Optional for compatibility with existing session snapshots. Automatic
+    /// service groups can sit after every ordinary group and workspace.
+    var isBottomAnchored: Bool? = nil
 }
 
 struct WorkspaceGroupOperationError: Error, LocalizedError, Equatable {
@@ -39,7 +42,7 @@ enum WorkspaceSidebarItem: Equatable, Sendable {
 enum WorkspaceGroupProjection {
     static func items(groups: [WorkspaceGroup], workspaces: [WorkspaceOrderEntry]) -> [WorkspaceSidebarItem] {
         func segment(pinned: Bool) -> [WorkspaceSidebarItem] {
-            let folders: [WorkspaceSidebarItem] = groups.filter { $0.isPinned == pinned }.map { group in
+            let folders: [WorkspaceSidebarItem] = groups.filter { $0.isPinned == pinned && $0.isBottomAnchored != true }.map { group in
                 .group(group, memberWorkspaceIds: workspaces.filter { $0.groupId == group.id }.map(\.id))
             }
             let ungrouped: [WorkspaceSidebarItem] = workspaces.filter {
@@ -47,7 +50,10 @@ enum WorkspaceGroupProjection {
             }.map { .workspace($0.id) }
             return folders + ungrouped
         }
-        return segment(pinned: true) + segment(pinned: false)
+        let bottom: [WorkspaceSidebarItem] = groups.filter { $0.isBottomAnchored == true }.map { group in
+            .group(group, memberWorkspaceIds: workspaces.filter { $0.groupId == group.id }.map(\.id))
+        }
+        return segment(pinned: true) + segment(pinned: false) + bottom
     }
 
     /// Old and corrupt snapshots retain their workspaces; first duplicate folder wins.

@@ -7,6 +7,22 @@ import XCTest
 #endif
 
 final class WorkspaceGroupTests: XCTestCase {
+    func testBottomAnchoredGroupFollowsOrdinaryGroupsAndUngroupedWorkspaces() throws {
+        var backend = WorkspaceGroup(name: "Renamed service", isPinned: true, isBottomAnchored: true)
+        let ordinary = WorkspaceGroup(name: "Project")
+        let home = UUID(), agent = UUID()
+        let entries = [WorkspaceOrderEntry(id: agent, isPinned: true, groupId: backend.id),
+                       WorkspaceOrderEntry(id: home, isPinned: false)]
+        XCTAssertEqual(WorkspaceGroupProjection.items(groups: [backend, ordinary], workspaces: entries), [
+            .group(ordinary, memberWorkspaceIds: []), .workspace(home),
+            .group(backend, memberWorkspaceIds: [agent])
+        ])
+        backend = try JSONDecoder().decode(WorkspaceGroup.self, from: JSONEncoder().encode(backend))
+        XCTAssertEqual(backend.isBottomAnchored, true)
+        let legacy = Data("{\"id\":\"\(UUID())\",\"name\":\"Old\",\"isCollapsed\":false,\"isPinned\":false}".utf8)
+        XCTAssertNil(try JSONDecoder().decode(WorkspaceGroup.self, from: legacy).isBottomAnchored)
+    }
+
     func testGroupRoundtripRetainsAllPropertiesIncludingEmptyFolder() throws {
         let groups = [WorkspaceGroup(name: "Empty"),
                       WorkspaceGroup(name: "Services", color: "#123456", icon: "folder.fill", isCollapsed: true, isPinned: true)]

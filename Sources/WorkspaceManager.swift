@@ -6310,6 +6310,12 @@ extension WorkspaceManager {
         workspaceGroups = final
     }
 
+    func setWorkspaceGroupBottomAnchored(id: UUID) throws {
+        let index = try workspaceGroupIndex(id)
+        guard workspaceGroups[index].isBottomAnchored != true else { return }
+        workspaceGroups[index].isBottomAnchored = true
+    }
+
     /// Both delete and ungroup detach live members; neither closes a workspace.
     func deleteWorkspaceGroup(id: UUID) throws {
         let index = try workspaceGroupIndex(id)

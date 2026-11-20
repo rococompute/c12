@@ -188,16 +188,20 @@ struct WorkspaceGroupSidebarProjection: Equatable {
                 visibleWorkspaceIds.append(row.workspaceId)
             }
         }
+        func appendGroup(_ group: WorkspaceGroup) {
+            let header = WorkspaceGroupSidebarHeader(group: group, summary: summaries[group.id] ?? .zero,
+                                                     isActive: activeGroups.contains(group.id))
+            headersById[group.id] = header
+            rows.append(.group(header))
+            if !group.isCollapsed { appendWorkspaces(members[group.id] ?? []) }
+        }
         for pinned in [true, false] {
-            for group in groups where group.isPinned == pinned {
-                let header = WorkspaceGroupSidebarHeader(group: group, summary: summaries[group.id] ?? .zero,
-                                                         isActive: activeGroups.contains(group.id))
-                headersById[group.id] = header
-                rows.append(.group(header))
-                if !group.isCollapsed { appendWorkspaces(members[group.id] ?? []) }
+            for group in groups where group.isPinned == pinned && group.isBottomAnchored != true {
+                appendGroup(group)
             }
             appendWorkspaces(pinned ? pinnedUngrouped : unpinnedUngrouped)
         }
+        for group in groups where group.isBottomAnchored == true { appendGroup(group) }
         return Self(rows: rows, visibleWorkspaceIds: visibleWorkspaceIds, headersById: headersById)
     }
 }
