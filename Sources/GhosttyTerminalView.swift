@@ -1910,11 +1910,12 @@ class GhosttyApp {
         return enabled
     }
 
-    fileprivate func configuredFontSizePoints() -> Float? {
+    /// Configured startup size, before any individual surface's zoom changes.
+    func configuredFontSizePoints() -> Float? {
         guard let config else { return nil }
         var points: Float = 0
         let key = "font-size"
-        guard ghostty_config_get(config, &points, key, UInt(key.utf8.count)), points > 0 else { return nil }
+        guard ghostty_config_get(config, &points, key, UInt(key.utf8.count)), points.isFinite, points > 0 else { return nil }
         return points
     }
 

@@ -27,6 +27,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let accent: String
         let surface: String
         let waiting: String
+        let fontSize: Double
     }
 
     struct Surface: Encodable, Equatable {
@@ -98,7 +99,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
             edge: dark ? "#4A4A4A" : "#C4C4C4",
             accent: cmuxAccentNSColor(for: colorScheme).hexString(),
             surface: dark ? "#262626" : "#FFFFFF",
-            waiting: BrandColors.goldHex
+            waiting: BrandColors.goldHex,
+            fontSize: Double(GhosttyApp.shared.configuredFontSizePoints() ?? Float(GhosttyConfig.load().fontSize))
         )
         return SidebarGraphPayload(
             theme: theme,

@@ -12,7 +12,7 @@
 // pane = { id, selectedSurfaceId, focused, surfaces: [{ id, title, type, focused, waiting }] }
 // A pane with a single surface is drawn as one node, without the surface.
 // payload = {
-//   theme: { ink, muted, edge, accent, surface, waiting },
+//   theme: { ink, muted, edge, accent, surface, waiting, fontSize },
 //   selectedId: "<workspace uuid>" | null,
 //   items: [ { kind: "group", id, name, color, members: [{ id, title, color, panes }] }
 //          | { kind: "workspace", id, title, color, panes } ]   // sidebar root order
@@ -29,7 +29,7 @@
   var NODE_COLOR_LEVELS = 4;
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e", waiting: "#c9a84c" };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e", waiting: "#c9a84c", fontSize: 12 };
   var lastPayload = null;
   var fittedOnce = false; // the first layout has been computed and fitted
   var fitPending = false;  // a fit waits for the page to have a real size
@@ -48,7 +48,10 @@
       var pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? size().height : 1);
       return -pixels * 0.002;
     })
-    .on("zoom", function (event) { viewport.attr("transform", event.transform); });
+    .on("zoom", function (event) {
+      viewport.attr("transform", event.transform);
+      updateLabelSizes(event.transform.k);
+    });
   // Double click on empty space fits the graph instead of zooming in.
   svg.call(zoom).on("dblclick.zoom", null)
     // Keep wheel events inside the graph even at the zoom limits.
@@ -91,6 +94,19 @@
 
   function size() {
     return { width: container.clientWidth || 1, height: container.clientHeight || 1 };
+  }
+
+  // Graph coordinates zoom; labels retain the terminal's configured size in
+  // screen points, including when the initial fit enlarges a small cluster.
+  function labelFontSize() {
+    return Number.isFinite(theme.fontSize) && theme.fontSize > 0 ? theme.fontSize : 12;
+  }
+
+  function updateLabelSizes(scale) {
+    var fontSize = labelFontSize();
+    nodeSel.select("text")
+      .attr("font-size", fontSize / scale)
+      .attr("dy", function (d) { return d.r + (fontSize + 3) / scale; });
   }
 
   // The model as nodes and links. Groups and ungrouped workspaces have no
@@ -185,6 +201,7 @@
     var items = payload.items || [];
     empty.hidden = items.length > 0;
     empty.style.color = theme.muted;
+    empty.style.fontSize = labelFontSize() + "px";
 
     var graph = items.length ? model(payload) : { nodes: [], links: [] };
     graph.nodes.forEach(function (node, i) {
@@ -238,10 +255,9 @@
       .attr("stroke-width", function (d) { return d.ring ? 2 : 1.5; });
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })
-      .attr("dy", function (d) { return d.r + (d.kind === "surface" ? 10 : 12); })
       .attr("fill", function (d) { return d.kind === "surface" ? theme.muted : theme.ink; })
-      .attr("font-size", function (d) { return d.kind === "surface" ? 9.5 : 11; })
       .attr("font-weight", function (d) { return d.kind === "group" || d.ring ? 600 : 500; });
+    updateLabelSizes(d3.zoomTransform(svg.node()).k);
     nodeSel.filter(function (d) { return d.ring; }).raise();
 
     simulation.nodes(graph.nodes);
