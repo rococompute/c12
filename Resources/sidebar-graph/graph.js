@@ -7,6 +7,7 @@
 // message handler (SidebarGraphView.swift).
 //
 // pane = { id, selectedSurfaceId, focused, surfaces: [{ id, title, type, focused }] }
+// A pane with a single surface is drawn as one node, without the surface.
 // payload = {
 //   theme: { ink, muted, edge, accent, surface },
 //   selectedId: "<workspace uuid>" | null,
@@ -81,6 +82,14 @@
 
   // The model as nodes and links. Groups and ungrouped workspaces have no
   // parent; every other node is linked to its parent.
+  function surfaceLabel(surface) {
+    return surface.title || surface.type || "Surface";
+  }
+
+  function surfaceHover(surface) {
+    return (surface.title || "Surface") + (surface.type ? " \u00b7 " + surface.type : "");
+  }
+
   function model(payload) {
     var nodes = [];
     var links = [];
@@ -98,14 +107,18 @@
       add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace", color: theme.muted,
             r: selected ? 6 : RADIUS.workspace, ring: selected }, parent, groupColor);
       (ws.panes || []).forEach(function (pane) {
-        var tabs = (pane.surfaces || []).length;
-        add({ id: pane.id, kind: "pane", label: "", color: paneColor, workspaceId: ws.id,
-              surfaceId: pane.selectedSurfaceId,
-              hoverLabel: tabs === 1 ? "1 tab" : tabs + " tabs",
+        var surfaces = pane.surfaces || [];
+        // A pane with one surface is a leaf: one node, named after the
+        // surface, with no child. Panes with several surfaces show them.
+        var only = surfaces.length === 1 ? surfaces[0] : null;
+        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "", color: paneColor,
+              workspaceId: ws.id, surfaceId: only ? only.id : pane.selectedSurfaceId,
+              hoverLabel: only ? surfaceHover(only) : surfaces.length + " tabs",
               ring: selected && pane.focused }, ws.id, paneColor);
-        (pane.surfaces || []).forEach(function (surface) {
-          add({ id: surface.id, kind: "surface", label: surface.title || surface.type || "Surface",
-                hoverLabel: (surface.title || "Surface") + (surface.type ? " \u00b7 " + surface.type : ""),
+        if (only) return;
+        surfaces.forEach(function (surface) {
+          add({ id: surface.id, kind: "surface", label: surfaceLabel(surface),
+                hoverLabel: surfaceHover(surface),
                 color: paneColor, workspaceId: ws.id, surfaceId: surface.id,
                 ring: selected && surface.focused }, pane.id, paneColor);
         });
