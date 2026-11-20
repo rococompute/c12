@@ -8,7 +8,7 @@ import WebKit
 /// c12: the sidebar's graph view. The sidebar's Toggle View button swaps the
 /// group and workspace list for this: the window as a d3 force-directed
 /// graph (`Resources/sidebar-graph`). Groups and ungrouped workspaces are
-/// separate grey roots. Descendants use the workspace/group colour and grow
+/// separate grey roots. Descendants become lighter toward white and grow
 /// one radius step per visible link. A group's sole workspace is collapsed, linking
 /// the group directly to that workspace's panes and then their surfaces (tabs).
 /// Clicking a workspace selects it, as a card click does; clicking a group
@@ -26,6 +26,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let edge: String
         let accent: String
         let surface: String
+        let waiting: String
     }
 
     struct Surface: Encodable, Equatable {
@@ -34,6 +35,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         /// "terminal", "browser", "markdown", ...
         let type: String
         let focused: Bool
+        let waiting: Bool
     }
 
     struct Pane: Encodable, Equatable {
@@ -95,7 +97,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
             muted: dark ? "#8C8C8C" : "#6E6E6E",
             edge: dark ? "#4A4A4A" : "#C4C4C4",
             accent: cmuxAccentNSColor(for: colorScheme).hexString(),
-            surface: dark ? "#262626" : "#FFFFFF"
+            surface: dark ? "#262626" : "#FFFFFF",
+            waiting: BrandColors.goldHex
         )
         return SidebarGraphPayload(
             theme: theme,
@@ -124,7 +127,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     id: panelId.uuidString,
                     title: workspace.panelTitle(panelId: panelId) ?? panel.displayTitle,
                     type: panel.panelType.rawValue,
-                    focused: panelId == focusedPanelId
+                    focused: panelId == focusedPanelId,
+                    waiting: tab.activityState == .waiting
                 )
             }
             return Pane(id: paneId.id.uuidString,

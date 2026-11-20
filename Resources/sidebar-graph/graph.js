@@ -3,16 +3,16 @@
 // and panes link to their surfaces (tabs). Nothing links groups or
 // ungrouped workspaces to each other: each is its own cluster, held near
 // the middle by a weak pull. Each cluster's root is grey; descendants
-// inherit their workspace/group colour and grow by two units per visible edge.
+// grow lighter toward white and larger by two units per visible edge.
 // A group's sole workspace is collapsed, linking the group to its panes.
 // The app pushes the model with
 // window.c12Graph.render(payload) and hears clicks through the "c12graph"
 // message handler (SidebarGraphView.swift).
 //
-// pane = { id, selectedSurfaceId, focused, surfaces: [{ id, title, type, focused }] }
+// pane = { id, selectedSurfaceId, focused, surfaces: [{ id, title, type, focused, waiting }] }
 // A pane with a single surface is drawn as one node, without the surface.
 // payload = {
-//   theme: { ink, muted, edge, accent, surface },
+//   theme: { ink, muted, edge, accent, surface, waiting },
 //   selectedId: "<workspace uuid>" | null,
 //   items: [ { kind: "group", id, name, color, members: [{ id, title, color, panes }] }
 //          | { kind: "workspace", id, title, color, panes } ]   // sidebar root order
@@ -26,9 +26,10 @@
   var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
   var ROOT_RADIUS = 4;
   var RADIUS_STEP = 2;
+  var NODE_COLOR_LEVELS = 4;
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e" };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e", waiting: "#c9a84c" };
   var lastPayload = null;
   var fittedOnce = false; // the first layout has been computed and fitted
   var fitPending = false;  // a fit waits for the page to have a real size
@@ -106,53 +107,54 @@
     var nodes = [];
     var nodesById = new Map();
     var links = [];
+    var nodeColor = d3.interpolateRgb(theme.muted, "#ffffff");
     var selectedId = payload.selectedId;
-    function add(node, parent, linkColor) {
+    function add(node, parent) {
       node.parent = parent;
       var parentNode = parent && nodesById.get(parent);
       node.depth = parentNode ? parentNode.depth + 1 : 0;
       node.r = ROOT_RADIUS + RADIUS_STEP * node.depth;
-      if (!parentNode) node.color = theme.muted;
+      node.color = node.waiting ? theme.waiting : nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       nodesById.set(node.id, node);
       nodes.push(node);
-      if (parent) links.push({ source: parent, target: node.id, color: linkColor || null,
+      if (parentNode) links.push({ source: parent, target: node.id, color: parentNode.color,
                                width: node.kind === "group" ? 1.5 : 1 });
     }
-    function workspace(ws, parent, groupColor, collapsed) {
+    function workspace(ws, parent, collapsed) {
       var selected = ws.id === selectedId;
-      var paneColor = ws.color || groupColor || theme.accent;
       var paneParent = collapsed ? parent : ws.id;
       if (!collapsed) {
-        add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace", color: paneColor,
-              ring: selected }, parent, groupColor);
+        add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace",
+              ring: selected }, parent);
       }
       (ws.panes || []).forEach(function (pane) {
         var surfaces = pane.surfaces || [];
         // A pane with one surface is a leaf: one node, named after the
         // surface, with no child. Panes with several surfaces show them.
         var only = surfaces.length === 1 ? surfaces[0] : null;
-        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "", color: paneColor,
+        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "",
               workspaceId: ws.id, surfaceId: only ? only.id : pane.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : surfaces.length + " tabs",
-              ring: selected && pane.focused }, paneParent, paneColor);
+              waiting: !!(only && only.waiting),
+              ring: selected && pane.focused }, paneParent);
         if (only) return;
         surfaces.forEach(function (surface) {
           add({ id: surface.id, kind: "surface", label: surfaceLabel(surface),
                 hoverLabel: surfaceHover(surface),
-                color: paneColor, workspaceId: ws.id, surfaceId: surface.id,
-                ring: selected && surface.focused }, pane.id, paneColor);
+                workspaceId: ws.id, surfaceId: surface.id,
+                waiting: !!surface.waiting,
+                ring: selected && surface.focused }, pane.id);
         });
       });
     }
     (payload.items || []).forEach(function (item) {
       if (item.kind === "group") {
-        var color = item.color || theme.accent;
         var members = item.members || [];
-        add({ id: item.id, kind: "group", label: item.name || "Group", color: color,
+        add({ id: item.id, kind: "group", label: item.name || "Group",
               ring: members.some(function (m) { return m.id === selectedId; }) }, null);
-        members.forEach(function (m) { workspace(m, item.id, color, members.length === 1); });
+        members.forEach(function (m) { workspace(m, item.id, members.length === 1); });
       } else {
-        workspace(item, null, null);
+        workspace(item, null, false);
       }
     });
     // Focus can mark the workspace, pane and surface in the same branch.
@@ -196,7 +198,7 @@
       .data(graph.links, function (l) { return endId(l.source) + ">" + endId(l.target); })
       .join("line")
       .attr("stroke", function (l) { return l.color || theme.edge; })
-      .attr("stroke-opacity", function (l) { return l.color ? 0.75 : 1; })
+      .attr("stroke-opacity", 1)
       .attr("stroke-width", function (l) { return l.width; });
 
     nodeSel = nodeSel
@@ -231,7 +233,7 @@
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
       .attr("fill", function (d) { return d.color; })
-      .attr("fill-opacity", function (d) { return d.kind === "surface" ? 0.7 : 1; })
+      .attr("fill-opacity", 1)
       .attr("stroke", function (d) { return d.ring ? theme.ink : theme.surface; })
       .attr("stroke-width", function (d) { return d.ring ? 2 : 1.5; });
     nodeSel.select("text")
