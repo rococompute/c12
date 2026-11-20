@@ -18,7 +18,8 @@
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e" };
   var lastPayload = null;
-  var fittedOnce = false;
+  var fittedOnce = false; // the first layout has been computed and fitted
+  var fitPending = false;  // a fit waits for the page to have a real size
   var positions = new Map(); // node id -> {x, y}: kept across renders
 
   var svg = d3.select(container).append("svg").attr("class", "graph");
@@ -47,10 +48,7 @@
     .force("x", d3.forceX(0).strength(0.08))
     .force("y", d3.forceY(0).strength(0.03))
     .alphaDecay(0.035)
-    .on("tick", ticked)
-    .on("end", function () {
-      if (!fittedOnce) { fittedOnce = true; fit(0); }
-    });
+    .on("tick", ticked);
 
   var linkSel = linkLayer.selectAll("line");
   var nodeSel = nodeLayer.selectAll("g.node");
@@ -174,11 +172,53 @@
 
     simulation.nodes(graph.nodes);
     simulation.force("link").links(graph.links);
-    resize(false);
-    // The first layout runs from scratch; later ones settle from where the
-    // nodes already are, so a rename or a new workspace doesn't reshuffle.
-    simulation.alpha(fittedOnce ? 0.3 : 1).restart();
-    if (!items.length) { fittedOnce = false; }
+    resize();
+    if (!items.length) {
+      fittedOnce = false;
+      simulation.stop();
+      return;
+    }
+    if (!fittedOnce) {
+      // The first layout is computed at once and shown already centred and
+      // fitted, rather than animating out from the page's top-left corner.
+      layoutNow();
+      fittedOnce = true;
+      fitWhenSized();
+    } else {
+      // Later ones settle from where the nodes already are, so a rename or
+      // a new workspace nudges the graph instead of reshuffling it.
+      simulation.alpha(0.3).restart();
+    }
+  }
+
+  function layoutNow() {
+    simulation.stop();
+    simulation.alpha(1);
+    for (var i = 0; i < 300; i++) simulation.tick();
+    ticked();
+  }
+
+  // Fit once the page has a real size: the web view can load before the
+  // sidebar gives it its frame, and a fit at that size would be wrong. Until
+  // then, try again each frame (and on any resize).
+  function fitWhenSized() {
+    var s = size();
+    if (s.width < 40 || s.height < 40) {
+      if (!fitPending) {
+        fitPending = true;
+        requestAnimationFrame(function retry() {
+          if (!fitPending) return;
+          var now = size();
+          if (now.width < 40 || now.height < 40) { requestAnimationFrame(retry); return; }
+          fitPending = false;
+          resize();
+          fit(0);
+        });
+      }
+      return;
+    }
+    fitPending = false;
+    fit(0);
   }
 
   function ticked() {
@@ -230,20 +270,27 @@
   }
 
   // Tall sidebars get a weaker pull up and down, so the graph uses the height.
-  function resize(refit) {
+  function resize() {
     var s = size();
     svg.attr("width", s.width).attr("height", s.height);
     var aspect = Math.max(1, Math.min(3, s.height / s.width));
     simulation.force("x").strength(0.08);
     simulation.force("y").strength(0.08 / aspect);
-    if (refit && fittedOnce) fit(0);
   }
 
-  var resizeTimer = null;
-  window.addEventListener("resize", function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { resize(true); }, 100);
-  });
+  // When the sidebar gives the page its size, or the size changes, fit the
+  // graph to it again, so it stays centred.
+  var lastSize = "";
+  function sizeChanged() {
+    var s = size();
+    var key = s.width + "x" + s.height;
+    if (key === lastSize && !fitPending) return;
+    lastSize = key;
+    resize();
+    if (fittedOnce) fitWhenSized();
+  }
+  if (window.ResizeObserver) new ResizeObserver(sizeChanged).observe(container);
+  window.addEventListener("resize", sizeChanged);
 
   window.c12Graph = {
     render: function (payload) {
@@ -264,11 +311,9 @@
     },
     // Run the layout to rest at once (for tests).
     settle: function () {
-      simulation.stop();
-      for (var i = 0; i < 400; i++) simulation.tick();
-      ticked();
+      layoutNow();
       fittedOnce = true;
-      fit(0);
+      fitWhenSized();
     }
   };
 
