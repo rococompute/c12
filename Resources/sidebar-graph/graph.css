@@ -27,3 +27,21 @@ html, body {
 #empty[hidden] {
   display: none;
 }
+
+svg.graph {
+  display: block;
+  cursor: grab;
+}
+
+svg.graph:active {
+  cursor: grabbing;
+}
+
+.node.clickable {
+  cursor: pointer;
+}
+
+.node text {
+  font: 500 11px -apple-system, BlinkMacSystemFont, sans-serif;
+  pointer-events: none;
+}

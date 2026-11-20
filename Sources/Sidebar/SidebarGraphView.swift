@@ -6,8 +6,9 @@ import WebKit
 
 /// c12: the sidebar's graph view. The sidebar's Toggle View button swaps the
 /// group and workspace list for this: the window's groups and workspaces
-/// drawn with sigma.js (`Resources/sidebar-graph`), the window in the centre,
-/// its root items around it and each group's workspaces around the group.
+/// as a d3 force-directed graph (`Resources/sidebar-graph`): the window in
+/// the centre, its root items linked to it and each group's workspaces
+/// linked to the group.
 /// Clicking a workspace selects it, as a card click does; clicking a group
 /// focuses it, as its header does.
 enum SidebarGraphSettings {
