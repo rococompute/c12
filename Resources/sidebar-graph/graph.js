@@ -1,8 +1,9 @@
 // c12 sidebar graph: the window as a d3 force-directed graph. Each group's
 // workspaces link to the group, workspaces link to their panes,
 // and panes link to their surfaces (tabs). Nothing links groups or
-// ungrouped workspaces to each other: each is its own cluster, held near
-// the middle by a weak pull. Each cluster's root is grey; descendants
+// ungrouped workspaces to each other: each is its own radial cluster.
+// Equal angular sectors keep siblings evenly spread; descendants fan outward.
+// Each cluster's root is grey; descendants
 // grow lighter toward white and larger by two units per visible edge.
 // A group's sole workspace is collapsed, linking the group to its panes.
 // The app pushes the model with
@@ -21,8 +22,8 @@
   "use strict";
 
   var MAX_LABEL = 18;
-  // Per kind: how far a node sits from its parent, and how hard it pushes.
-  var LINK_DISTANCE = { group: 50, workspace: 42, pane: 30, surface: 20 };
+  // Charge yields to the hierarchy's position targets; links retain their
+  // radial length instead of pulling all branches into an equivalent tangle.
   var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
   var ROOT_RADIUS = 4;
   var RADIUS_STEP = 2;
@@ -64,16 +65,16 @@
 
   var simulation = d3.forceSimulation()
     .force("link", d3.forceLink().id(function (d) { return d.id; })
-      .distance(function (l) { return LINK_DISTANCE[l.target.kind]; })
-      .strength(0.7))
-    .force("charge", d3.forceManyBody().strength(function (d) { return CHARGE[d.kind]; }))
+      .distance(function (l) { return Math.hypot(l.target.targetX - l.source.targetX, l.target.targetY - l.source.targetY); })
+      .strength(0.15))
+    .force("charge", d3.forceManyBody().strength(function (d) { return CHARGE[d.kind] * 0.25; }))
     // Room for the node and, roughly, its label under it.
     .force("collide", d3.forceCollide().radius(function (d) {
       return d.r + (d.kind === "surface" ? 6 : 10) + Math.min(26, shortLabel(d.label).length * 1.4);
     }))
     .force("edgeAvoidance", c12ForceEdgeAvoidance(d3))
-    .force("x", d3.forceX(0).strength(0.08))
-    .force("y", d3.forceY(0).strength(0.03))
+    .force("x", d3.forceX(function (d) { return d.targetX; }).strength(0.35))
+    .force("y", d3.forceY(function (d) { return d.targetY; }).strength(0.35))
     .alphaDecay(0.035)
     .on("tick", ticked);
 
@@ -188,14 +189,15 @@
 
   // A new node starts beside its parent (or the centre), so it grows out of
   // the graph instead of flying in from a corner.
-  function place(node, index) {
+  function place(node) {
     var known = positions.get(node.id);
     if (known) { node.x = known.x; node.y = known.y; return; }
     var parent = node.parent && positions.get(node.parent);
-    var angle = index * 2.399963; // golden angle: spread new nodes evenly
-    var radius = parent ? 24 : 40 + 6 * index;
-    node.x = (parent ? parent.x : 0) + Math.cos(angle) * radius;
-    node.y = (parent ? parent.y : 0) + Math.sin(angle) * radius;
+    var dx = parent ? node.targetX - parent.x : 0;
+    var dy = parent ? node.targetY - parent.y : 0;
+    var distance = Math.hypot(dx, dy) || 1;
+    node.x = parent ? parent.x + dx * 24 / distance : node.targetX;
+    node.y = parent ? parent.y + dy * 24 / distance : node.targetY;
   }
 
   function render(payload) {
@@ -207,8 +209,9 @@
     empty.style.fontSize = labelFontSize() + "px";
 
     var graph = items.length ? model(payload) : { nodes: [], links: [] };
-    graph.nodes.forEach(function (node, i) {
-      place(node, i);
+    c12RadialLayout(graph.nodes);
+    graph.nodes.forEach(function (node) {
+      place(node);
       positions.set(node.id, { x: node.x, y: node.y });
     });
     var ids = new Set(graph.nodes.map(function (n) { return n.id; }));
@@ -383,13 +386,11 @@
     (duration ? svg.transition().duration(duration) : svg).call(zoom.transform, t);
   }
 
-  // Tall sidebars get a weaker pull up and down, so the graph uses the height.
+  // Hierarchy targets are independent of the viewport; preserve its angles
+  // when the sidebar resizes and fit the camera instead.
   function resize() {
     var s = size();
     svg.attr("width", s.width).attr("height", s.height);
-    var aspect = Math.max(1, Math.min(3, s.height / s.width));
-    simulation.force("x").strength(0.08);
-    simulation.force("y").strength(0.08 / aspect);
   }
 
   // When the sidebar gives the page its size, or the size changes, fit the
