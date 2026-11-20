@@ -1,8 +1,11 @@
 // c12 sidebar graph: the window as a d3 force-directed graph. Each group's
-// workspaces link to the group, workspaces (grey dots) link to their panes,
+// workspaces link to the group, workspaces link to their panes,
 // and panes link to their surfaces (tabs). Nothing links groups or
 // ungrouped workspaces to each other: each is its own cluster, held near
-// the middle by a weak pull. The app pushes the model with
+// the middle by a weak pull. Each cluster's root is grey; descendants
+// inherit their workspace/group colour and shrink toward the smallest leaves.
+// A group's sole workspace is collapsed, linking the group to its panes.
+// The app pushes the model with
 // window.c12Graph.render(payload) and hears clicks through the "c12graph"
 // message handler (SidebarGraphView.swift).
 //
@@ -21,7 +24,9 @@
   // Per kind: how far a node sits from its parent, and how hard it pushes.
   var LINK_DISTANCE = { group: 50, workspace: 42, pane: 30, surface: 20 };
   var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
-  var RADIUS = { group: 11, workspace: 5, pane: 7, surface: 4 };
+  var ROOT_RADIUS = 10;
+  var RADIUS_STEP = 2;
+  var LEAF_RADIUS = 4;
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e" };
@@ -92,20 +97,29 @@
 
   function model(payload) {
     var nodes = [];
+    var nodesById = new Map();
     var links = [];
     var selectedId = payload.selectedId;
     function add(node, parent, linkColor) {
       node.parent = parent;
-      node.r = node.r || RADIUS[node.kind];
+      var parentNode = parent && nodesById.get(parent);
+      node.depth = parentNode ? parentNode.depth + 1 : 0;
+      node.r = Math.max(LEAF_RADIUS, ROOT_RADIUS - RADIUS_STEP * node.depth);
+      if (parentNode) parentNode.hasChildren = true;
+      else node.color = theme.muted;
+      nodesById.set(node.id, node);
       nodes.push(node);
       if (parent) links.push({ source: parent, target: node.id, color: linkColor || null,
                                width: node.kind === "group" ? 1.5 : 1 });
     }
-    function workspace(ws, parent, groupColor) {
+    function workspace(ws, parent, groupColor, collapsed) {
       var selected = ws.id === selectedId;
       var paneColor = ws.color || groupColor || theme.accent;
-      add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace", color: theme.muted,
-            r: selected ? 6 : RADIUS.workspace, ring: selected }, parent, groupColor);
+      var paneParent = collapsed ? parent : ws.id;
+      if (!collapsed) {
+        add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace", color: paneColor,
+              ring: selected }, parent, groupColor);
+      }
       (ws.panes || []).forEach(function (pane) {
         var surfaces = pane.surfaces || [];
         // A pane with one surface is a leaf: one node, named after the
@@ -114,7 +128,7 @@
         add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "", color: paneColor,
               workspaceId: ws.id, surfaceId: only ? only.id : pane.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : surfaces.length + " tabs",
-              ring: selected && pane.focused }, ws.id, paneColor);
+              ring: selected && pane.focused }, paneParent, paneColor);
         if (only) return;
         surfaces.forEach(function (surface) {
           add({ id: surface.id, kind: "surface", label: surfaceLabel(surface),
@@ -128,10 +142,16 @@
       if (item.kind === "group") {
         var color = item.color || theme.accent;
         add({ id: item.id, kind: "group", label: item.name || "Group", color: color }, null);
-        (item.members || []).forEach(function (m) { workspace(m, item.id, color); });
+        var members = item.members || [];
+        members.forEach(function (m) { workspace(m, item.id, color, members.length === 1); });
       } else {
         workspace(item, null, null);
       }
+    });
+    // A single-surface pane is already collapsed to a leaf. Give all leaves
+    // the same smallest radius even when another branch has more tab levels.
+    nodes.forEach(function (node) {
+      if (node.parent && !node.hasChildren) node.r = LEAF_RADIUS;
     });
     return { nodes: nodes, links: links };
   }
