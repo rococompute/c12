@@ -33,6 +33,8 @@
   var lastPayload = null;
   var fittedOnce = false; // the first layout has been computed and fitted
   var fitPending = false;  // a fit waits for the page to have a real size
+  var mountSettlePending = false;
+  var mountSettleFrame = null;
   var positions = new Map(); // node id -> {x, y}: kept across renders
 
   var svg = d3.select(container).append("svg").attr("class", "graph");
@@ -267,6 +269,10 @@
     resize();
     if (!items.length) {
       fittedOnce = false;
+      fitPending = false;
+      mountSettlePending = false;
+      if (mountSettleFrame !== null) cancelAnimationFrame(mountSettleFrame);
+      mountSettleFrame = null;
       simulation.stop();
       return;
     }
@@ -275,6 +281,7 @@
       // fitted, rather than animating out from the page's top-left corner.
       layoutNow();
       fittedOnce = true;
+      mountSettlePending = true;
       fitWhenSized();
     } else {
       // Later ones settle from where the nodes already are, so a rename or
@@ -305,12 +312,26 @@
           fitPending = false;
           resize();
           fit(0);
+          settleAfterMount();
         });
       }
       return;
     }
     fitPending = false;
     fit(0);
+    settleAfterMount();
+  }
+
+  // The synchronous layout provides a centred first frame. Once the view has
+  // its real size, run one normal cooling cycle so constraints can settle
+  // visibly without requiring a click. Resizes do not replay the animation.
+  function settleAfterMount() {
+    if (!mountSettlePending || mountSettleFrame !== null) return;
+    mountSettlePending = false;
+    mountSettleFrame = requestAnimationFrame(function () {
+      mountSettleFrame = null;
+      if (fittedOnce && simulation.nodes().length) simulation.alpha(0.3).restart();
+    });
   }
 
   function ticked() {
@@ -404,6 +425,9 @@
     },
     // Run the layout to rest at once (for tests).
     settle: function () {
+      mountSettlePending = false;
+      if (mountSettleFrame !== null) cancelAnimationFrame(mountSettleFrame);
+      mountSettleFrame = null;
       layoutNow();
       fittedOnce = true;
       fitWhenSized();

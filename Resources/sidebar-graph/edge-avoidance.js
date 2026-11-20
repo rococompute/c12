@@ -18,7 +18,7 @@
         node: node,
         x: node.fx == null ? node.x + node.vx : node.fx,
         y: node.fy == null ? node.y + node.vy : node.fy,
-        radius: node.r || 0,
+        radius: node.r || 0, degree: 0,
         dx: 0, dy: 0
       };
       points.set(node, point);
@@ -27,28 +27,13 @@
     var tree = d3.quadtree(Array.from(points.values()), function (p) { return p.x; }, function (p) { return p.y; });
     var segments = links.map(function (link) {
       var a = points.get(link.source), b = points.get(link.target);
+      a.degree++; b.degree++;
       return { a: a, b: b, x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x),
         y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) };
     });
 
-    // Query only nodes near each segment. An edge's own endpoints must touch it.
-    segments.forEach(function (edge) {
-      var pad = maxRadius + GAP;
-      tree.visit(function (quad, x0, y0, x1, y1) {
-        if (x0 > edge.x1 + pad || x1 < edge.x0 - pad ||
-            y0 > edge.y1 + pad || y1 < edge.y0 - pad) return true;
-        if (!quad.length) {
-          do {
-            var p = quad.data;
-            if (p !== edge.a && p !== edge.b) repelNode(p, edge);
-          } while ((quad = quad.next));
-        }
-        return false;
-      });
-    });
-
     // An endpoint can be far from the other segment even when the two edges
-    // cross. Move the nearest movable endpoint toward its partner's side.
+    // cross. Move a movable endpoint toward its partner's side, preferring leaves.
     // Sorting by the left bound avoids testing pairs separated on the x axis.
     segments.sort(function (a, b) { return a.x0 - b.x0; });
     segments.forEach(function (a, i) {
@@ -58,6 +43,24 @@
             a.a === b.a || a.a === b.b || a.b === b.a || a.b === b.b) continue;
         if (crosses(a, b)) untangle(a, b);
       }
+    });
+
+    // Clearance yields to the chosen crossing correction for the same pair.
+    // Otherwise the two pushes can cancel and trap an endpoint on the line.
+    // Query only nearby nodes; an edge's own endpoints must touch it.
+    segments.forEach(function (edge) {
+      var pad = maxRadius + GAP;
+      tree.visit(function (quad, x0, y0, x1, y1) {
+        if (x0 > edge.x1 + pad || x1 < edge.x0 - pad ||
+            y0 > edge.y1 + pad || y1 < edge.y0 - pad) return true;
+        if (!quad.length) {
+          do {
+            var p = quad.data;
+            if (p !== edge.a && p !== edge.b && !(edge.untangling && edge.untangling.has(p))) repelNode(p, edge);
+          } while ((quad = quad.next));
+        }
+        return false;
+      });
     });
 
     points.forEach(function (p) {
@@ -132,11 +135,19 @@
       if (mass < EPSILON) return;
       var distance = p.radius + GAP - ((p.x - q.x) * nx + (p.y - q.y) * ny);
       var cost = distance / Math.sqrt(mass);
-      if (!best || cost < best.cost) best = { p: p, edge: edge, t: q.t, nx: nx, ny: ny, distance: distance, cost: cost };
+      // Prefer leaves over branch points. Moving a hub across one edge can
+      // make its other child cross it, then move the hub straight back again.
+      if (!best || p.degree < best.p.degree || (p.degree === best.p.degree && cost < best.cost)) {
+        best = { p: p, edge: edge, t: q.t, nx: nx, ny: ny, distance: distance, cost: cost };
+      }
     }
     candidate(a.a, a.b, b); candidate(a.b, a.a, b);
     candidate(b.a, b.b, a); candidate(b.b, b.a, a);
-    if (best) separate(best.p, best.edge, best.t, best.nx, best.ny, best.distance);
+    if (best) {
+      if (!best.edge.untangling) best.edge.untangling = new Set();
+      best.edge.untangling.add(best.p);
+      separate(best.p, best.edge, best.t, best.nx, best.ny, best.distance);
+    }
   }
 
   force.initialize = function (value) { nodes = value; };

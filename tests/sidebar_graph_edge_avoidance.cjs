@@ -54,6 +54,20 @@ test('two crossing edges untangle instead of only colliding at endpoints', () =>
   }
 });
 
+test('a branch point does not get trapped on a sibling edge during startup', () => {
+  // Six-node first-mount layout: a parent with three children, one with two
+  // children of its own. Clearance and greedy hub untangling used to cancel.
+  const nodes = [[80.14048, -25.89793], [44.2959, -2.8800], [14.6633, -31.5046],
+    [57.9963, 35.9754], [7.9452, 20.4628], [49.8326, -70.3486]]
+    .map(([x, y], i) => node(x, y, { r: i === 0 ? 4 : i === 2 || i === 3 ? 8 : 6 }));
+  const links = [[0, 1], [1, 2], [1, 3], [0, 4], [0, 5]]
+    .map(([a, b]) => edge(nodes[a], nodes[b]));
+  layout(nodes, links);
+  for (const p of nodes) for (const link of links) {
+    if (p !== link.source && p !== link.target) assert.ok(distance(p, link) >= p.r + 3.9);
+  }
+});
+
 test('a crossing clears a completely pinned edge', () => {
   const nodes = [node(-40, 0, { fx: -40, fy: 0 }), node(40, 0, { fx: 40, fy: 0 }), node(0, -40), node(0, 40)];
   const links = [edge(nodes[0], nodes[1]), edge(nodes[2], nodes[3])];
