@@ -99,7 +99,7 @@
   }
 
   function surfaceHover(surface) {
-    return (surface.title || "Surface") + (surface.type ? " \u00b7 " + surface.type : "");
+    return surface.type || "";
   }
 
   function model(payload) {

@@ -8985,7 +8985,6 @@ struct WorkspaceSidebar: View {
                     ? String(localized: "workspaceGroup.drop.ungroup", defaultValue: "Move to Ungrouped")
                     : String(localized: "sidebar.toggleView", defaultValue: "Toggle View"))
                     .lineLimit(1)
-                Spacer(minLength: 0)
             }
             .font(.system(size: 12))
             .padding(.horizontal, 12)
@@ -8993,6 +8992,7 @@ struct WorkspaceSidebar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .fixedSize(horizontal: true, vertical: false)
         .accessibilityIdentifier("SidebarToggleView")
         .accessibilityLabel(showsSidebarGraph
             ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
@@ -9011,6 +9011,7 @@ struct WorkspaceSidebar: View {
             targetRowHeight: nil, dragAutoScrollController: dragAutoScrollController, dropIndicator: $dropIndicator
         ))
         .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// c12: the graph in the list's place. A workspace click selects it as a
