@@ -104,7 +104,7 @@ set s to sheet 1 of window 1 of p
 if name of button 1 of s is not "Open Settings" then error "Wrong sheet"
 if name of button 2 of s is not "Not Now" then error "Wrong sheet"
 set promptText to value of every static text of s
-if promptText does not contain "Turn on notifications for c11" and promptText does not contain "Enable Notifications for c11" then error "Wrong title"
+if promptText does not contain "Turn on notifications for c12" then error "Wrong title"
 click button "Not Now" of s
 return promptText
 end tell''' % self.args.pid

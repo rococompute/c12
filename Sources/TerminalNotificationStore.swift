@@ -1642,8 +1642,8 @@ final class TerminalNotificationStore: ObservableObject {
         }
 
         let alert = notificationSettingsAlertFactory()
-        alert.messageText = String(localized: "dialog.enableNotifications.title", defaultValue: "Enable Notifications for c11")
-        alert.informativeText = String(localized: "dialog.enableNotifications.message", defaultValue: "Notifications are off for c11. Enable them in System Settings so c11 can ring you when an area needs attention.")
+        alert.messageText = String(localized: "dialog.enableNotifications.title", defaultValue: "Turn on notifications for c12")
+        alert.informativeText = String(localized: "dialog.enableNotifications.message", defaultValue: "Notifications are off for c12. Enable them in System Settings so c12 can ring you when an area needs attention.")
         alert.addButton(withTitle: String(localized: "dialog.enableNotifications.openSettings", defaultValue: "Open Settings"))
         alert.addButton(withTitle: String(localized: "dialog.enableNotifications.notNow", defaultValue: "Not Now"))
         alert.beginSheetModal(for: window) { [weak self] response in
@@ -1686,7 +1686,7 @@ final class TerminalNotificationStore: ObservableObject {
         return !hasRequestedAutomaticAuthorization
     }
 
-    /// Whether to present the "Turn on notifications for c11" sheet.
+    /// Whether to present the "Turn on notifications for c12" sheet.
     ///
     /// An ordinary launch presents it once, after notifications are already
     /// off. `C11_QA_LAUNCH` / `CMUX_QA_LAUNCH` (`fresh`, `resume`, or any

@@ -35932,43 +35932,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifications are off for c11. Enable them in System Settings so c11 can ring you when an area needs attention."
+            "value": "Notifications are off for c12. Enable them in System Settings so c12 can ring you when an area needs attention."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 の通知がオフです。システム設定で有効にすれば、エリアがあなたを必要とするときに c11 が呼びかけます。"
+            "value": "c12 の通知がオフです。システム設定で有効にすれば、エリアがあなたを必要とするときに c12 が呼びかけます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 的通知已关。到「系统设置」里开启,区域有事时,c11 才叩得到你。"
+            "value": "c12 的通知已关。到「系统设置」里开启,区域有事时,c12 才叩得到你。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 的通知已關。到「系統設定」裡開啟,區域有事時,c11 才叩得到你。"
+            "value": "c12 的通知已關。到「系統設定」裡開啟,區域有事時,c12 才叩得到你。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11의 알림이 꺼져 있어요. 시스템 설정에서 켜면 영역에 주의가 필요할 때 c11이 울려요."
+            "value": "c12의 알림이 꺼져 있어요. 시스템 설정에서 켜면 영역에 주의가 필요할 때 c12이 울려요."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уведомления для c11 выключены. Включите их в Системных настройках, чтобы c11 мог звенеть, когда области нужно внимание."
+            "value": "Уведомления для c12 выключены. Включите их в Системных настройках, чтобы c12 мог звенеть, когда области нужно внимание."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сповіщення для c11 вимкнені. Увімкніть їх у Системних налаштуваннях, щоб c11 міг гукати вас, коли область потребує уваги."
+            "value": "Сповіщення для c12 вимкнені. Увімкніть їх у Системних налаштуваннях, щоб c12 міг гукати вас, коли область потребує уваги."
           }
         }
       }
@@ -36073,43 +36073,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on notifications for c11"
+            "value": "Turn on notifications for c12"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 の通知をオンにする"
+            "value": "c12 の通知をオンにする"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为 c11 开启通知"
+            "value": "为 c12 开启通知"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為 c11 打開通知"
+            "value": "為 c12 打開通知"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 알림 켜기"
+            "value": "c12 알림 켜기"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включить уведомления для c11"
+            "value": "Включить уведомления для c12"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Увімкнути сповіщення для c11"
+            "value": "Увімкнути сповіщення для c12"
           }
         }
       }

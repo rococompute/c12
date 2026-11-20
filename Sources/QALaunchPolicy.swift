@@ -6,7 +6,7 @@ import Foundation
 /// A normal interactive launch can present blocking dialogs before the
 /// operator reaches a usable window: the Agent Skills install/update
 /// onboarding sheet, the "Resume previous session?" picker, and, when
-/// notifications are already off, the "Turn on notifications for c11"
+/// notifications are already off, the "Turn on notifications for c12"
 /// sheet. Those are correct for humans but a nuisance for automated QA,
 /// which wants the GUI up with no modal in the way and a deterministic
 /// resume decision.
