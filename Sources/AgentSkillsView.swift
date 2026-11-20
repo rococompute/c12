@@ -1388,6 +1388,15 @@ enum AgentSkillsOnboarding {
     /// by Help → "Re-enable agent skills install prompts."
     static let dontAskAgainKey = "c11SkillDontAskAgain"
 
+    /// c12: "Don't ask again" is on until the operator turns the prompts back
+    /// on (Help → "Re-enable agent skills install prompts", which stores
+    /// false), so the sheet never pops up on its own in a fresh c12.
+    static let defaultDontAskAgain = true
+
+    static func dontAskAgain(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: dontAskAgainKey) as? Bool ?? defaultDontAskAgain
+    }
+
     /// Per-(target, skill) dismissed-against-hash store. Key shape
     /// `"<target.rawValue>.<skillName>"`, value is the bundled
     /// `sourceContentHash` at dismissal time. A row whose current bundled
@@ -1658,7 +1667,7 @@ enum AgentSkillsOnboarding {
         // drifting the content hash and re-offering the sheet; suppress the
         // auto-popup for the skill author. Release builds fall through.
         if isLocalDevBuild ?? Self.isLocalDevBuild(environment: environment) { return false }
-        if defaults.bool(forKey: dontAskAgainKey) { return false }
+        if dontAskAgain(defaults: defaults) { return false }
         if _dismissedThisLaunch { return false }
         let resolvedSource: URL
         if let sourceDir {
@@ -1693,7 +1702,7 @@ enum AgentSkillsOnboarding {
     /// Help → "Re-enable agent skills install prompts" visibility gate so
     /// the menu item only appears when there's something to clear.
     static func hasSilencedState(defaults: UserDefaults = .standard) -> Bool {
-        if defaults.bool(forKey: dontAskAgainKey) { return true }
+        if dontAskAgain(defaults: defaults) { return true }
         if !loadDismissals(defaults: defaults).isEmpty { return true }
         return false
     }
@@ -1702,7 +1711,8 @@ enum AgentSkillsOnboarding {
     /// dismissal entry. Called by the Help → "Re-enable agent skills install
     /// prompts" action.
     static func clearAllSilencing(defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: dontAskAgainKey)
+        // c12: an explicit false, since a missing value now means don't ask.
+        defaults.set(false, forKey: dontAskAgainKey)
         defaults.removeObject(forKey: dismissalsKey)
     }
 }

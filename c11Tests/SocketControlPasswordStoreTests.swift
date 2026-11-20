@@ -810,6 +810,16 @@ private func makeIsolatedDefaults(_ context: String = #function) -> UserDefaults
     let suite = "c11.tests.\(context).\(UUID().uuidString)"
     let d = UserDefaults(suiteName: suite)!
     d.removePersistentDomain(forName: suite)
+    // c12: "Don't ask again" defaults to on; these cases test the prompts
+    // as they behave once turned back on.
+    d.set(false, forKey: AgentSkillsOnboarding.dontAskAgainKey)
+    return d
+}
+
+private func makeFreshDefaults(_ context: String = #function) -> UserDefaults {
+    let suite = "c11.tests.fresh.\(context).\(UUID().uuidString)"
+    let d = UserDefaults(suiteName: suite)!
+    d.removePersistentDomain(forName: suite)
     return d
 }
 
@@ -904,6 +914,33 @@ final class AgentSkillsDismissalStoreTests: XCTestCase {
         AgentSkillsOnboarding.clearAllSilencing(defaults: d)
         XCTAssertFalse(d.bool(forKey: AgentSkillsOnboarding.dontAskAgainKey))
         XCTAssertNil(d.dictionary(forKey: AgentSkillsOnboarding.dismissalsKey))
+    }
+
+    /// c12: with nothing stored, "Don't ask again" is on, the sheet never
+    /// pops up on its own, and Help offers to re-enable the prompts.
+    @MainActor
+    func testDontAskAgainDefaultsToOn() throws {
+        let d = makeFreshDefaults()
+        XCTAssertTrue(AgentSkillsOnboarding.dontAskAgain(defaults: d))
+        XCTAssertTrue(AgentSkillsOnboarding.hasSilencedState(defaults: d))
+        let h = try makeHarness(skills: ["foo": "v1-content"])
+        defer { h.cleanup() }
+        XCTAssertFalse(AgentSkillsOnboarding.shouldPresent(
+            home: h.home, sourceDir: h.source, defaults: d, fileManager: .default,
+            isLocalDevBuild: false))
+    }
+
+    /// c12: re-enabling stores an explicit false, so the prompts come back.
+    @MainActor
+    func testClearAllSilencingTurnsPromptsBackOn() throws {
+        let d = makeFreshDefaults()
+        AgentSkillsOnboarding.clearAllSilencing(defaults: d)
+        XCTAssertFalse(AgentSkillsOnboarding.dontAskAgain(defaults: d))
+        let h = try makeHarness(skills: ["foo": "v1-content"])
+        defer { h.cleanup() }
+        XCTAssertTrue(AgentSkillsOnboarding.shouldPresent(
+            home: h.home, sourceDir: h.source, defaults: d, fileManager: .default,
+            isLocalDevBuild: false))
     }
 
     func testHasSilencedStateReflectsBothSurfaces() {
