@@ -173,12 +173,20 @@
     }
     function workspace(ws, parent, collapsed) {
       var selected = ws.id === selectedId;
-      var paneParent = collapsed ? parent : ws.id;
-      if (!collapsed) {
+      var panes = ws.panes || [];
+      var onlySurface = panes.length === 1 && (panes[0].surfaces || []).length === 1 ? panes[0].surfaces[0] : null;
+      var observer = onlySurface && onlySurface.agoraObserver;
+      // The dedicated backend has no useful intermediate workspace node.
+      // Preserve any workspace with added tabs/panes or a different observer.
+      var serviceOnly = !!(observer && observer.root && observer.market == null &&
+        observer.participant == null && observer.stream == null);
+      var hideWorkspace = collapsed || serviceOnly;
+      var paneParent = hideWorkspace ? parent : ws.id;
+      if (!hideWorkspace) {
         add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace",
               ring: selected }, parent);
       }
-      (ws.panes || []).forEach(function (pane) {
+      panes.forEach(function (pane) {
         var projected = participantPane(pane);
         var surfaces = projected.surfaces;
         // A pane with one surface is a leaf: one node, named after the
@@ -188,7 +196,7 @@
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
               waiting: !!(only && only.waiting),
-              ring: selected && pane.focused }, paneParent);
+              ring: selected && (pane.focused || serviceOnly) }, paneParent);
         if (only) return;
         surfaces.forEach(function (surface) {
           add({ id: surface.id, kind: "surface", label: surfaceLabel(surface),

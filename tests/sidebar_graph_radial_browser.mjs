@@ -85,6 +85,46 @@ try {
     await page.locator(`g.node[data-id="${id}"] circle.dot`).click();
     return page.evaluate(() => window.graphMessages.filter(m => m.type === 'select').at(-1));
   }
+  const serviceWorkspace = ws('service-workspace', [{
+    id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
+    surfaces: [{ id: 'service-surface', title: 'Agora service', type: 'terminal',
+      agoraObserver: { root: '/local/agora', market: null, participant: null } }],
+  }]);
+  serviceWorkspace.title = 'Agora backend';
+  await render([group([serviceWorkspace, ws('market', [])])], true, 'service-workspace');
+  assert.deepEqual((await nodes()).map(n => n.id).sort(), ['agora', 'service-pane', 'market'].sort());
+  let service = await datum('service-pane');
+  assert.equal(service.label, 'Agora service');
+  assert.equal(service.depth, 1);
+  assert.equal(service.ring, true);
+  let serviceClick = await clicked('service-pane');
+  assert.equal(serviceClick.workspaceId, 'service-workspace');
+  assert.equal(serviceClick.surfaceId, 'service-surface');
+  assert.equal(await page.evaluate(() => c12Graph.lastPayload().items[0].members[0].title), 'Agora backend');
+  await render([group([serviceWorkspace])]);
+  assert.deepEqual((await nodes()).map(n => n.id).sort(), ['agora', 'service-pane'].sort());
+  await render([serviceWorkspace]);
+  assert.deepEqual((await nodes()).map(n => n.id), ['service-pane']);
+  service = await datum('service-pane');
+  assert.equal(service.depth, 0);
+  assert.equal((await clicked('service-pane')).surfaceId, 'service-surface');
+  checks.push('service-only backend coalesces in mixed groups, singleton groups and ungrouped workspaces');
+
+  const extraServiceTab = structuredClone(serviceWorkspace);
+  extraServiceTab.panes[0].surfaces.push({ id: 'service-notes', title: 'Notes', type: 'terminal' });
+  const extraServicePane = structuredClone(serviceWorkspace);
+  extraServicePane.panes.push(pane('service-extra-pane'));
+  const ordinaryServiceTitle = structuredClone(serviceWorkspace);
+  delete ordinaryServiceTitle.panes[0].surfaces[0].agoraObserver;
+  const marketObserver = structuredClone(serviceWorkspace);
+  marketObserver.panes[0].surfaces[0].agoraObserver.market = 'calc';
+  for (const uncollapsed of [extraServiceTab, extraServicePane, ordinaryServiceTitle, marketObserver]) {
+    await render([group([uncollapsed, ws('market', [])])]);
+    assert.ok((await nodes()).some(n => n.id === 'service-workspace'));
+  }
+  checks.push('extra service tabs/panes and similarly named non-service observers retain their workspace node');
+  await render([]);
+
   await render(participantItems(participant), true, 'market');
   let represented = await nodes();
   assert.deepEqual(represented.map(n => n.id).sort(), ['agora', 'market', 'grok-pane', 'backend'].sort());
