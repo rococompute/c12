@@ -78,7 +78,16 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
 struct AgoraServiceSnapshot: Decodable, Sendable {
     struct Service: Decodable, Sendable { let running: Bool }
     struct Participant: Decodable, Sendable { let name: String; let provider: String }
-    struct Run: Decodable, Sendable { let id: String; let state: [String]; let participants: [Participant] }
+    struct Run: Decodable, Sendable {
+        let id: String
+        let state: [String]
+        let participants: [Participant]
+
+        var workspaceTitle: String {
+            let prefix = String(id.prefix { !$0.isNumber }).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            return prefix.isEmpty ? id : prefix
+        }
+    }
     let version: Int
     let root: String
     let service: Service
@@ -102,7 +111,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
     var views: [View] {
         var result = [View(title: "Agora", observer: .init(root: root, market: nil, participant: nil))]
         for run in runs {
-            result.append(View(title: run.id, observer: .init(root: root, market: run.id, participant: nil)))
+            result.append(View(title: run.workspaceTitle, observer: .init(root: root, market: run.id, participant: nil)))
         }
         return result
     }

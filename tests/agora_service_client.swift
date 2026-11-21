@@ -24,6 +24,15 @@ struct AgoraClientChecks {
         let data = try JSONSerialization.data(withJSONObject: value)
         let snapshot = try AgoraServiceSnapshot.decode(data, configuration: config)
         check("a retained market has one workspace rather than a workspace per participant", snapshot.views.count == 2)
+        let dated = AgoraServiceSnapshot(version: 1, root: state.path, service: snapshot.service, runs: [
+            .init(id: "calc-20261120-151500", state: ["stopped"], participants: []),
+            .init(id: "calc-20261121-151500", state: ["stopped"], participants: []),
+            .init(id: "bitcoin-wallet-ui-20261120", state: ["stopped"], participants: []),
+        ])
+        check("numeric suffixes are removed from initial workspace titles", dated.views.dropFirst().map(\.title) == ["calc", "calc", "bitcoin-wallet-ui"])
+        check("matching display titles retain distinct market identities", Set(dated.views.map(\.observer.key)).count == dated.views.count && dated.views[1].observer.market == "calc-20261120-151500")
+        check("shorter workspace names preserve full runtime paths", dated.planURL(for: dated.runs[0]).path.hasSuffix("/runtime/calc-20261120-151500/plan.md"))
+        check("market IDs without numbers keep their title", snapshot.views.last!.title == "calc")
         check("market plan has a stable native Markdown path", snapshot.planURL(for: snapshot.runs[0]).path == state.appendingPathComponent("runtime/calc/plan.md").path)
         check("view keys are stable across decoding", snapshot.views.map(\.observer.key) == (try! AgoraServiceSnapshot.decode(data, configuration: config)).views.map(\.observer.key))
         check("viewing stopped runs does not produce a start command", snapshot.views.allSatisfy { !($0.observer.command(configuration: config) ?? "").contains("'start'") })

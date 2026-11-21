@@ -180,6 +180,10 @@ final class AgoraIntegration {
     }
 
     private func upgradeMarket(_ workspace: Workspace, run: AgoraServiceSnapshot.Run, planPath: String) {
+        // Refresh the old generated default once; explicit custom names survive.
+        if (workspace.customTitle ?? workspace.title) == run.id, run.workspaceTitle != run.id {
+            workspace.setCustomTitle(run.workspaceTitle, recordRename: false)
+        }
         // Native panel descriptors survive even when the preference cache did
         // not. A user's closed tabs and rearranged splits are not rebuilt on polls.
         let legacy = AgoraObserverDescriptor(root: configuration.stateDirectory.path, market: run.id, participant: nil)
