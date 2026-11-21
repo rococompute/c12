@@ -149,7 +149,7 @@ try {
   await render([group([ws('only', [pane('a'), pane('b')])])]);
   let data = await nodes();
   assert.deepEqual(data.map(n => n.id), ['agora', 'a', 'b']);
-  assert.deepEqual(data.map(n => n.r), [4, 6, 6]);
+  assert.deepEqual(data.map(n => n.r), [8, 10, 10]);
   checkGeometry(data);
   const [r, a, b] = data;
   const cos = ((a.x - r.x) * (b.x - r.x) + (a.y - r.y) * (b.y - r.y)) /

@@ -25,7 +25,7 @@
   // Charge yields to the hierarchy's position targets; links retain their
   // radial length instead of pulling all branches into an equivalent tangle.
   var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
-  var ROOT_RADIUS = 4;
+  var ROOT_RADIUS = 8;
   var RADIUS_STEP = 2;
   var NODE_COLOR_LEVELS = 4;
   var container = document.getElementById("graph");
