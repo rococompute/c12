@@ -19,17 +19,23 @@ try {
   page.on('pageerror', error => errors.push(String(error)));
   page.on('request', request => { if (!request.url().startsWith('file:')) requests.push(request.url()); });
   await page.exposeFunction('graphMessage', message => { if (message.type === 'error') errors.push(message.message); });
-  await page.addInitScript(() => { window.webkit = { messageHandlers: { c12graph: { postMessage: message => window.graphMessage(message) } } }; });
+  await page.addInitScript(() => {
+    window.graphMessages = [];
+    window.webkit = { messageHandlers: { c12graph: { postMessage: message => {
+      window.graphMessages.push(message);
+      window.graphMessage(message);
+    } } } };
+  });
   await page.goto(pathToFileURL(path.join(root, 'Resources/sidebar-graph/index.html')).href);
   await page.waitForFunction(() => window.c12Graph);
   const pane = (id, tabs = 1) => ({ id, surfaces: Array.from({ length: tabs }, (_, i) => ({ id: `${id}-s${i}`, title: `Agent ${i}`, type: 'terminal' })) });
   const ws = (id, panes) => ({ id, kind: 'workspace', title: id, panes });
   const group = members => ({ kind: 'group', id: 'agora', name: 'Agora', members });
-  async function render(items, settle = true) {
-    await page.evaluate(({ items, settle }) => {
-      window.c12Graph.render({ theme: { fontSize: 12 }, items });
+  async function render(items, settle = true, selectedId = null) {
+    await page.evaluate(({ items, settle, selectedId }) => {
+      window.c12Graph.render({ theme: { fontSize: 12 }, items, selectedId });
       if (settle && items.length) window.c12Graph.settle();
-    }, { items, settle });
+    }, { items, settle, selectedId });
     assert.deepEqual(errors, []);
   }
   async function nodes() {
@@ -64,6 +70,80 @@ try {
       assert.ok(!(side(a, c, d) * side(b, c, d) < 0 && side(c, a, b) * side(d, a, b) < 0), 'unrelated edges crossed');
     }
   }
+
+  const observer = stream => ({ root: '/local/agora', market: 'calc', participant: 'grok-1', stream });
+  const participant = {
+    id: 'grok-pane', selectedSurfaceId: 'grok-node', focused: true,
+    surfaces: [
+      { id: 'grok-agent', title: 'grok-1', type: 'terminal', focused: false, waiting: true, agoraObserver: observer('agent') },
+      { id: 'grok-node', title: 'grok-1 / Pantheon', type: 'terminal', focused: true, waiting: false, agoraObserver: observer('node') },
+    ],
+  };
+  const participantItems = p => [group([ws('market', [p]), ws('backend', [])])];
+  const datum = id => page.locator(`g.node[data-id="${id}"]`).evaluate(g => structuredClone(g.__data__));
+  async function clicked(id) {
+    await page.locator(`g.node[data-id="${id}"] circle.dot`).click();
+    return page.evaluate(() => window.graphMessages.filter(m => m.type === 'select').at(-1));
+  }
+  await render(participantItems(participant), true, 'market');
+  let represented = await nodes();
+  assert.deepEqual(represented.map(n => n.id).sort(), ['agora', 'market', 'grok-pane', 'backend'].sort());
+  const combined = await datum('grok-pane');
+  assert.equal(combined.label, 'grok-1');
+  assert.equal(combined.surfaceId, 'grok-agent');
+  assert.equal(combined.waiting, true);
+  assert.equal(combined.ring, true);
+  assert.equal(combined.depth, 2);
+  assert.equal((await clicked('grok-pane')).surfaceId, 'grok-agent');
+  assert.equal(await page.evaluate(() => c12Graph.lastPayload().items[0].members[0].panes[0].surfaces.length), 2);
+  checks.push('agent and Pantheon tabs coalesce; a focused log tab still clicks through to the waiting agent');
+
+  const extra = structuredClone(participant);
+  extra.surfaces.push({ id: 'notes', title: 'Notes', type: 'terminal', focused: false });
+  await render(participantItems(extra), true, 'market');
+  represented = await nodes();
+  assert.ok(!represented.some(n => n.id === 'grok-node'));
+  assert.ok(represented.some(n => n.id === 'notes'));
+  assert.equal((await datum('grok-agent')).ring, true);
+  assert.equal((await datum('grok-pane')).hoverLabel, '3 tabs');
+  assert.equal((await clicked('grok-pane')).surfaceId, 'grok-agent');
+  assert.equal((await clicked('grok-agent')).surfaceId, 'grok-agent');
+  checks.push('additional user tabs stay visible and log focus transfers to the agent representation');
+
+  for (const field of ['root', 'market', 'participant', 'stream']) {
+    const unmatched = structuredClone(participant);
+    unmatched.surfaces[1].agoraObserver[field] = field === 'stream' ? null : 'different';
+    await render(participantItems(unmatched));
+    const ids = (await nodes()).map(n => n.id);
+    assert.ok(ids.includes('grok-agent') && ids.includes('grok-node'), `mismatched ${field} should not pair`);
+  }
+  checks.push('other registries, markets, participants and legacy streams are not coalesced');
+
+  const ambiguous = structuredClone(participant);
+  ambiguous.surfaces.push({ ...ambiguous.surfaces[0], id: 'another-agent' });
+  await render(participantItems(ambiguous));
+  assert.ok((await nodes()).some(n => n.id === 'grok-node'));
+  const nodeOnly = { ...participant, surfaces: [participant.surfaces[1]] };
+  await render(participantItems(nodeOnly));
+  assert.equal((await datum('grok-pane')).surfaceId, 'grok-node');
+  checks.push('ambiguous pairs and node-only panes retain their actual tab targets');
+
+  const multiple = structuredClone(participant);
+  multiple.surfaces[1].focused = false;
+  multiple.surfaces.push(
+    { id: 'claude-agent', title: 'claude-1', type: 'terminal', waiting: false, agoraObserver: { ...observer('agent'), participant: 'claude-1' } },
+    { id: 'claude-node', title: 'claude-1 / Pantheon', type: 'terminal', focused: true, waiting: true, agoraObserver: { ...observer('node'), participant: 'claude-1' } },
+  );
+  multiple.selectedSurfaceId = 'claude-node';
+  await render(participantItems(multiple), true, 'market');
+  represented = await nodes();
+  assert.ok(!represented.some(n => n.id === 'grok-node' || n.id === 'claude-node'));
+  assert.equal((await datum('claude-agent')).waiting, false);
+  assert.equal((await datum('claude-agent')).ring, true);
+  assert.equal((await clicked('grok-agent')).surfaceId, 'grok-agent');
+  assert.equal((await clicked('claude-agent')).surfaceId, 'claude-agent');
+  checks.push('multiple participants pair independently and log activity does not replace agent waiting state');
+  await render([]);
 
   // One workspace is hidden; only the visible root -> pane hierarchy counts.
   await render([group([ws('only', [pane('a'), pane('b')])])]);

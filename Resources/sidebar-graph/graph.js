@@ -123,6 +123,37 @@
     return surface.type || "";
   }
 
+  // Agora participant panes retain their two real tabs. Only the graph folds
+  // a matching agent/node observer pair into the agent's representation.
+  // Keep unrelated tabs and ambiguous/partial pairs visible as normal.
+  function participantPane(pane) {
+    var surfaces = pane.surfaces || [];
+    var pairs = new Map();
+    surfaces.forEach(function (surface) {
+      var observer = surface.agoraObserver;
+      if (!observer || !observer.root || !observer.market || !observer.participant ||
+          (observer.stream !== "agent" && observer.stream !== "node")) return;
+      var key = JSON.stringify([observer.root, observer.market, observer.participant]);
+      var pair = pairs.get(key);
+      if (!pair) { pair = { agent: [], node: [] }; pairs.set(key, pair); }
+      pair[observer.stream].push(surface);
+    });
+    var aliases = new Map();
+    var focusedAgents = new Set();
+    pairs.forEach(function (pair) {
+      if (pair.agent.length !== 1 || pair.node.length !== 1) return;
+      aliases.set(pair.node[0].id, pair.agent[0].id);
+      if (pair.node[0].focused) focusedAgents.add(pair.agent[0].id);
+    });
+    return {
+      surfaces: surfaces.filter(function (surface) { return !aliases.has(surface.id); })
+        .map(function (surface) {
+          return focusedAgents.has(surface.id) ? Object.assign({}, surface, { focused: true }) : surface;
+        }),
+      selectedSurfaceId: aliases.get(pane.selectedSurfaceId) || pane.selectedSurfaceId
+    };
+  }
+
   function model(payload) {
     var nodes = [];
     var nodesById = new Map();
@@ -148,13 +179,14 @@
               ring: selected }, parent);
       }
       (ws.panes || []).forEach(function (pane) {
-        var surfaces = pane.surfaces || [];
+        var projected = participantPane(pane);
+        var surfaces = projected.surfaces;
         // A pane with one surface is a leaf: one node, named after the
         // surface, with no child. Panes with several surfaces show them.
         var only = surfaces.length === 1 ? surfaces[0] : null;
         add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "",
-              workspaceId: ws.id, surfaceId: only ? only.id : pane.selectedSurfaceId,
-              hoverLabel: only ? surfaceHover(only) : surfaces.length + " tabs",
+              workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
+              hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
               waiting: !!(only && only.waiting),
               ring: selected && pane.focused }, paneParent);
         if (only) return;

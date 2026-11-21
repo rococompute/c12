@@ -13,7 +13,8 @@ import WebKit
 /// the group directly to that workspace's panes and then their surfaces (tabs).
 /// Clicking a workspace selects it, as a card click does; clicking a group
 /// focuses it, as its header does; clicking a pane or surface selects its
-/// workspace and focuses that surface (for a pane, its selected tab).
+/// workspace and focuses that surface. Paired Agora participant tabs always
+/// target the agent, while ordinary panes target their selected tab.
 enum SidebarGraphSettings {
     /// Whether the sidebar shows the graph instead of the list (all windows).
     static let showGraphKey = "c12.sidebarShowsGraph"
@@ -37,6 +38,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let type: String
         let focused: Bool
         let waiting: Bool
+        /// Pair Agora's agent/node observers by identity, never by tab title.
+        var agoraObserver: AgoraObserverDescriptor? = nil
     }
 
     struct Pane: Encodable, Equatable {
@@ -130,7 +133,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     title: workspace.panelTitle(panelId: panelId) ?? panel.displayTitle,
                     type: panel.panelType.rawValue,
                     focused: panelId == focusedPanelId,
-                    waiting: tab.activityState == .waiting
+                    waiting: tab.activityState == .waiting,
+                    agoraObserver: (panel as? TerminalPanel)?.agoraObserver
                 )
             }
             return Pane(id: paneId.id.uuidString,
