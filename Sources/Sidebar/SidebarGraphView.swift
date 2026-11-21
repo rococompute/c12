@@ -271,6 +271,10 @@ struct SidebarGraphWebView: NSViewRepresentable {
         webView.navigationDelegate = context.coordinator
         context.coordinator.webView = webView
         context.coordinator.onMessage = onMessage
+        context.coordinator.wheelMonitor.onZoom = { [weak coordinator = context.coordinator] point, pixels in
+            coordinator?.zoom(at: point, deltaPixels: pixels) ?? false
+        }
+        context.coordinator.wheelMonitor.attach(to: webView)
         if let root = Bundle.main.resourceURL?.appendingPathComponent("sidebar-graph", isDirectory: true) {
             webView.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo: root)
         }
@@ -283,6 +287,7 @@ struct SidebarGraphWebView: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
+        coordinator.wheelMonitor.stop()
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "c12graph")
         webView.navigationDelegate = nil
         webView.stopLoading()
@@ -290,11 +295,21 @@ struct SidebarGraphWebView: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        let wheelMonitor = SidebarGraphWheelMonitor()
         weak var webView: WKWebView?
         var onMessage: (([String: Any]) -> Void)?
         private var ready = false
         private var pending: SidebarGraphPayload?
         private var sent: SidebarGraphPayload?
+
+        func zoom(at point: NSPoint, deltaPixels: Double) -> Bool {
+            guard ready, let webView,
+                  point.x.isFinite, point.y.isFinite, deltaPixels.isFinite else { return false }
+            if deltaPixels != 0 {
+                webView.evaluateJavaScript("window.c12Graph && window.c12Graph.zoomAt(\(point.x), \(point.y), \(deltaPixels));", completionHandler: nil)
+            }
+            return true
+        }
 
         func push(_ payload: SidebarGraphPayload?) {
             guard let payload else { return }

@@ -403,6 +403,7 @@
 		C11260000000000000000002 /* WorkspaceGroupSidebarProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11260000000000000000001 /* WorkspaceGroupSidebarProjection.swift */; };
 		C11260000000000000000102 /* WorkspaceGroupHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11260000000000000000101 /* WorkspaceGroupHeaderView.swift */; };
 		C12A00000000000000000002 /* SidebarGraphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12A00000000000000000001 /* SidebarGraphView.swift */; };
+		C12A00000000000000000006 /* SidebarGraphWheelMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12A00000000000000000005 /* SidebarGraphWheelMonitor.swift */; };
 		C11260000000000000000202 /* WorkspaceGroupDropPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11260000000000000000201 /* WorkspaceGroupDropPlanner.swift */; };
 		C11260000000000000000302 /* WorkspaceGroupSidebarProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11260000000000000000301 /* WorkspaceGroupSidebarProjectionTests.swift */; };
 		C11260000000000000000402 /* WorkspaceGroupDropPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11260000000000000000401 /* WorkspaceGroupDropPlannerTests.swift */; };
@@ -1135,6 +1136,7 @@
 		C11260000000000000000001 /* WorkspaceGroupSidebarProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar/WorkspaceGroupSidebarProjection.swift; sourceTree = "<group>"; };
 		C11260000000000000000101 /* WorkspaceGroupHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar/WorkspaceGroupHeaderView.swift; sourceTree = "<group>"; };
 		C12A00000000000000000001 /* SidebarGraphView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar/SidebarGraphView.swift; sourceTree = "<group>"; };
+		C12A00000000000000000005 /* SidebarGraphWheelMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar/SidebarGraphWheelMonitor.swift; sourceTree = "<group>"; };
 		C11260000000000000000201 /* WorkspaceGroupDropPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar/WorkspaceGroupDropPlanner.swift; sourceTree = "<group>"; };
 		C11260000000000000000301 /* WorkspaceGroupSidebarProjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceGroupSidebarProjectionTests.swift; sourceTree = "<group>"; };
 		C11260000000000000000401 /* WorkspaceGroupDropPlannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceGroupDropPlannerTests.swift; sourceTree = "<group>"; };
@@ -1642,6 +1644,7 @@
 				C11260000000000000000201 /* WorkspaceGroupDropPlanner.swift */,
 				C11260000000000000000101 /* WorkspaceGroupHeaderView.swift */,
 				C12A00000000000000000001 /* SidebarGraphView.swift */,
+				C12A00000000000000000005 /* SidebarGraphWheelMonitor.swift */,
 				C11260000000000000000001 /* WorkspaceGroupSidebarProjection.swift */,
 				C11259000000000000000101 /* WorkspaceReorderPlanner.swift */,
 				C11259000000000000000001 /* WorkspaceGroup.swift */,
@@ -2770,6 +2773,7 @@
 				C11260000000000000000202 /* WorkspaceGroupDropPlanner.swift in Sources */,
 				C11260000000000000000102 /* WorkspaceGroupHeaderView.swift in Sources */,
 				C12A00000000000000000002 /* SidebarGraphView.swift in Sources */,
+				C12A00000000000000000006 /* SidebarGraphWheelMonitor.swift in Sources */,
 				C11260000000000000000002 /* WorkspaceGroupSidebarProjection.swift in Sources */,
 				C11284000000000000000012 /* BundledSkill.swift in Sources */,
 				C11284000000000000000002 /* CapabilityFeatures.swift in Sources */,

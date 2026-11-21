@@ -416,6 +416,12 @@
       }
     },
     resetCamera: function () { fit(250); },
+    // AppKit's graph-scoped wheel monitor uses this same pointer-centred D3
+    // zoom operation when native scroll routing would bypass the DOM listener.
+    zoomAt: function (x, y, deltaPixels) {
+      if (![x, y, deltaPixels].every(Number.isFinite) || !simulation.nodes().length) return;
+      svg.call(zoom.scaleBy, Math.pow(2, -deltaPixels * 0.002), [x, y]);
+    },
     lastPayload: function () { return lastPayload; },
     // Where a node is drawn, in page pixels (for tests and automation).
     nodeViewportPosition: function (id) {
