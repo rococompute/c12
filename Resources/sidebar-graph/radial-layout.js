@@ -9,7 +9,7 @@
   var TURN = 2 * Math.PI;
   var RING_GAP = 88, SIBLING_GAP = 72;
 
-  return function (nodes) {
+  return function (nodes, nodeClearance) {
     var byId = new Map(nodes.map(function (node) {
       return [node.id, { node: node, children: [] }];
     }));
@@ -62,6 +62,40 @@
       ring.forEach(function (entry) {
         entry.node.targetX = radius * Math.cos(entry.angle);
         entry.node.targetY = radius * Math.sin(entry.angle);
+      });
+    });
+
+    // Pantheon stars use one agent-edge length and a half-length plan edge.
+    // Work from each parent's actual target position, not the common origin:
+    // subtracting half a ring would give the wrong ratio off-centre. Preserve
+    // each branch's direction and leave unrelated children on their rings.
+    var clearance = nodeClearance || function (node) { return node.r || 0; };
+    byId.forEach(function (parent) {
+      var markets = new Map();
+      parent.children.forEach(function (child) {
+        var node = child.node;
+        if (!node.pantheonMarket || (node.pantheonRole !== "agent" && node.pantheonRole !== "plan")) return;
+        var market = markets.get(node.pantheonMarket);
+        if (!market) { market = { agent: [], plan: [] }; markets.set(node.pantheonMarket, market); }
+        market[node.pantheonRole].push(node);
+      });
+      markets.forEach(function (market) {
+        if (!market.agent.length || !market.plan.length) return;
+        var p = parent.node;
+        var length = Math.max.apply(null, market.agent.map(function (agent) {
+          return Math.hypot(agent.targetX - p.targetX, agent.targetY - p.targetY);
+        }));
+        market.plan.forEach(function (plan) {
+          length = Math.max(length, 2 * (clearance(p) + clearance(plan) + 4));
+        });
+        market.agent.concat(market.plan).forEach(function (node) {
+          var dx = node.targetX - p.targetX, dy = node.targetY - p.targetY;
+          var distance = Math.hypot(dx, dy);
+          if (!distance) return;
+          var scale = length * (node.pantheonRole === "plan" ? 0.5 : 1) / distance;
+          node.targetX = p.targetX + dx * scale;
+          node.targetY = p.targetY + dy * scale;
+        });
       });
     });
     return nodes;

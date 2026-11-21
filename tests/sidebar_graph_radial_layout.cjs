@@ -102,6 +102,43 @@ test('an asymmetric single tree keeps its actual root at the common origin', () 
   assert.ok(nodes[1].targetY < 0 && nodes[2].targetY < nodes[1].targetY);
 });
 
+test('each Pantheon plan edge is half its agent edges, including off-centre markets', () => {
+  for (const marketCount of [1, 2, 3]) {
+    const nodes = [node('agora'), node('home')];
+    for (let m = 0; m < marketCount; m++) {
+      const id = `market${m}`;
+      nodes.push(node(id, 'agora'));
+      nodes.push({ ...node(`plan${m}`, id), pantheonMarket: id, pantheonRole: 'plan', r: 12 });
+      for (let a = 0; a < 4; a++) nodes.push({ ...node(`agent${m}-${a}`, id), pantheonMarket: id, pantheonRole: 'agent', r: 12 });
+      nodes.push(node(`notes${m}`, id));
+    }
+    const ordinary = structuredClone(nodes).map(n => { delete n.pantheonRole; return n; });
+    radial(ordinary);
+    const before = new Map(ordinary.map(n => [n.id, n]));
+    radial(nodes, n => n.r ? 35 : 45);
+    for (let m = 0; m < marketCount; m++) {
+      const parent = nodes.find(n => n.id === `market${m}`);
+      const plan = nodes.find(n => n.id === `plan${m}`);
+      const planLength = Math.hypot(...vector(plan, parent));
+      assert.ok(planLength >= 84 - 1e-7, 'plan must clear parent and label collision radii');
+      for (const agent of nodes.filter(n => n.pantheonMarket === parent.id && n.pantheonRole === 'agent')) {
+        near(Math.hypot(...vector(agent, parent)), planLength * 2);
+      }
+      for (const id of [parent.id, `notes${m}`]) {
+        const now = nodes.find(n => n.id === id), old = before.get(id);
+        near(now.targetX, old.targetX); near(now.targetY, old.targetY);
+      }
+    }
+  }
+});
+
+test('plan-like nodes without agent siblings keep their ordinary ring targets', () => {
+  const nodes = [node('root'), { ...node('plan', 'root'), pantheonMarket: 'm', pantheonRole: 'plan' }, node('other', 'root')];
+  const ordinary = structuredClone(nodes).map(n => { delete n.pantheonRole; return n; });
+  radial(nodes); radial(ordinary);
+  assert.deepEqual(nodes.map(n => [n.targetX, n.targetY]), ordinary.map(n => [n.targetX, n.targetY]));
+});
+
 test('renames and waiting statuses do not reshuffle targets; replaced models leave no stale state', () => {
   const nodes = [node('a'), node('a1', 'a'), node('a2', 'a')];
   radial(nodes);

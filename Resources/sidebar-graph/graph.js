@@ -69,9 +69,7 @@
       .strength(0.15))
     .force("charge", d3.forceManyBody().strength(function (d) { return CHARGE[d.kind] * 0.25; }))
     // Room for the node and, roughly, its label under it.
-    .force("collide", d3.forceCollide().radius(function (d) {
-      return d.r + (d.kind === "surface" ? 6 : 10) + Math.min(26, shortLabel(d.label).length * 1.4);
-    }))
+    .force("collide", d3.forceCollide().radius(nodeClearance))
     .force("edgeAvoidance", c12ForceEdgeAvoidance(d3))
     .force("x", d3.forceX(function (d) { return d.targetX; }).strength(0.35))
     .force("y", d3.forceY(function (d) { return d.targetY; }).strength(0.35))
@@ -94,6 +92,10 @@
   function shortLabel(label) {
     if (!label) return "";
     return label.length > MAX_LABEL ? label.slice(0, MAX_LABEL - 1) + "…" : label;
+  }
+
+  function nodeClearance(d) {
+    return d.r + (d.kind === "surface" ? 6 : 10) + Math.min(26, shortLabel(d.label).length * 1.4);
   }
 
   function size() {
@@ -154,6 +156,28 @@
     };
   }
 
+  function workspaceMarket(panes) {
+    var markets = new Map();
+    panes.forEach(function (pane) {
+      (pane.surfaces || []).forEach(function (surface) {
+        var observer = surface.agoraObserver;
+        if (observer && observer.root && observer.market && observer.participant &&
+            (observer.stream === "agent" || observer.stream === "node")) {
+          markets.set(JSON.stringify([observer.root, observer.market]), observer);
+        }
+      });
+    });
+    return markets.size === 1 ? markets.values().next().value : null;
+  }
+
+  function marketRole(surface, market) {
+    if (!surface || !market) return null;
+    var observer = surface.agoraObserver;
+    if (observer && observer.stream === "agent" && observer.root === market.root && observer.market === market.market) return "agent";
+    var planPath = market.root.replace(/\/+$/, "") + "/runtime/" + market.market + "/plan.md";
+    return surface.type === "markdown" && surface.filePath === planPath ? "plan" : null;
+  }
+
   function model(payload) {
     var nodes = [];
     var nodesById = new Map();
@@ -174,6 +198,7 @@
     function workspace(ws, parent, collapsed) {
       var selected = ws.id === selectedId;
       var panes = ws.panes || [];
+      var market = workspaceMarket(panes);
       var onlySurface = panes.length === 1 && (panes[0].surfaces || []).length === 1 ? panes[0].surfaces[0] : null;
       var observer = onlySurface && onlySurface.agoraObserver;
       // The dedicated backend has no useful intermediate workspace node.
@@ -193,6 +218,7 @@
         // surface, with no child. Panes with several surfaces show them.
         var only = surfaces.length === 1 ? surfaces[0] : null;
         add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "",
+              pantheonRole: marketRole(only, market), pantheonMarket: ws.id,
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
               waiting: !!(only && only.waiting),
@@ -249,7 +275,7 @@
     empty.style.fontSize = labelFontSize() + "px";
 
     var graph = items.length ? model(payload) : { nodes: [], links: [] };
-    c12RadialLayout(graph.nodes);
+    c12RadialLayout(graph.nodes, nodeClearance);
     graph.nodes.forEach(function (node) {
       place(node);
       positions.set(node.id, { x: node.x, y: node.y });

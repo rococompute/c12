@@ -185,6 +185,47 @@ try {
   checks.push('multiple participants pair independently and log activity does not replace agent waiting state');
   await render([]);
 
+  // Use real observer identities and plan paths; tab titles may be renamed.
+  for (const count of [1, 2]) {
+    const markets = Array.from({ length: count }, (_, m) => {
+      const id = `calc-${m}`;
+      const plan = { id: `plan-${m}`, surfaces: [{ id: `plan-surface-${m}`, title: 'Goals', type: 'markdown', filePath: `/local/agora/runtime/${id}/plan.md` }] };
+      const agents = Array.from({ length: 4 }, (_, a) => ({
+        id: `worker-${m}-${a}`, selectedSurfaceId: `agent-${m}-${a}`,
+        surfaces: ['agent', 'node'].map(stream => ({ id: `${stream}-${m}-${a}`, title: `Worker ${a}`, type: 'terminal',
+          agoraObserver: { root: '/local/agora', market: id, participant: `worker-${a}`, stream } })),
+      }));
+      const notes = { id: `ordinary-plan-${m}`, surfaces: [{ id: `notes-${m}`, title: 'plan.md', type: 'markdown', filePath: '/unrelated/plan.md' }] };
+      return ws(id, [plan, ...agents, notes]);
+    });
+    await render([]);
+    await render([group(markets), ws('home', [pane('shell')])], false);
+    const arranged = await nodes();
+    checkGeometry(arranged);
+    for (let m = 0; m < count; m++) {
+      const plan = await datum(`plan-${m}`);
+      const parent = await datum(plan.parent);
+      const targetLength = n => Math.hypot(n.targetX - parent.targetX, n.targetY - parent.targetY);
+      const drawnLength = n => Math.hypot(n.x - parent.x, n.y - parent.y);
+      assert.equal(plan.pantheonRole, 'plan');
+      assert.equal((await datum(`ordinary-plan-${m}`)).pantheonRole, null);
+      for (let a = 0; a < 4; a++) {
+        const agent = await datum(`worker-${m}-${a}`);
+        assert.equal(agent.pantheonRole, 'agent');
+        assert.ok(Math.abs(targetLength(plan) / targetLength(agent) - 0.5) < 1e-7);
+        assert.ok(Math.abs(drawnLength(plan) / drawnLength(agent) - 0.5) < 0.05, 'settled plan edge should remain close to half an agent edge');
+      }
+      assert.equal((await clicked(`plan-${m}`)).surfaceId, `plan-surface-${m}`);
+    }
+    if (count === 2 && evidence) {
+      await fs.mkdir(evidence, { recursive: true });
+      await page.evaluate(() => { document.body.style.background = '#202020'; });
+      await page.screenshot({ path: path.join(evidence, 'plan-branches.png') });
+    }
+  }
+  checks.push('actual market plans use half-length agent branches; renamed plans and collapsed workspaces work; unrelated plan.md tabs stay ordinary');
+  await render([]);
+
   // One workspace is hidden; only the visible root -> pane hierarchy counts.
   await render([group([ws('only', [pane('a'), pane('b')])])]);
   let data = await nodes();

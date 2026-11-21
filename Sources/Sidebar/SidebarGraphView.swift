@@ -40,6 +40,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let waiting: Bool
         /// Pair Agora's agent/node observers by identity, never by tab title.
         var agoraObserver: AgoraObserverDescriptor? = nil
+        /// Bind plan layout to the actual document, including renamed tabs.
+        var filePath: String? = nil
     }
 
     struct Pane: Encodable, Equatable {
@@ -134,7 +136,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     type: panel.panelType.rawValue,
                     focused: panelId == focusedPanelId,
                     waiting: tab.activityState == .waiting,
-                    agoraObserver: (panel as? TerminalPanel)?.agoraObserver
+                    agoraObserver: (panel as? TerminalPanel)?.agoraObserver,
+                    filePath: (panel as? MarkdownPanel)?.filePath
                 )
             }
             return Pane(id: paneId.id.uuidString,
@@ -190,6 +193,12 @@ final class SidebarGraphModel: ObservableObject {
             // Surfaces and their titles. Panes, tab order and focus are
             // bonsplit's observable state, tracked in rebuild().
             ws.$panels.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
+            ws.$panels.map { panels in
+                Publishers.MergeMany(panels.values.compactMap { panel -> AnyPublisher<Void, Never>? in
+                    guard let markdown = panel as? MarkdownPanel else { return nil }
+                    return markdown.$filePath.map { _ in () }.eraseToAnyPublisher()
+                })
+            }.switchToLatest().sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
             ws.$panelTitles.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
             ws.$panelCustomTitles.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &workspaceSubscriptions)
         }
