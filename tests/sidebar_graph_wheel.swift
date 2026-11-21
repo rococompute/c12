@@ -59,17 +59,35 @@ final class GraphWheelFixture: NSObject, WKNavigationDelegate {
         (try await eval("d3.zoomTransform(document.querySelector('svg')).k") as! NSNumber).doubleValue
     }
 
+    func layoutFrames() async throws {
+        let _: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript("return await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));",
+                                    arguments: [:], in: nil, in: .page) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         Task { @MainActor in
             do {
+                // Navigation may finish before SwiftUI gives the embedded view
+                // its final frame. Drain layout/ResizeObserver fits before
+                // measuring input-driven camera changes.
+                try await layoutFrames()
                 _ = try await eval("c12Graph.render({items:[{kind:'workspace',id:'w',panes:[{id:'p',surfaces:[{id:'s',title:'Terminal'}]}]}]});c12Graph.settle();window.domWheels=0;document.addEventListener('wheel',()=>domWheels++,{capture:true});true")
+                try await layoutFrames()
                 let before = try await scale()
                 try check("unready renderer leaves wheel delivery unchanged", monitor.handle(event(3, precise: false)) != nil && calls.isEmpty)
                 ready = true
                 let anchor = try await eval("c12Graph.nodeViewportPosition('w')") as! [String: Double]
                 let nativeAnchor = NSPoint(x: anchor["x"]!, y: web.isFlipped ? anchor["y"]! : web.bounds.height - anchor["y"]!)
                 let line = event(3, precise: false, point: nativeAnchor)
-                try check("USB mouse lines normalize to pixels and are consumed once", monitor.handle(line) == nil && calls.count == 1 && calls[0].1 == -48)
+                let handled = monitor.handle(line) == nil
+                if !handled || calls.count != 1 || calls[0].1 != -48 {
+                    print("wheel diagnostic: bounds=\(web.bounds) visible=\(web.visibleRect) anchor=\(anchor) native=\(nativeAnchor) calls=\(calls) eventPoint=\(line.locationInWindow) topWindow=\(NSWindow.windowNumber(at: line.locationInWindow, belowWindowWithWindowNumber: 0)) expectedWindow=\(window.windowNumber)")
+                }
+                try check("USB mouse lines normalize to pixels and are consumed once", handled && calls.count == 1 && calls[0].1 == -48)
                 let afterLine = try await scale()
                 try check("native mouse wheel zooms the actual D3 page", abs(afterLine / before - pow(2, 48 * 0.002)) < 0.00001)
                 let anchorAfter = try await eval("c12Graph.nodeViewportPosition('w')") as! [String: Double]

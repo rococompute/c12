@@ -44,10 +44,8 @@ try {
       assert.ok([n.x, n.y, n.targetX, n.targetY].every(Number.isFinite));
       assert.ok(Math.hypot(n.x - n.targetX, n.y - n.targetY) < 15, `${n.id} lost its radial target: ${JSON.stringify(n)}`);
       if (n.parent) {
-        let root = byId.get(n.parent);
-        while (root.parent) root = byId.get(root.parent);
         const parent = byId.get(n.parent);
-        assert.ok(Math.hypot(n.x - root.x, n.y - root.y) > Math.hypot(parent.x - root.x, parent.y - root.y));
+        assert.ok(Math.hypot(n.x, n.y) > Math.hypot(parent.x, parent.y), 'each visible generation should expand from the common origin');
       }
     }
     // A node must not sit on an unrelated straight edge after first layout.
@@ -86,7 +84,7 @@ try {
   checks.push('first mount clears sibling edges before interaction');
 
   // Agora's service plus 1, 2 and 3 Pantheon markets, each with four agents
-  // (two tabs) and a plan pane. Include a separate home workspace/cluster.
+  // (two tabs) and a plan pane. Home and Agora share the same radial origin.
   for (const count of [1, 2, 3]) {
     const members = [ws('backend', [pane('service')])];
     for (let i = 0; i < count; i++) members.push(ws(`market-${i}`, [pane(`plan-${i}`), ...Array.from({ length: 4 }, (_, p) => pane(`agent-${i}-${p}`, 2))]));
@@ -98,8 +96,20 @@ try {
     }
     await render([]);
     await render(items);
-    checkGeometry(await nodes());
-    checks.push(`${count} markets keep outward branches and separate clusters`);
+    const arranged = await nodes();
+    checkGeometry(arranged);
+    const roots = arranged.filter(n => !n.parent);
+    assert.equal(roots.length, 2);
+    assert.ok(Math.abs(roots[0].targetX + roots[1].targetX) < 1e-6);
+    assert.ok(Math.abs(roots[0].targetY + roots[1].targetY) < 1e-6);
+    const origin = await page.evaluate(() => d3.zoomTransform(document.querySelector('svg')).apply([0, 0]));
+    assert.deepEqual(origin, [360 / 2, 900 / 2]);
+    const labelBounds = await page.locator('g.node text').evaluateAll(texts => texts.map(text => {
+      const b = text.getBoundingClientRect();
+      return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+    }));
+    assert.ok(labelBounds.every(b => b.left >= 10 && b.right <= 350 && b.top >= 10 && b.bottom <= 890), 'fitted labels should stay inside the sidebar');
+    checks.push(`${count} markets expand around shared central roots and a centred camera`);
     if (count === 2 && evidence) {
       await fs.mkdir(evidence, { recursive: true });
       // The native web view is transparent over the sidebar's dark backdrop.
@@ -107,6 +117,22 @@ try {
       await page.screenshot({ path: path.join(evidence, 'two-markets.png') });
     }
   }
+
+  const marketPayload = await page.evaluate(() => structuredClone(window.c12Graph.lastPayload()));
+  await render([
+    marketPayload.items[0],
+    { ...group([ws('other-workspace', [pane('other-a'), pane('other-b', 2)])]), id: 'other-group', name: 'Other group' },
+    marketPayload.items[1],
+  ]);
+  const multiRoot = await nodes();
+  checkGeometry(multiRoot);
+  const rootTargets = multiRoot.filter(n => !n.parent);
+  assert.equal(rootTargets.length, 3);
+  assert.equal(await page.locator('.links line').count(), multiRoot.length - rootTargets.length);
+  assert.ok(Math.abs(rootTargets.reduce((sum, n) => sum + n.targetX, 0)) < 1e-6);
+  assert.ok(Math.abs(rootTargets.reduce((sum, n) => sum + n.targetY, 0)) < 1e-6);
+  assert.ok(Math.max(...rootTargets.map(n => Math.hypot(n.targetX, n.targetY))) < Math.min(...multiRoot.filter(n => n.parent).map(n => Math.hypot(n.targetX, n.targetY))));
+  checks.push('three topmost parents share the innermost ring without extra nodes or edges');
 
   // Live updates preserve positions/angles for name and status changes.
   const before = await nodes();

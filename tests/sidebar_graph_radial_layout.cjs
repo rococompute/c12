@@ -63,12 +63,43 @@ test('market branches remain in separate sectors with increasing visible-depth r
   }
 });
 
-test('disconnected roots stack in sidebar order with room between their bounds', () => {
-  const nodes = [node('a'), node('a1', 'a'), node('a2', 'a'), node('b'), node('c'), node('c1', 'c')];
+test('disconnected roots share a central ring and their descendants expand outward', () => {
+  for (const count of [2, 3, 7]) {
+    const nodes = [];
+    for (let r = 0; r < count; r++) {
+      nodes.push(node(`root${r}`));
+      for (let c = 0; c <= r; c++) {
+        nodes.push(node(`child${r}-${c}`, `root${r}`));
+        nodes.push(node(`leaf${r}-${c}`, `child${r}-${c}`));
+      }
+    }
+    radial(nodes);
+    const roots = nodes.filter(n => !n.parent);
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const radius = Math.hypot(roots[0].targetX, roots[0].targetY);
+    near(roots.reduce((sum, r) => sum + r.targetX, 0), 0);
+    near(roots.reduce((sum, r) => sum + r.targetY, 0), 0);
+    roots.forEach((r, i) => {
+      near(Math.hypot(r.targetX, r.targetY), radius);
+      const next = roots[(i + 1) % count];
+      const angle = n => Math.atan2(n.targetY, n.targetX);
+      near((angle(next) - angle(r) + Math.PI * 2) % (Math.PI * 2), Math.PI * 2 / count);
+      assert.ok(Math.hypot(...vector(r, next)) >= 71.999);
+    });
+    for (const n of nodes.filter(n => n.parent)) {
+      const parent = byId.get(n.parent);
+      assert.ok(Math.hypot(n.targetX, n.targetY) > Math.hypot(parent.targetX, parent.targetY));
+      const p = [parent.targetX, parent.targetY], delta = vector(n, parent);
+      assert.ok(p[0] * delta[0] + p[1] * delta[1] > 0);
+    }
+  }
+});
+
+test('an asymmetric single tree keeps its actual root at the common origin', () => {
+  const nodes = [node('root'), node('child', 'root'), node('grandchild', 'child')];
   radial(nodes);
-  const bounds = groups => [Math.min(...groups.map(n => n.targetY)), Math.max(...groups.map(n => n.targetY))];
-  const [a, b, c] = [bounds(nodes.slice(0, 3)), bounds(nodes.slice(3, 4)), bounds(nodes.slice(4))];
-  near(b[0] - a[1], 100); near(c[0] - b[1], 100);
+  near(nodes[0].targetX, 0); near(nodes[0].targetY, 0);
+  assert.ok(nodes[1].targetY < 0 && nodes[2].targetY < nodes[1].targetY);
 });
 
 test('renames and waiting statuses do not reshuffle targets; replaced models leave no stale state', () => {

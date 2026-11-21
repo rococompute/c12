@@ -1,8 +1,8 @@
 // c12 sidebar graph: the window as a d3 force-directed graph. Each group's
 // workspaces link to the group, workspaces link to their panes,
 // and panes link to their surfaces (tabs). Nothing links groups or
-// ungrouped workspaces to each other: each is its own radial cluster.
-// Equal angular sectors keep siblings evenly spread; descendants fan outward.
+// ungrouped workspaces to each other. Roots share the centre of one radial
+// forest; equal angular sectors keep siblings spread and descendants outward.
 // Each cluster's root is grey; descendants
 // grow lighter toward white and larger by two units per visible edge.
 // A group's sole workspace is collapsed, linking the group to its panes.
@@ -374,15 +374,26 @@
     if (!nodes.length) return;
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     nodes.forEach(function (d) {
-      x0 = Math.min(x0, d.x - d.r - 40); x1 = Math.max(x1, d.x + d.r + 40);
-      y0 = Math.min(y0, d.y - d.r - 6); y1 = Math.max(y1, d.y + d.r + 18);
+      x0 = Math.min(x0, d.x - d.r); x1 = Math.max(x1, d.x + d.r);
+      y0 = Math.min(y0, d.y - d.r); y1 = Math.max(y1, d.y + d.r);
     });
-    var pad = 12;
-    var k = Math.min(2, (s.width - pad * 2) / (x1 - x0), (s.height - pad * 2) / (y1 - y0));
+    // Labels stay a fixed screen size, so reserve their padding in pixels,
+    // not graph units that shrink away when a large forest is fitted.
+    var labelHalfWidth = 0;
+    nodeSel.select("text").each(function () {
+      labelHalfWidth = Math.max(labelHalfWidth, this.getComputedTextLength() * d3.zoomTransform(svg.node()).k / 2);
+    });
+    var padX = 12 + labelHalfWidth;
+    var padY = 12 + labelFontSize() + 3;
+    // Keep the common hierarchy origin at the viewport centre, including
+    // when one root has many more descendants than another. Symmetric
+    // extents fit every branch without shifting the roots off-centre.
+    var halfWidth = Math.max(Math.abs(x0), Math.abs(x1));
+    var halfHeight = Math.max(Math.abs(y0), Math.abs(y1));
+    var k = Math.min(2, Math.max(1, s.width - padX * 2) / (2 * halfWidth), Math.max(1, s.height - padY * 2) / (2 * halfHeight));
     var t = d3.zoomIdentity
       .translate(s.width / 2, s.height / 2)
-      .scale(k)
-      .translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      .scale(k);
     (duration ? svg.transition().duration(duration) : svg).call(zoom.transform, t);
   }
 
