@@ -253,7 +253,7 @@
     nodeSel.select("title")
       .text(function (d) { return d.hoverLabel || d.label; });
     nodeSel.select("circle.hit")
-      .attr("r", function (d) { return Math.max(d.r + 3, 10); });
+      .attr("r", function (d) { return d.r * 1.5; });
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
       .attr("fill", function (d) { return d.color; })
