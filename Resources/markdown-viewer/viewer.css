@@ -113,6 +113,7 @@ input { font: inherit; color: inherit; }
 }
 .prose h1 { font-size: var(--h1); line-height: 1.13; letter-spacing: -0.012em; margin: 0 0 0.34em; text-wrap: balance; }
 .prose h2 { font-size: var(--h2); line-height: 1.24; margin: 2.3em 0 0.62em; padding-top: 1.05em; border-top: 1px solid var(--rule-soft); text-wrap: balance; }
+.prose > h2:first-child { padding-top: 0; border-top: 0; }
 .prose h3 { font-size: var(--h3); line-height: 1.32; margin: 1.9em 0 0.5em; }
 .prose h4, .prose h5, .prose h6 { font-family: var(--mono); font-size: calc(12.25px * var(--scale)); font-weight: 600; letter-spacing: 0.07em; color: var(--ink-dim); margin: 1.9em 0 0.6em; text-transform: lowercase; }
 .surface[data-size="narrow"] .prose { hyphens: var(--face-hyphens); -webkit-hyphens: var(--face-hyphens); }
@@ -132,6 +133,7 @@ input { font: inherit; color: inherit; }
   color: var(--ink-faint); text-decoration: none; opacity: 0; transition: opacity 0.12s; font-size: 0.8em; line-height: inherit;
 }
 .prose h2 .h-anchor { top: 1.3em; }
+.prose > h2:first-child .h-anchor { top: 0; }
 .prose h1 .h-anchor, .prose h2 .h-anchor, .prose h3 .h-anchor { line-height: 1.6; }
 .prose h1:hover .h-anchor, .prose h2:hover .h-anchor, .prose h3:hover .h-anchor, .prose h4:hover .h-anchor, .h-anchor:focus { opacity: 1; }
 .h-anchor:hover { color: var(--ink-strong); }
