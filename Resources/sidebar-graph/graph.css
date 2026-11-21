@@ -49,3 +49,11 @@ svg.graph:active {
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   pointer-events: none;
 }
+
+.node.label-on-hover text {
+  opacity: 0;
+}
+
+.node.label-on-hover:hover text {
+  opacity: 1;
+}

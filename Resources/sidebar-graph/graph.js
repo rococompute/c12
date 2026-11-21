@@ -247,6 +247,7 @@
         return g;
       })
       .attr("data-id", function (d) { return d.id; })
+      .classed("label-on-hover", function (d) { return d.depth > 2; })
       .classed("clickable", true);
 
     nodeSel.select("title")
