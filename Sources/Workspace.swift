@@ -5665,6 +5665,7 @@ final class Workspace: Identifiable, ObservableObject {
             tabActivityColors: Self.resolvedSurfaceTabActivityColors(from: backgroundColor),
             dividerStyle: .init(thicknessPt: divider.thicknessPt)
         )
+        appearance.tabCountFontName = SidebarGraphFont.nativeFontName(families: GhosttyConfig.load().fontFamilies)
         Self.applyChromeScale(tokens, to: &appearance)
         return appearance
     }
@@ -5774,11 +5775,17 @@ final class Workspace: Identifiable, ObservableObject {
         applyGhosttyChrome(
             backgroundColor: config.backgroundColor,
             backgroundOpacity: config.backgroundOpacity,
-            reason: reason
+            reason: reason,
+            fontFamilies: config.fontFamilies
         )
     }
 
-    func applyGhosttyChrome(backgroundColor: NSColor, backgroundOpacity: Double, reason: String = "unspecified") {
+    func applyGhosttyChrome(
+        backgroundColor: NSColor,
+        backgroundOpacity: Double,
+        reason: String = "unspecified",
+        fontFamilies: [String]? = nil
+    ) {
         var nextHex = Self.bonsplitChromeHex(
             backgroundColor: backgroundColor,
             backgroundOpacity: backgroundOpacity
@@ -5813,6 +5820,8 @@ final class Workspace: Identifiable, ObservableObject {
         }
 
         let currentAppearance = bonsplitController.configuration.appearance
+        let nextCountFontName = fontFamilies.map { SidebarGraphFont.nativeFontName(families: $0) }
+            ?? currentAppearance.tabCountFontName
         let currentChromeColors = currentAppearance.chromeColors
         let currentActivityColors = currentAppearance.tabActivityColors
         let nextActivityColors = Self.resolvedSurfaceTabActivityColors(
@@ -5835,7 +5844,8 @@ final class Workspace: Identifiable, ObservableObject {
             currentActivityColors.coldHex == nextActivityColors.coldHex &&
             currentActivityColors.waitingHex == nextActivityColors.waitingHex &&
             currentActivityColors.waitingInkHex == nextActivityColors.waitingInkHex
-        let isNoOp = backgroundMatches && borderMatches && thicknessMatches && activeIndicatorMatches && activityColorsMatch
+        let fontMatches = currentAppearance.tabCountFontName == nextCountFontName
+        let isNoOp = backgroundMatches && borderMatches && thicknessMatches && activeIndicatorMatches && activityColorsMatch && fontMatches
 
         if GhosttyApp.shared.backgroundLogEnabled {
             let currentBackgroundHex = currentChromeColors.backgroundHex ?? "nil"
@@ -5853,6 +5863,7 @@ final class Workspace: Identifiable, ObservableObject {
         }
 
         var nextAppearance = currentAppearance
+        nextAppearance.tabCountFontName = nextCountFontName
         nextAppearance.chromeColors.backgroundHex = nextHex
         nextAppearance.chromeColors.borderHex = nextBorderHex
         nextAppearance.chromeColors.activeIndicatorHex = nextActiveIndicatorHex

@@ -13,7 +13,7 @@
 // pane = { id, selectedSurfaceId, focused, surfaces: [{ id, title, type, focused, waiting }] }
 // A pane with a single surface is drawn as one node, without the surface.
 // payload = {
-//   theme: { ink, muted, edge, accent, surface, waiting, fontSize },
+//   theme: { ink, muted, edge, accent, surface, waiting, fontSize, fontFamilies },
 //   selectedId: "<workspace uuid>" | null,
 //   items: [ { kind: "group", id, name, color, members: [{ id, title, color, panes }] }
 //          | { kind: "workspace", id, title, color, panes } ]   // sidebar root order
@@ -30,7 +30,15 @@
   var NODE_COLOR_LEVELS = 4;
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e", waiting: "#c9a84c", fontSize: 12 };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#4f8cff", surface: "#1e1e1e", waiting: "#c9a84c", fontSize: 12, fontFamilies: [] };
+  // Labels use the terminal's font. Ghostty's default, JetBrains Mono, is
+  // bundled (vendor/fonts.css); start loading it before the first fit
+  // measures label widths.
+  var LABEL_FONT_FALLBACK = '"JetBrains Mono Variable", ui-monospace, Menlo, monospace';
+  var labelFont = null;
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('500 12px "JetBrains Mono Variable"').catch(function () {});
+  }
   var lastPayload = null;
   var fittedOnce = false; // the first layout has been computed and fitted
   var fitPending = false;  // a fit waits for the page to have a real size
@@ -43,7 +51,6 @@
   var staging = null;
   var STAGE_MAX_MS = 900;    // the longest a move holds new nodes back
   var STAGE_MOVE = 12;       // a target shift (graph units) that is a move
-
   var svg = d3.select(container).append("svg").attr("class", "graph");
   var viewport = svg.append("g").attr("class", "viewport");
   var linkLayer = viewport.append("g").attr("class", "links");
@@ -112,6 +119,18 @@
   // screen points, including when the initial fit enlarges a small cluster.
   function labelFontSize() {
     return Number.isFinite(theme.fontSize) && theme.fontSize > 0 ? theme.fontSize : 12;
+  }
+
+  // The user's Ghostty font-family list, primary first, then the bundled
+  // default for any family WebKit can't find.
+  function applyLabelFont() {
+    var families = (Array.isArray(theme.fontFamilies) ? theme.fontFamilies : [])
+      .filter(function (f) { return typeof f === "string" && f.trim(); })
+      .map(function (f) { return '"' + f.replace(/["\\]/g, "\\$&") + '"'; });
+    var font = families.concat(LABEL_FONT_FALLBACK).join(", ");
+    if (font === labelFont) return;
+    labelFont = font;
+    document.documentElement.style.setProperty("--terminal-font", font);
   }
 
   function updateLabelSizes(scale) {
@@ -282,6 +301,7 @@
   function render(payload, now) {
     lastPayload = payload;
     if (payload.theme) theme = Object.assign({}, theme, payload.theme);
+    applyLabelFont();
     var items = payload.items || [];
     if (staging) {
       if (items.length && !now) { staging.payload = payload; return; }
@@ -369,13 +389,13 @@
       .attr("r", function (d) { return d.r * 1.5; });
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
-      .attr("fill", function (d) { return d.color; })
+      .attr("fill", function (d) { return d.ring ? theme.ink : d.color; })
       .attr("fill-opacity", 1)
-      .attr("stroke", function (d) { return d.ring ? theme.ink : theme.surface; })
-      .attr("stroke-width", function (d) { return d.ring ? 2 : 1.5; });
+      .attr("stroke", theme.surface)
+      .attr("stroke-width", 1.5);
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })
-      .attr("fill", theme.ink)
+      .attr("fill", function (d) { return d.ring ? theme.ink : d.color; })
       .attr("font-weight", function (d) { return d.kind === "group" || d.ring ? 600 : 500; });
     updateLabelSizes(d3.zoomTransform(svg.node()).k);
     nodeSel.filter(function (d) { return d.ring; }).raise();

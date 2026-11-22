@@ -410,6 +410,28 @@ try {
   await page.evaluate(() => window.c12Graph.settle());
   checkGeometry(await nodes());
   checks.push('drag follows pointer and rejoins radial layout');
+  // Labels use the terminal's font: the bundled JetBrains Mono (Ghostty's
+  // default) unless Ghostty's font-family names one, which comes first.
+  const labelFont = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    const text = document.querySelector('g.node text');
+    return { family: getComputedStyle(text).fontFamily, loaded: document.fonts.check('500 12px "JetBrains Mono Variable"') };
+  });
+  let font = await labelFont();
+  assert.match(font.family, /^"JetBrains Mono Variable", ui-monospace, Menlo, monospace$/);
+  assert.equal(font.loaded, true, 'the bundled JetBrains Mono loads from the page');
+  await page.evaluate(() => {
+    const payload = window.c12Graph.lastPayload();
+    window.c12Graph.render({ ...payload, theme: { ...payload.theme, fontFamilies: ['Berkeley "Mono"', 'Symbols Nerd Font'] } });
+  });
+  font = await labelFont();
+  assert.match(font.family, /^"Berkeley \\"Mono\\"", "Symbols Nerd Font", "JetBrains Mono Variable"/);
+  await page.evaluate(() => {
+    const payload = window.c12Graph.lastPayload();
+    window.c12Graph.render({ ...payload, theme: { ...payload.theme, fontFamilies: [] } });
+  });
+  assert.match((await labelFont()).family, /^"JetBrains Mono Variable"/);
+  checks.push('labels use the terminal font: bundled JetBrains Mono, or the Ghostty font-family first');
   await render([]);
   assert.equal((await nodes()).length, 0);
   assert.deepEqual(errors, []);

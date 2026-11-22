@@ -15,6 +15,10 @@ struct GhosttyConfig {
     private static var cachedConfigsByColorScheme: [ColorSchemePreference: GhosttyConfig] = [:]
 
     var fontFamily: String = "Menlo"
+    /// c12: the configured `font-family` list, primary first, as Ghostty
+    /// reads it (each line adds a fallback; an empty value clears the list).
+    /// Empty means Ghostty's built-in default, JetBrains Mono.
+    var fontFamilies: [String] = []
     var fontSize: CGFloat = 12
     var theme: String?
     var workingDirectory: String?
@@ -267,6 +271,7 @@ struct GhosttyConfig {
                 switch key {
                 case "font-family":
                     fontFamily = value
+                    if value.isEmpty { fontFamilies.removeAll() } else { fontFamilies.append(value) }
                 case "font-size":
                     if let size = Double(value) {
                         fontSize = CGFloat(size)

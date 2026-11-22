@@ -45,8 +45,10 @@ svg.graph:active {
   cursor: pointer;
 }
 
+/* The terminal's font: the page sets the user's Ghostty font-family first
+   (theme.fontFamilies); otherwise Ghostty's default, JetBrains Mono. */
 .node text {
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--terminal-font, "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
   pointer-events: none;
 }
 

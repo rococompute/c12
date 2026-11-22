@@ -1,6 +1,7 @@
 import AppKit
 import Bonsplit
 import Combine
+import CoreText
 import Observation
 import SwiftUI
 import WebKit
@@ -20,6 +21,29 @@ enum SidebarGraphSettings {
     static let showGraphKey = "c12.sidebarShowsGraph"
 }
 
+/// Native controls use the graph's terminal font, including its bundled default.
+@MainActor
+enum SidebarGraphFont {
+    private static let registerBundledFont: Void = {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent(
+            "sidebar-graph/vendor/fonts/jetbrains-mono-regular.ttf"
+        ) else { return }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }()
+
+    static func nativeFontName(families: [String]) -> String {
+        _ = registerBundledFont
+        for family in families.map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }) where !family.isEmpty {
+            if let font = NSFont(name: family, size: 12)
+                ?? NSFontManager.shared.font(withFamily: family, traits: [], weight: 5, size: 12) {
+                return font.fontName
+            }
+        }
+        return NSFont(name: "JetBrainsMono-Regular", size: 12)?.fontName
+            ?? NSFont.monospacedSystemFont(ofSize: 12, weight: .regular).fontName
+    }
+}
+
 struct SidebarGraphPayload: Encodable, Equatable {
     struct Theme: Encodable, Equatable {
         let ink: String
@@ -29,6 +53,9 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let surface: String
         let waiting: String
         let fontSize: Double
+        /// The terminal's `font-family` list; empty for Ghostty's default
+        /// (JetBrains Mono, which the page bundles).
+        let fontFamilies: [String]
     }
 
     struct Surface: Encodable, Equatable {
@@ -105,7 +132,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
             accent: cmuxAccentNSColor(for: colorScheme).hexString(),
             surface: dark ? "#262626" : "#FFFFFF",
             waiting: BrandColors.goldHex,
-            fontSize: Double(GhosttyApp.shared.configuredFontSizePoints() ?? Float(GhosttyConfig.load().fontSize))
+            fontSize: Double(GhosttyApp.shared.configuredFontSizePoints() ?? Float(GhosttyConfig.load().fontSize)),
+            fontFamilies: GhosttyConfig.load().fontFamilies
         )
         return SidebarGraphPayload(
             theme: theme,
