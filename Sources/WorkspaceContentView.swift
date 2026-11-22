@@ -213,13 +213,12 @@ struct WorkspaceContentView: View {
             )
         }
 
+        // c12: with no workspace title bar, the tabs start at the top of the
+        // window in every mode. Where ContentView keeps a strip (sidebar
+        // hidden), this view is already below it and has no top inset.
         let content = Group {
-            if isMinimalMode {
-                bonsplitView
-                    .ignoresSafeArea(.container, edges: .top)
-            } else {
-                bonsplitView
-            }
+            bonsplitView
+                .ignoresSafeArea(.container, edges: .top)
         }
         // c11 owns mark policy. Bonsplit receives only the resolved generic
         // permission to subscribe: no user-default, accessibility, or

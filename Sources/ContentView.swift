@@ -2234,8 +2234,17 @@ struct ContentView: View {
         WorkspacePresentationModeSettings.mode(for: workspacePresentationMode) == .minimal
     }
 
+    /// c12: there is no workspace title bar (name, root path, info button).
+    /// Workspace content starts at the top of the window. Only while the
+    /// sidebar is hidden does an empty strip stay, so the traffic lights and the
+    /// titlebar controls (and in full screen, those controls) don't sit on the
+    /// tabs.
+    private var reservesTitlebarStrip: Bool {
+        !isMinimalMode && !sidebarState.isVisible
+    }
+
     private var effectiveTitlebarPadding: CGFloat {
-        isMinimalMode ? 0 : titlebarPadding
+        reservesTitlebarStrip ? titlebarPadding : 0
     }
 
     private var terminalContent: some View {
@@ -2302,7 +2311,7 @@ struct ContentView: View {
         }
         .padding(.top, effectiveTitlebarPadding)
         .overlay(alignment: .top) {
-            if !isMinimalMode {
+            if reservesTitlebarStrip {
                 // Titlebar overlay is only over terminal content, not the sidebar.
                 customTitlebar
             }
@@ -2413,8 +2422,7 @@ struct ContentView: View {
     }
 
     private var customTitlebar: some View {
-        let titleForeground = fakeTitlebarTextColor
-        return ZStack {
+        ZStack {
             // Enable window dragging from the titlebar strip without making the entire content
             // view draggable (which breaks drag gestures like tab reordering).
             WindowDragHandleView()
@@ -2424,31 +2432,8 @@ struct ContentView: View {
                     fullscreenControls
                 }
 
-                // Draggable folder icon + focused command name
-                if let directory = focusedDirectory {
-                    DraggableFolderIcon(directory: directory)
-                        .accessibilityIdentifier("workspace.titlebarFolder")
-                }
-
-                Text(titlebarText)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(titleForeground)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("workspace.titlebarTitle")
-                    .allowsHitTesting(false)
-
+                // c12: no workspace title, root path or info button here.
                 Spacer(minLength: 8)
-
-                WorkspaceRootTitlebarLabel(
-                    workspace: selectedTitlebarWorkspace,
-                    foregroundColor: fakeTitlebarTextColor
-                )
-
-                // C11-238: fixed trailing slot so it never moves with the title.
-                WorkspaceRootInfoButton(
-                    workspace: selectedTitlebarWorkspace,
-                    foregroundColor: fakeTitlebarTextColor
-                )
             }
             // HStack fills the titlebar height and the text centers within it.
             // Dropping the explicit frame(height: 28) + .padding(.top, 2) (which
