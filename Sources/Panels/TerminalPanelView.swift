@@ -45,10 +45,15 @@ struct TerminalPanelView: View {
     private var portalWorkspaceFrameStyle: PortalWorkspaceFrameStyle? {
         // c12: the panel's own focus border instead of the workspace frame.
         guard WorkspaceFrame.isDrawn else {
+            // An unread notification turns the border gold, in place of
+            // c11's blue ring inside it.
             return PanelFocusBorder.style(
                 workspace: owningWorkspace,
                 areaId: areaId,
-                edges: PortalWorkspaceFrameEdges(bottom: !showTextBox, top: false)
+                edges: PortalWorkspaceFrameEdges(bottom: !showTextBox, top: false),
+                highlight: hasUnreadNotification && notificationPaneRingEnabled
+                    ? FlashAppearance.current(envelope: .paneRing).color
+                    : nil
             )
         }
         guard workspaceFrameEnabled, themeManager.isEnabled else { return nil }
@@ -119,7 +124,7 @@ struct TerminalPanelView: View {
                 isVisibleInUI: isVisibleInUI,
                 portalZPriority: portalPriority,
                 showsInactiveOverlay: isSplit && !isFocused,
-                showsUnreadNotificationRing: hasUnreadNotification && notificationPaneRingEnabled,
+                showsUnreadNotificationRing: hasUnreadNotification && notificationPaneRingEnabled && WorkspaceFrame.isDrawn,
                 inactiveOverlayColor: appearance.unfocusedOverlayNSColor,
                 inactiveOverlayOpacity: appearance.unfocusedOverlayOpacity,
                 searchState: panel.searchState,

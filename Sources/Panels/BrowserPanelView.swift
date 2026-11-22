@@ -1385,6 +1385,14 @@ struct BrowserPanelView: View {
     }
 
     private func triggerFocusFlashAnimation() {
+        // c12: the panel's border flashes (PanelFocusBorder); no ring inside it.
+        if !WorkspaceFrame.isDrawn,
+           BrowserWindowPortalRegistry.flashBorder(
+               of: panel.webView,
+               color: FlashAppearance.current(envelope: .paneRing).color
+           ) {
+            return
+        }
         focusFlashAnimationGeneration &+= 1
         let generation = focusFlashAnimationGeneration
         focusFlashOpacity = FocusFlashPattern.values.first ?? 0

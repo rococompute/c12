@@ -72,7 +72,7 @@ struct PanelContentView: View {
                 )
                 .overlay {
                     if !WorkspaceFrame.isDrawn {
-                        PanelFocusBorderOverlay(workspace: workspace, areaId: paneId.id)
+                        MarkdownPanelFocusBorder(panel: markdownPanel, workspace: workspace, areaId: paneId.id)
                     }
                 }
             }

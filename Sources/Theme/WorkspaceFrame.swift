@@ -322,6 +322,21 @@ enum PanelFocusBorder {
     /// The divider colour that hides the dividers: fully transparent.
     static let dividerHex = "#00000000"
 
+    /// A focus flash on the border: how far toward the flash colour it is
+    /// `progress` (0...1) of the way through, following `FocusFlashPattern`'s
+    /// keyframes (linearly between them).
+    static func flashIntensity(progress: Double) -> Double {
+        let values = FocusFlashPattern.values
+        let times = FocusFlashPattern.keyTimes
+        guard progress > 0, let last = times.last, progress < last else { return 0 }
+        for index in 1..<min(values.count, times.count) where progress <= times[index] {
+            let span = times[index] - times[index - 1]
+            let fraction = span > 0 ? (progress - times[index - 1]) / span : 1
+            return values[index - 1] + (values[index] - values[index - 1]) * fraction
+        }
+        return 0
+    }
+
     static func isFocused(workspace: Workspace?, areaId: UUID) -> Bool {
         workspace?.bonsplitController.focusedPaneId?.id == areaId
     }
@@ -336,12 +351,20 @@ enum PanelFocusBorder {
         return NSColor(srgbRed: luminance, green: luminance, blue: luminance, alpha: rgb.alphaComponent)
     }
 
-    static func style(workspace: Workspace?, areaId: UUID, edges: PortalWorkspaceFrameEdges) -> PortalWorkspaceFrameStyle {
+    /// `highlight` (an unread notification's gold) replaces the focus colour
+    /// at the focused thickness: the border is the one highlight, with no
+    /// ring drawn inside it.
+    static func style(
+        workspace: Workspace?,
+        areaId: UUID,
+        edges: PortalWorkspaceFrameEdges,
+        highlight: NSColor? = nil
+    ) -> PortalWorkspaceFrameStyle {
         let focused = isFocused(workspace: workspace, areaId: areaId)
-        let color = color(workspace: workspace, focused: focused)
+        let color = highlight ?? color(workspace: workspace, focused: focused)
         return PortalWorkspaceFrameStyle(
             colorHex: color.hexString(includeAlpha: color.alphaComponent < 0.999),
-            thicknessPt: focused ? focusedThicknessPt : unfocusedThicknessPt,
+            thicknessPt: focused || highlight != nil ? focusedThicknessPt : unfocusedThicknessPt,
             opacity: 1,
             edges: edges,
             drawsDividerEdges: true
@@ -354,11 +377,27 @@ enum PanelFocusBorder {
 struct PanelFocusBorderOverlay: View {
     @ObservedObject var workspace: Workspace
     let areaId: UUID
+    /// Bumped for each focus flash; the border plays it (`FocusFlashPattern`)
+    /// instead of a ring inside the panel.
+    var flashToken: Int = 0
+
+    @State private var flashOpacity: Double = 0
+    @State private var flashGeneration = 0
 
     var body: some View {
         let focused = PanelFocusBorder.isFocused(workspace: workspace, areaId: areaId)
-        let color = Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: focused))
         let thickness = focused ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt
+        ZStack {
+            Self.edges(Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: focused)), thickness: thickness)
+            Self.edges(Color(nsColor: FlashAppearance.current(envelope: .paneRing).color), thickness: PanelFocusBorder.focusedThicknessPt)
+                .opacity(flashOpacity)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onChange(of: flashToken) { _, _ in playFlash() }
+    }
+
+    private static func edges(_ color: Color, thickness: CGFloat) -> some View {
         ZStack {
             HStack(spacing: 0) {
                 color.frame(width: thickness)
@@ -370,7 +409,89 @@ struct PanelFocusBorderOverlay: View {
                 color.frame(height: thickness)
             }
         }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    }
+
+    private func playFlash() {
+        flashGeneration &+= 1
+        let generation = flashGeneration
+        flashOpacity = FocusFlashPattern.values.first ?? 0
+        for segment in FocusFlashPattern.segments {
+            DispatchQueue.main.asyncAfter(deadline: .now() + segment.delay) {
+                guard flashGeneration == generation else { return }
+                let animation: Animation = segment.curve == .easeIn
+                    ? .easeIn(duration: segment.duration)
+                    : .easeOut(duration: segment.duration)
+                withAnimation(animation) { flashOpacity = segment.targetOpacity }
+            }
+        }
+    }
+}
+
+/// A markdown panel's border, flashing with the panel.
+struct MarkdownPanelFocusBorder: View {
+    @ObservedObject var panel: MarkdownPanel
+    let workspace: Workspace
+    let areaId: UUID
+
+    var body: some View {
+        PanelFocusBorderOverlay(workspace: workspace, areaId: areaId, flashToken: panel.focusFlashToken)
+    }
+}
+
+/// c12: a focus flash played on a portal-hosted panel's border
+/// (`PanelFocusBorder`) instead of c11's ring inside the panel. The border
+/// turns toward the flash colour and back on `FocusFlashPattern`'s keyframes;
+/// the portal overlays that draw the borders redraw each frame meanwhile.
+@MainActor
+enum PanelBorderFlash {
+    private struct Flash {
+        let color: NSColor
+        let start: CFTimeInterval
+        let duration: CFTimeInterval
+    }
+
+    private static var flashes: [ObjectIdentifier: Flash] = [:]
+    private static let overlays = NSHashTable<NSView>.weakObjects()
+    private static var timer: Timer?
+
+    /// `key` is the portal's key for the panel's hosted view; `overlay` is the
+    /// view that draws its border.
+    static func start(key: ObjectIdentifier, color: NSColor, redrawing overlay: NSView) {
+        flashes[key] = Flash(color: color, start: CACurrentMediaTime(), duration: max(0.1, FocusFlashPattern.duration))
+        overlays.add(overlay)
+        overlay.needsDisplay = true
+        guard timer == nil else { return }
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { _ in
+            MainActor.assumeIsolated { advance() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    /// Tints a border mid-flash: its colour moves toward the flash colour and
+    /// it is drawn at least at the focused thickness.
+    static func apply(key: ObjectIdentifier, now: CFTimeInterval, style: inout PortalWorkspaceFrameStyle, color: inout NSColor) {
+        guard let flash = flashes[key] else { return }
+        let intensity = PanelFocusBorder.flashIntensity(progress: (now - flash.start) / flash.duration)
+        guard intensity > 0 else { return }
+        color = color.blended(withFraction: CGFloat(intensity), of: flash.color) ?? color
+        style = PortalWorkspaceFrameStyle(
+            colorHex: style.colorHex,
+            thicknessPt: max(style.thicknessPt, PanelFocusBorder.focusedThicknessPt),
+            opacity: style.opacity,
+            edges: style.edges,
+            drawsDividerEdges: style.drawsDividerEdges
+        )
+    }
+
+    private static func advance() {
+        let now = CACurrentMediaTime()
+        flashes = flashes.filter { now - $0.value.start < $0.value.duration }
+        for overlay in overlays.allObjects { overlay.needsDisplay = true }
+        if flashes.isEmpty {
+            overlays.removeAllObjects()
+            timer?.invalidate()
+            timer = nil
+        }
     }
 }

@@ -9087,6 +9087,16 @@ final class GhosttySurfaceScrollView: NSView {
             }
             return
         }
+        // c12: the panel's border flashes (PanelFocusBorder); no second ring
+        // is drawn inside it.
+        if !WorkspaceFrame.isDrawn, TerminalWindowPortalRegistry.flashBorder(of: self, color: appearance.color) {
+#if DEBUG
+            if let surfaceId = self.surfaceView.terminalSurface?.id {
+                Self.recordFlash(for: surfaceId)
+            }
+#endif
+            return
+        }
 #if DEBUG
         if let surfaceId = self.surfaceView.terminalSurface?.id {
             Self.recordFlash(for: surfaceId)

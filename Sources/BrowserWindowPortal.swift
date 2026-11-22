@@ -2984,6 +2984,12 @@ final class WindowBrowserPortal: NSObject {
         }
     }
 
+    /// c12: plays a focus flash on this web view's border instead of a ring
+    /// inside it.
+    func flashBorder(webViewId: ObjectIdentifier, color: NSColor) {
+        PanelBorderFlash.start(key: webViewId, color: color, redrawing: chromeOverlayView)
+    }
+
     private func workspaceFrameSegmentsForChromeOverlay(
         in hostView: NSView,
         dividerSegments: [PortalChromeOverlayDividerSegment]
@@ -2993,9 +2999,10 @@ final class WindowBrowserPortal: NSObject {
 
         let windowCorners = PortalWindowCorners(window: window, hostView: hostView)
         var segments: [PortalChromeOverlaySegment] = []
-        for entry in entriesByWebViewId.values {
+        let now = CACurrentMediaTime()
+        for (webViewId, entry) in entriesByWebViewId {
             guard entry.visibleInUI,
-                  let style = entry.workspaceFrameStyle,
+                  var style = entry.workspaceFrameStyle,
                   let containerView = entry.containerView,
                   !containerView.isHidden,
                   containerView.superview === hostView,
@@ -3003,9 +3010,11 @@ final class WindowBrowserPortal: NSObject {
                   // notes/launch-white-line-artifact.md.
                   let anchor = entry.anchorView,
                   anchor.window === window,
-                  let color = PortalWorkspaceFrameOverlay.color(from: style) else {
+                  var color = PortalWorkspaceFrameOverlay.color(from: style) else {
                 continue
             }
+            // A flash playing on this border tints it toward the flash colour.
+            PanelBorderFlash.apply(key: webViewId, now: now, style: &style, color: &color)
 
             PortalWorkspaceFrameOverlay.appendWorkspaceFrameSegments(
                 for: containerView.frame,
@@ -4833,6 +4842,17 @@ enum BrowserWindowPortalRegistry {
         guard webViewToWindowId[webViewId] == windowId,
               let portal = portalsByWindowId[windowId] else { return false }
         return portal.isWebViewBoundToAnchor(withId: webViewId, anchorView: anchorView)
+    }
+
+    /// c12: a focus flash on the web view's panel border. False when the web
+    /// view has no portal yet.
+    @discardableResult
+    static func flashBorder(of webView: WKWebView, color: NSColor) -> Bool {
+        let webViewId = ObjectIdentifier(webView)
+        guard let windowId = webViewToWindowId[webViewId],
+              let portal = portalsByWindowId[windowId] else { return false }
+        portal.flashBorder(webViewId: webViewId, color: color)
+        return true
     }
 
     static func hide(webView: WKWebView, source: String = "externalHide") {

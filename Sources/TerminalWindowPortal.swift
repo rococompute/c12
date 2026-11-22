@@ -1351,6 +1351,12 @@ final class WindowTerminalPortal: NSObject {
         }
     }
 
+    /// c12: plays a focus flash on this hosted view's border instead of a
+    /// ring inside it.
+    func flashBorder(of hostedView: NSView, color: NSColor) {
+        PanelBorderFlash.start(key: ObjectIdentifier(hostedView), color: color, redrawing: dividerOverlayView)
+    }
+
     private func workspaceFrameSegmentsForChromeOverlay(
         in hostView: NSView,
         dividerSegments: [PortalChromeOverlayDividerSegment]
@@ -1360,9 +1366,10 @@ final class WindowTerminalPortal: NSObject {
 
         let windowCorners = PortalWindowCorners(window: window, hostView: hostView)
         var segments: [PortalChromeOverlaySegment] = []
-        for entry in entriesByHostedId.values {
+        let now = CACurrentMediaTime()
+        for (hostedId, entry) in entriesByHostedId {
             guard entry.visibleInUI,
-                  let style = entry.workspaceFrameStyle,
+                  var style = entry.workspaceFrameStyle,
                   let hostedView = entry.hostedView,
                   !hostedView.isHidden,
                   hostedView.superview === hostView,
@@ -1372,9 +1379,11 @@ final class WindowTerminalPortal: NSObject {
                   // this window. See notes/launch-white-line-artifact.md.
                   let anchor = entry.anchorView,
                   anchor.window === window,
-                  let color = PortalWorkspaceFrameOverlay.color(from: style) else {
+                  var color = PortalWorkspaceFrameOverlay.color(from: style) else {
                 continue
             }
+            // A flash playing on this border tints it toward the flash colour.
+            PanelBorderFlash.apply(key: hostedId, now: now, style: &style, color: &color)
 
             PortalWorkspaceFrameOverlay.appendWorkspaceFrameSegments(
                 for: hostedView.frame,
@@ -2416,6 +2425,15 @@ final class WindowTerminalPortal: NSObject {
 
 @MainActor
 enum TerminalWindowPortalRegistry {
+    /// c12: a focus flash on the hosted view's panel border. False when the
+    /// view is in no window yet.
+    @discardableResult
+    static func flashBorder(of hostedView: NSView, color: NSColor) -> Bool {
+        guard let window = hostedView.window else { return false }
+        portal(for: window).flashBorder(of: hostedView, color: color)
+        return true
+    }
+
 #if DEBUG
     static var isPointerDragActiveForTesting = false
 #endif
