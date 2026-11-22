@@ -13015,20 +13015,6 @@ private struct WorkspaceRowView: View, Equatable {
             : BrandColors.whiteSwiftUI
     }
 
-    /// Inner-ring accent for selected workspaces that have no color of their
-    /// own: the c11 brand gold, deepened in light mode so it keeps its bite
-    /// against the parchment card base (the void-black base needs no help).
-    private var cardSelectionAccentColor: Color {
-        colorScheme == .light
-            ? Color(nsColor: NSColor(
-                srgbRed: 0x8F / 255.0,
-                green: 0x77 / 255.0,
-                blue: 0x33 / 255.0,
-                alpha: 1
-            ))
-            : BrandColors.goldSwiftUI
-    }
-
     /// Outer ring. Priority: selection, then the live waiting signal, then
     /// the workspace's own color, then the neutral hairline. Whenever
     /// selection or waiting claims the outer ring, the workspace color moves
@@ -13054,26 +13040,14 @@ private struct WorkspaceRowView: View, Equatable {
 
     /// Inner ring, inset flush against the outer one. Carries the workspace
     /// color when selection or the waiting signal has claimed the outer ring,
-    /// so a selected card is unmistakably selected *and* still identifiable
-    /// by color at a glance. Selected workspaces with no color of their own
-    /// fall back to the brand gold, so selection always reads as a filled
-    /// double edge rather than a lone outline.
-    ///
-    /// Waiting and selection both land on gold-family hues, so the grammar of
-    /// the card edge is what separates them: gold on the *outermost* edge
-    /// with no white ring means waiting; white on the outermost edge with the
-    /// gold inset *inside* it means selected. The widths reinforce it — the
-    /// selection ring is 2.5pt against waiting's 1.5pt.
+    /// so a selected card is still identifiable by its color at a glance.
+    /// A selected workspace with no color of its own gets no inner ring: the
+    /// white selection ring alone marks it.
     private var workspacePulseInnerRingColor: Color? {
-        if !cardFillCarriesIdentityColor,
-           let workspaceIdentityOutlineColor,
-           isActive || workspacePulse.waitingCount > 0 {
-            return workspaceIdentityOutlineColor
-        }
-        if isActive, !cardFillCarriesIdentityColor {
-            return cardSelectionAccentColor
-        }
-        return nil
+        guard !cardFillCarriesIdentityColor,
+              isActive || workspacePulse.waitingCount > 0 else { return nil }
+        if isActive, workspace.customColor == nil { return nil }
+        return workspaceIdentityOutlineColor
     }
 
     /// Keeps the inner ring flush against the outer one whatever width the
