@@ -2,7 +2,8 @@ import AppKit
 import Bonsplit
 
 /// C12 is a view of Agora-owned runs. Neither UI restore nor closing a view
-/// starts/stops a market or changes its participants' lifecycle.
+/// starts/stops a market or changes its participants' lifecycle. A market
+/// Agora removes from its catalog has its workspace closed.
 @MainActor
 final class AgoraIntegration {
     private struct Bindings: Codable {
@@ -176,7 +177,50 @@ final class AgoraIntegration {
                 bindings.workspaces.removeValue(forKey: observer.key)
             }
         }
+        retireRemovedMarkets(snapshot, group: group)
         save()
+    }
+
+    /// A market Agora removed (`agora market teardown`) is gone from its
+    /// catalog, and its workspace has nothing left to show: close it. That is
+    /// the workspace bound to the market, or one in the Agora group whose
+    /// panels are all the removed markets' observers and plan views (its
+    /// observer tabs end on their own once the market is gone, leaving the
+    /// plan). The service view, other state directories' views and user
+    /// workspaces stay. A market created again under the same ID gets a new
+    /// workspace.
+    private func retireRemovedMarkets(_ snapshot: AgoraServiceSnapshot, group: UUID) {
+        let live = Set(snapshot.runs.map(\.id))
+        let runtime = URL(fileURLWithPath: snapshot.root).appendingPathComponent("runtime", isDirectory: true).path + "/"
+        /// The market a panel shows, or nil for anything else.
+        func market(of panel: any Panel) -> String? {
+            if let observer = (panel as? TerminalPanel)?.agoraObserver {
+                return observer.root == snapshot.root ? observer.market : nil
+            }
+            if let path = (panel as? MarkdownPanel)?.filePath, path.hasPrefix(runtime), path.hasSuffix("/plan.md") {
+                let id = String(path.dropFirst(runtime.count).dropLast("/plan.md".count))
+                return AgoraObserverDescriptor.validID(id) ? id : nil
+            }
+            return nil
+        }
+        let bound = Dictionary(bindings.workspaces.compactMap { key, id -> (UUID, String)? in
+            let parts = key.split(separator: "/")
+            return parts.count == 2 && parts[0] == "market" ? (id, String(parts[1])) : nil
+        }, uniquingKeysWith: { first, _ in first })
+        for manager in managers {
+            for workspace in manager.workspaces where workspace.groupId == group {
+                let shown = workspace.panels.values.map { market(of: $0) }
+                var markets = Set(shown.compactMap { $0 })
+                if let id = bound[workspace.id] { markets.insert(id) }
+                guard !markets.isEmpty, markets.isDisjoint(with: live),
+                      bound[workspace.id] != nil || !shown.contains(where: { $0 == nil }) else { continue }
+                manager.closeWorkspace(workspace)
+                guard !manager.workspaces.contains(where: { $0.id == workspace.id }) else { continue }
+                let gone = { (key: String) in markets.contains { key == "market/" + $0 || key.hasPrefix("market/" + $0 + "/") } }
+                bindings.workspaces = bindings.workspaces.filter { !gone($0.key) && $0.value != workspace.id }
+                seen = seen.filter { !gone($0) }
+            }
+        }
     }
 
     private func upgradeMarket(_ workspace: Workspace, run: AgoraServiceSnapshot.Run, planPath: String) {

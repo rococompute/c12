@@ -216,6 +216,13 @@ try:
     check("native restore preserves every market panel and tab ID", {p["id"] for a in restored_tree["areas"] for p in a["panels"]} == original_panel_ids)
     check("native restore preserves the five-area market layout", len(restored_tree["areas"]) == 5)
     check("retained stopped markets remain stopped", not list((runtime / "processes").glob("*.json")))
+    market_id = alpha_workspace()["id"]
+    cli("market", "teardown", "retained")
+    wait(lambda: market_id not in [w["id"] for w in rpc("workspace.list")["workspaces"]])
+    left = groups()
+    check("a torn-down market's workspace closes", len(left) == 1 and market_id not in left[0]["member_workspace_ids"])
+    check("the Agora backend stays after a teardown", left[0]["member_count"] == 1 and
+          any(w["title"] == "Agora backend" for w in rpc("workspace.list")["workspaces"]))
 finally:
     if process is not None:
         process.terminate()
@@ -227,7 +234,7 @@ finally:
         if str(app / "Contents") in command:
             try: os.kill(int(pid), signal.SIGTERM)
             except ProcessLookupError: pass
-    subprocess.run([agora, "market", "stop", "retained"], env=env, stdout=subprocess.DEVNULL)
+    subprocess.run([agora, "market", "stop", "retained"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run([agora, "service", "stop"], env=env, stdout=subprocess.DEVNULL)
     (folder / "report.json").write_text(json.dumps({"passed":passed, "model_calls":0}, indent=2) + "\n")
     print(f"Saved {folder / 'report.json'}", flush=True)
