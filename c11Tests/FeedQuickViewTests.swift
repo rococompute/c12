@@ -23,6 +23,38 @@ final class FeedQuickViewTests: XCTestCase {
             flag: flag ? .init(reason: "Synthetic flag", raisedAtMs: Int64(n), callerPanelID: nil, kind: flagKind) : nil)
     }
 
+    func testOpeningFilterUsesWaitingEventsRatherThanFlagPriority() {
+        let projection = FeedProjectionSnapshot(rows: AttentionOrder.ordered([
+            row(100, kind: nil, flag: true), row(10), row(20, kind: .turnEnd)
+        ]))
+        XCTAssertEqual(FeedQuickViewSnapshot(projection: projection).openingFilter, .turns)
+        for kind in [FeedKind.question, .plan, .permission] {
+            let newerAsk = FeedProjectionSnapshot(rows: [row(30, kind: kind)] + projection.rows)
+            XCTAssertEqual(FeedQuickViewSnapshot(projection: newerAsk).openingFilter, .asks)
+        }
+    }
+
+    func testTurnsOnlyOpeningIgnoresFlagsAndUsageLimitRows() {
+        let projection = FeedProjectionSnapshot(rows: [
+            row(20, kind: .turnEnd), row(100, kind: nil, flag: true), row(200, kind: .error)
+        ])
+        XCTAssertEqual(FeedQuickViewSnapshot(projection: projection).openingFilter, .turns)
+        XCTAssertEqual(FeedQuickViewSnapshot().openingFilter, .asks)
+    }
+
+    func testInitialFilterDoesNotChangeOnRefreshOrOverrideManualChoice() {
+        let model = FeedQuickViewModel(initialFilter: .turns)
+        model.apply(.init(projection: .init(rows: [row(10), row(20, kind: .turnEnd)]), loading: false))
+        XCTAssertEqual(model.selection.filter, .turns)
+        XCTAssertEqual(model.selection.selectedPanelID, id(20))
+        model.apply(.init(projection: .init(rows: [row(30), row(20, kind: .turnEnd)]), loading: false))
+        XCTAssertEqual(model.selection.filter, .turns)
+        model.switchFilter(.asks)
+        model.apply(.init(projection: .init(rows: [row(30), row(40, kind: .turnEnd)]), loading: false))
+        XCTAssertEqual(model.selection.filter, .asks)
+        XCTAssertEqual(model.selection.selectedPanelID, id(30))
+    }
+
     func testNamedFlagAndOpenAskKeepBothDetailsInQuickView() {
         let kind = PanelFlagKind(id: "chief-of-staff", name: "Chief of Staff", color: .green, emoji: nil)
         let row = row(1, flag: true, prompt: "Which migration path?", flagKind: kind)

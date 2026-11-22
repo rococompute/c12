@@ -8,6 +8,13 @@ struct FeedQuickViewSnapshot: Equatable {
     var now: Date = Date()
     var loading = true
 
+    var openingFilter: FeedQuickViewSelection.Filter {
+        FeedQuickViewSelection.openingFilter(
+            asks: projection.rows.filter(AttentionOrder.isOpenAsk).map(\.openedAtMs),
+            turns: projection.rows.filter { $0.kind == .turnEnd }.map(\.openedAtMs)
+        )
+    }
+
     func rows(for filter: FeedQuickViewSelection.Filter) -> [FeedRow] {
         switch filter {
         case .asks: return projection.attentionRows
@@ -22,6 +29,10 @@ final class FeedQuickViewModel: ObservableObject {
     @Published private(set) var status = ""
     var onOpen: (AttentionOrder.Target) -> Bool = { _ in false }
     var onOpened: () -> Void = {}
+
+    init(initialFilter: FeedQuickViewSelection.Filter = .asks) {
+        selection.switchFilter(initialFilter, panelIDs: [])
+    }
 
     var rows: [FeedRow] { snapshot.rows(for: selection.filter) }
 

@@ -1088,7 +1088,10 @@ final class TitlebarControlsAccessoryViewController: NSTitlebarAccessoryViewCont
         guard let window = externalAnchor?.window ?? view.window ?? hostingView.window ?? NSApp.keyWindow,
               let contentView = window.contentView else { return }
         restoreFeedFocusOnClose = true
-        let model = FeedQuickViewModel()
+        let projection = FeedProjectionBridge.shared.snapshot()
+        let model = FeedQuickViewModel(
+            initialFilter: FeedQuickViewSnapshot(projection: projection).openingFilter
+        )
         model.onOpen = { [weak self] target in
             guard let self, let app = AppDelegate.shared, app.resolveFeedTarget(target) != nil else { return false }
             // Raising the destination can close the popover synchronously. Disable
@@ -1103,7 +1106,7 @@ final class TitlebarControlsAccessoryViewController: NSTitlebarAccessoryViewCont
             self?.notificationsPopover.performClose(nil)
         }
         feedModel = model
-        updateFeedSnapshot(FeedProjectionBridge.shared.snapshot())
+        updateFeedSnapshot(projection)
         feedKeyboard.start(window: window) { [weak self, weak model] action in
             switch action {
             case .move(let delta): model?.move(delta)
