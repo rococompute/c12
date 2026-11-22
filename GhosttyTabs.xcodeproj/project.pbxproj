@@ -247,6 +247,7 @@
 		A5008371 /* BrowserSearchOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5008370 /* BrowserSearchOverlay.swift */; };
 		A5008373 /* BrowserFindJavaScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5008372 /* BrowserFindJavaScript.swift */; };
 		A5008F11 /* PanelTitleBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5008F12 /* PanelTitleBarView.swift */; };
+		C12PM001 /* PaneMailboxControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12PM002 /* PaneMailboxControl.swift */; };
 		A5008F21 /* TitleFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5008F22 /* TitleFormatting.swift */; };
 		A500DA01 /* QALaunchPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A500DA02 /* QALaunchPolicy.swift */; };
 		A5C101A0 /* AreaInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C101B0 /* AreaInteraction.swift */; };
@@ -989,6 +990,7 @@
 		A5008380 /* BrowserFindJavaScriptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserFindJavaScriptTests.swift; sourceTree = "<group>"; };
 		A5008382 /* CommandPaletteSearchEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandPaletteSearchEngineTests.swift; sourceTree = "<group>"; };
 		A5008F12 /* PanelTitleBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelTitleBarView.swift; sourceTree = "<group>"; };
+		C12PM002 /* PaneMailboxControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneMailboxControl.swift; sourceTree = "<group>"; };
 		A5008F22 /* TitleFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleFormatting.swift; sourceTree = "<group>"; };
 		A500DA02 /* QALaunchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QALaunchPolicy.swift; sourceTree = "<group>"; };
 		A5C101B0 /* AreaInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/AreaInteraction.swift; sourceTree = "<group>"; };
@@ -1765,6 +1767,7 @@
 				C11471000000000000000001 /* MailboxNativeDoorbell.swift */,
 				C11D3940A1B2C3D4E5F60701 /* MailboxDoorbell.swift */,
 				A5008F12 /* PanelTitleBarView.swift */,
+				C12PM002 /* PaneMailboxControl.swift */,
 				C9A3B2A7D755BCA0666E041D /* WorkspaceRootEditor.swift */,
 				A5008F22 /* TitleFormatting.swift */,
 				A5001225 /* SocketControlSettings.swift */,
@@ -2892,6 +2895,7 @@
 				C11D3940A1B2C3D4E5F60702 /* MailboxDoorbell.swift in Sources */,
 				C11472000000000000000011 /* ClaudeMailboxAcceptance.swift in Sources */,
 				A5008F11 /* PanelTitleBarView.swift in Sources */,
+				C12PM001 /* PaneMailboxControl.swift in Sources */,
 				DD488C60E0F13C57E4D9F0D8 /* WorkspaceRootEditor.swift in Sources */,
 				A5008F21 /* TitleFormatting.swift in Sources */,
 				A5001226 /* SocketControlSettings.swift in Sources */,

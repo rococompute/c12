@@ -19,17 +19,11 @@ struct PanelContentView: View {
     let onTriggerFlash: () -> Void
 
     var body: some View {
+        // No surface title bar: the tab carries the title, and the mailbox
+        // envelope lives among the pane's tab controls. Its drawer hangs from
+        // here, under the tab bar.
         VStack(spacing: 0) {
-            let titleBarState = workspace.panelTitleBarState(panelId: panel.id)
-            if titleBarState.rendersBar {
-                PanelTitleBarView(
-                    state: titleBarState,
-                    onToggleCollapsed: { workspace.toggleSurfaceTitleBarCollapsed(panelId: panel.id) },
-                    workspace: workspace,
-                    panelId: panel.id,
-                    isVisibleInUI: isVisibleInUI
-                )
-            }
+            MailboxDrawerAnchor(panelId: panel.id, isVisibleInUI: isVisibleInUI)
             contentView
         }
     }
@@ -43,7 +37,7 @@ struct PanelContentView: View {
                     panel: terminalPanel,
                     paneInteractionRuntime: workspace.paneInteractionRuntime,
                     areaId: paneId.id,
-                    drawsPortalTopFrameEdge: !workspace.panelTitleBarState(panelId: terminalPanel.id).rendersBar,
+                    drawsPortalTopFrameEdge: true,
                     isFocused: isFocused,
                     isVisibleInUI: isVisibleInUI,
                     portalPriority: portalPriority,

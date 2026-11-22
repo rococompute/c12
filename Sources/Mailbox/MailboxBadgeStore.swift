@@ -184,6 +184,8 @@ final class MailboxBadgeStore {
         models.removeValue(forKey: panelId)
         owners.removeValue(forKey: panelId)
         onScreen.removeValue(forKey: panelId)
+        // Every caller is a Workspace, on the main thread.
+        MainActor.assumeIsolated { MailboxDrawerController.discard(panelId) }
         if workspaceOfPanel.isEmpty {
             reconcileTimer?.invalidate()
             reconcileTimer = nil
