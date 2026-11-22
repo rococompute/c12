@@ -8951,7 +8951,7 @@ struct WorkspaceSidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// c12: Toggle View, which swaps the group and workspace list for its
+    /// c12: Toggle view, which swaps the group and workspace list for its
     /// graph and back. While a workspace is dragged it is the Move to
     /// Ungrouped drop target, as New Group was. New Group is a title bar
     /// button now (TitlebarControlsView). Its icon shows the current view:
@@ -8968,7 +8968,11 @@ struct WorkspaceSidebar: View {
                     .frame(width: 18)
                 Text(dragging
                     ? String(localized: "workspaceGroup.drop.ungroup", defaultValue: "Move to Ungrouped")
-                    : String(localized: "sidebar.toggleView", defaultValue: "Toggle View"))
+                    // One column (the sidebar's first width after hidden) has
+                    // room for the short label only; the icon stays.
+                    : (tileColumns <= 1
+                        ? String(localized: "sidebar.toggleView.short", defaultValue: "Toggle")
+                        : String(localized: "sidebar.toggleView", defaultValue: "Toggle view")))
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
