@@ -47,8 +47,13 @@ if [[ -d "$DEST" ]]; then
         pgrep -f "$DEST/Contents/" >/dev/null || break
         sleep 0.5
       done
-      # Its own helpers (terminal core) run from inside its bundle.
-      pkill -f "$DEST/Contents/" 2>/dev/null || true
+      # Its own helpers (terminal core) run from inside its bundle. Match the
+      # executable, not the command line: a PATH or argument naming the bundle
+      # (an agent's notify hook, a tmux server started with that PATH) is
+      # not c12's, and killing a tmux server ended every Agora durable agent.
+      ps -axo pid=,comm= | while read -r pid exe; do
+        case "$exe" in "$DEST/Contents/"*) kill "$pid" 2>/dev/null || true ;; esac
+      done
       ;;
     *)
       echo "error: $DEST has bundle ID '$OLD_ID', not c12's; not replacing it" >&2
