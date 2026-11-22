@@ -2392,13 +2392,6 @@ struct ContentView: View {
         return CGFloat(opacity)
     }
 
-    private var resolvedCustomTitlebarBottomBorder: Color {
-        guard useThemeM1bCustomTitlebarPath,
-              let color: NSColor = themeManager.resolve(.titleBar_borderBottom, context: titlebarThemeContext) else {
-            return Color(nsColor: .separatorColor)
-        }
-        return Color(nsColor: color)
-    }
     private var fullscreenControls: some View {
         TitlebarControlsView(
             notificationStore: TerminalNotificationStore.shared,
@@ -2435,11 +2428,7 @@ struct ContentView: View {
                 // c12: no workspace title, root path or info button here.
                 Spacer(minLength: 8)
             }
-            // HStack fills the titlebar height and the text centers within it.
-            // Dropping the explicit frame(height: 28) + .padding(.top, 2) (which
-            // sat the content 30pt tall in a 32pt outer, with the implicit
-            // bottom space stacking against the 1pt bottom border so the text
-            // read as bottom-heavy) lets the 13pt bold text sit symmetrically.
+            // Fill the strip's height so its controls stay vertically centered.
             .padding(.leading, customTitlebarLeadingPadding)
             .padding(.trailing, 8)
         }
@@ -2452,11 +2441,6 @@ struct ContentView: View {
                 opacity: resolvedCustomTitlebarBackgroundOpacity
             )
         }())
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(resolvedCustomTitlebarBottomBorder)
-                .frame(height: 1)
-        }
     }
 
     private var customTitlebarLeadingPadding: CGFloat {
