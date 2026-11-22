@@ -493,11 +493,9 @@ struct TitlebarControlsView: View {
 
         let paddedContent = content.padding(config.groupPadding)
 
+        // c12: no backdrop behind the group, just the icons. The padding
+        // stays so the title and hints keep their places.
         paddedContent
-            .background(
-                RoundedRectangle(cornerRadius: config.backdropCornerRadius, style: .continuous)
-                    .fill(sidebarState.titlebarControlsBackdrop)
-            )
             .overlay(alignment: .topLeading) {
                 titlebarShortcutHintOverlay(items: hintLayoutItems, config: config)
             }

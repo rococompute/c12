@@ -8954,20 +8954,28 @@ struct WorkspaceSidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// c12: the row at the top of the sidebar: Toggle view, sized to its
-    /// label, then New Group and New Workspace as icon-only buttons in the
-    /// same style, appended after it (they moved here from the title bar
-    /// controls). Toggle view swaps the group and workspace list for its
+    /// c12: the row at the top of the sidebar: Toggle view, then New Group
+    /// and New Workspace as icon-only buttons in the same style (they moved
+    /// here from the title bar controls). Toggle view swaps the group and workspace list for its
     /// graph and back; its icon shows the current view: a list for the list,
     /// a graph for the graph. While a workspace is dragged it is the Move to
     /// Ungrouped drop target.
+    /// The row splits like flex bases of 50%, 25% and 25%: after the gaps,
+    /// Toggle view takes half the width and each icon button a quarter.
     private var viewControls: some View {
-        HStack(spacing: TitlebarControlsStyleConfig.sidebarInset) {
-            toggleViewButton
-            newGroupButton
-            newWorkspaceButton
-            Spacer(minLength: 0)
+        GeometryReader { geometry in
+            let spacing = TitlebarControlsStyleConfig.sidebarInset
+            let available = max(0, geometry.size.width - 2 * spacing)
+            HStack(spacing: spacing) {
+                toggleViewButton
+                    .frame(width: available * 0.5)
+                newGroupButton
+                    .frame(width: available * 0.25)
+                newWorkspaceButton
+                    .frame(width: available * 0.25)
+            }
         }
+        .frame(height: Self.viewControlsHeight)
         .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
     }
 
@@ -8991,14 +8999,15 @@ struct WorkspaceSidebar: View {
                         ? String(localized: "sidebar.toggleView.short", defaultValue: "Toggle")
                         : String(localized: "sidebar.toggleView", defaultValue: "Toggle view")))
                     .lineLimit(1)
+                    .truncationMode(.tail)
             }
             .font(.system(size: 12))
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
             .frame(height: Self.viewControlsHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .fixedSize()
         .accessibilityIdentifier("SidebarToggleView")
         .accessibilityLabel(showsSidebarGraph
             ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
@@ -9018,14 +9027,14 @@ struct WorkspaceSidebar: View {
         ))
     }
 
-    /// An icon-only button with Toggle view's background and height: square,
-    /// with the icon in the same 18-pt slot.
+    /// An icon-only button with Toggle view's background and height, its
+    /// icon centred in whatever width the row gives it.
     private func sidebarIconButton(systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 12))
-                .frame(width: 18)
-                .frame(width: Self.viewControlsHeight, height: Self.viewControlsHeight)
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.viewControlsHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
