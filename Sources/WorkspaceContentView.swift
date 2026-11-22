@@ -140,8 +140,8 @@ struct WorkspaceContentView: View {
                 }
         }
         .internalOnlyPanelDrag()
-        // The mailbox envelope of each pane's selected panel, where split
-        // right/down used to be among the tab controls.
+        // The mailbox envelope of each pane's selected panel, right of the
+        // globe among the tab controls.
         .paneControlsAccessory { paneId in
             if let tabId = workspace.bonsplitController.selectedTab(inPane: paneId)?.id,
                let panelId = workspace.tabIdFromBonsplitTabId(tabId) {

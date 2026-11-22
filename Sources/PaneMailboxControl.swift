@@ -3,8 +3,8 @@ import AppKit
 import Bonsplit
 
 // The mailbox (C11-397) without the surface title bar: the envelope sits among
-// the pane's tab controls (bonsplit's `paneControlsAccessory`, where split
-// right/down used to be) for the pane's selected panel, and its drawer hangs
+// the pane's tab controls (bonsplit's `paneControlsAccessory`, right of the
+// globe) for the pane's selected panel, and its drawer hangs
 // under the tab bar from an anchor at the top of that panel. The two halves
 // meet in the panel's `MailboxDrawerController`.
 
