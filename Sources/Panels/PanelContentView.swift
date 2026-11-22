@@ -70,6 +70,11 @@ struct PanelContentView: View {
                     onRequestPanelFocus: onRequestPanelFocus,
                     paneInteractionRuntime: workspace.paneInteractionRuntime
                 )
+                .overlay {
+                    if !WorkspaceFrame.isDrawn {
+                        PanelFocusBorderOverlay(workspace: workspace, areaId: paneId.id)
+                    }
+                }
             }
         }
     }

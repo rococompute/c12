@@ -453,7 +453,15 @@ struct BrowserPanelView: View {
     }
 
     private var portalWorkspaceFrameStyle: PortalWorkspaceFrameStyle? {
-        guard WorkspaceFrame.isDrawn, workspaceFrameEnabled, themeManager.isEnabled else { return nil }
+        // c12: the panel's own focus border instead of the workspace frame.
+        guard WorkspaceFrame.isDrawn else {
+            return PanelFocusBorder.style(
+                workspace: owningWorkspace,
+                areaId: paneId.id,
+                edges: PortalWorkspaceFrameEdges(top: false)
+            )
+        }
+        guard workspaceFrameEnabled, themeManager.isEnabled else { return nil }
 
         let isWindowFocused = NSApp.keyWindow?.isKeyWindow ?? true
         let context = themeManager.makeContext(

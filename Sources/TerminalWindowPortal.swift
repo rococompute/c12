@@ -609,17 +609,23 @@ struct PortalWorkspaceFrameStyle: Equatable {
     let thicknessPt: CGFloat
     let opacity: Double
     let edges: PortalWorkspaceFrameEdges
+    /// A workspace frame leaves an edge that meets a split divider to the
+    /// divider. A panel's own border (`PanelFocusBorder`) draws it too, so
+    /// each panel is wrapped on its own.
+    let drawsDividerEdges: Bool
 
     init(
         colorHex: String,
         thicknessPt: CGFloat,
         opacity: Double,
-        edges: PortalWorkspaceFrameEdges = .all
+        edges: PortalWorkspaceFrameEdges = .all,
+        drawsDividerEdges: Bool = false
     ) {
         self.colorHex = colorHex
         self.thicknessPt = thicknessPt
         self.opacity = opacity
         self.edges = edges
+        self.drawsDividerEdges = drawsDividerEdges
     }
 }
 
@@ -664,13 +670,13 @@ enum PortalWorkspaceFrameOverlay {
         }
 
         let drawsLeading = style.edges.leading
-            && !edgeTouchesDivider(.leading, frame: frame, dividerSegments: dividerSegments)
+            && (style.drawsDividerEdges || !edgeTouchesDivider(.leading, frame: frame, dividerSegments: dividerSegments))
         let drawsTrailing = style.edges.trailing
-            && !edgeTouchesDivider(.trailing, frame: frame, dividerSegments: dividerSegments)
+            && (style.drawsDividerEdges || !edgeTouchesDivider(.trailing, frame: frame, dividerSegments: dividerSegments))
         let drawsBottom = style.edges.bottom
-            && !edgeTouchesDivider(.bottom, frame: frame, dividerSegments: dividerSegments)
+            && (style.drawsDividerEdges || !edgeTouchesDivider(.bottom, frame: frame, dividerSegments: dividerSegments))
         let drawsTop = style.edges.top
-            && !edgeTouchesDivider(.top, frame: frame, dividerSegments: dividerSegments)
+            && (style.drawsDividerEdges || !edgeTouchesDivider(.top, frame: frame, dividerSegments: dividerSegments))
 
         // Where the frame meets a rounded window corner, straight strips run
         // into the window's corner mask and get shaved away at the diagonal.

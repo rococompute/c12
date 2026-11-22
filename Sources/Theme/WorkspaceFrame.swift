@@ -306,3 +306,71 @@ enum WindowCornerRadius {
         return 10
     }
 }
+
+/// c12's panel border, in place of the workspace frame: each panel is wrapped
+/// (sides and bottom; its tab bar's bottom line is the top) in the colour of
+/// the selected tab's top indicator. While the panel's area is focused that is
+/// the indicator colour; otherwise it is that colour drained to grey, the way
+/// an unfocused area's tab bar shows it (bonsplit's `tabBarSaturation`). The
+/// split dividers are drawn invisible (`Workspace.resolvedDividerPresentation`)
+/// so the two borders beside a divider are the only lines there.
+@MainActor
+enum PanelFocusBorder {
+    static let focusedThicknessPt: CGFloat = 2
+    static let unfocusedThicknessPt: CGFloat = 1
+
+    /// The divider colour that hides the dividers: fully transparent.
+    static let dividerHex = "#00000000"
+
+    static func isFocused(workspace: Workspace?, areaId: UUID) -> Bool {
+        workspace?.bonsplitController.focusedPaneId?.id == areaId
+    }
+
+    /// The tab indicator's colour, or its greyscale (luminance) when unfocused.
+    static func color(workspace: Workspace?, focused: Bool) -> NSColor {
+        let hex = workspace?.bonsplitController.configuration.appearance.chromeColors.activeIndicatorHex
+        let indicator = hex.flatMap { NSColor(hex: $0) } ?? .controlAccentColor
+        guard !focused else { return indicator }
+        let rgb = indicator.usingColorSpace(.sRGB) ?? indicator
+        let luminance = 0.2126 * rgb.redComponent + 0.7152 * rgb.greenComponent + 0.0722 * rgb.blueComponent
+        return NSColor(srgbRed: luminance, green: luminance, blue: luminance, alpha: rgb.alphaComponent)
+    }
+
+    static func style(workspace: Workspace?, areaId: UUID, edges: PortalWorkspaceFrameEdges) -> PortalWorkspaceFrameStyle {
+        let focused = isFocused(workspace: workspace, areaId: areaId)
+        let color = color(workspace: workspace, focused: focused)
+        return PortalWorkspaceFrameStyle(
+            colorHex: color.hexString(includeAlpha: color.alphaComponent < 0.999),
+            thicknessPt: focused ? focusedThicknessPt : unfocusedThicknessPt,
+            opacity: 1,
+            edges: edges,
+            drawsDividerEdges: true
+        )
+    }
+}
+
+/// `PanelFocusBorder` for panels the portals don't host (Markdown): the same
+/// sides and bottom, drawn in SwiftUI over the panel.
+struct PanelFocusBorderOverlay: View {
+    @ObservedObject var workspace: Workspace
+    let areaId: UUID
+
+    var body: some View {
+        let focused = PanelFocusBorder.isFocused(workspace: workspace, areaId: areaId)
+        let color = Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: focused))
+        let thickness = focused ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt
+        ZStack {
+            HStack(spacing: 0) {
+                color.frame(width: thickness)
+                Spacer(minLength: 0)
+                color.frame(width: thickness)
+            }
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                color.frame(height: thickness)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

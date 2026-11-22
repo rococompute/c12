@@ -5627,6 +5627,11 @@ final class Workspace: Identifiable, ObservableObject {
         let color: NSColor? = manager.resolve(.dividers_color, context: context)
         let thickness: CGFloat? = manager.resolve(.dividers_thicknessPt, context: context)
 
+        // c12: each panel draws its own focus border, so the dividers between
+        // them are invisible (they keep their thickness for dragging).
+        if !WorkspaceFrame.isDrawn {
+            return BonsplitDividerResolution(borderHex: PanelFocusBorder.dividerHex, thicknessPt: thickness)
+        }
         return BonsplitDividerResolution(
             borderHex: color?.hexString(includeAlpha: (color?.alphaComponent ?? 1.0) < 0.999),
             thicknessPt: thickness
