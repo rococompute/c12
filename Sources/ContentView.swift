@@ -11463,7 +11463,7 @@ private struct WaitingAgentRow: View {
     private var isLit: Bool { display.isEnabled }
 
     private var label: String {
-        String(localized: "statusBar.waitingAgent.title", defaultValue: "Waiting Agent")
+        String(localized: "statusBar.waitingAgent.title", defaultValue: "Waiting agent")
     }
 
     private var shortcutText: String {
