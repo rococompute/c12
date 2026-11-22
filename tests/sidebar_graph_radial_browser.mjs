@@ -108,6 +108,40 @@ try {
   service = await datum('service-pane');
   assert.equal(service.depth, 0);
   assert.equal((await clicked('service-pane')).surfaceId, 'service-surface');
+
+  // A first market: the shown nodes move to their new places before the
+  // market's nodes appear, so the service node isn't caught in their edges.
+  await render([]);
+  const home = ws('home', [pane('shell')]);
+  await render([group([serviceWorkspace]), home]);
+  const serviceBefore = await datum('service-pane');
+  const firstMarket = ws('first-market', [pane('plan'), pane('agent-1', 2), pane('agent-2', 2), pane('agent-3', 2)]);
+  await render([group([serviceWorkspace, firstMarket]), home], false);
+  assert.equal(await page.evaluate(() => c12Graph.staging()), true, 'a move that relocates shown nodes holds new ones back');
+  assert.deepEqual((await nodes()).map(n => n.id).sort(), ['agora', 'home', 'service-pane', 'shell'].sort(),
+    'no market node is drawn while the shown nodes move');
+  const moving = await datum('service-pane');
+  const start = Math.hypot(serviceBefore.x - moving.targetX, serviceBefore.y - moving.targetY);
+  assert.ok(start > 12, `the service node gets a new place: ${start}`);
+  await page.waitForFunction(() => !c12Graph.staging(), null, { timeout: 3000 });
+  const arrived = (await nodes()).find(n => n.id === 'service-pane');
+  assert.ok((await nodes()).some(n => n.id === 'first-market'), 'the market appears once the move ends');
+  assert.ok(Math.hypot(arrived.x - arrived.targetX, arrived.y - arrived.targetY) < start * 0.25,
+    'the service node reached its new place before the market appeared');
+  await page.waitForTimeout(2500); // the market grows in and cools without a forced settle
+  checkGeometry(await nodes());
+  // A render during the move is the one drawn when it ends.
+  await render([group([serviceWorkspace]), home]);
+  await render([group([serviceWorkspace, firstMarket]), home], false);
+  const renamedMarket = { ...firstMarket, title: 'renamed-market' };
+  await render([group([serviceWorkspace, renamedMarket]), home], false);
+  await page.waitForFunction(() => !c12Graph.staging(), null, { timeout: 3000 });
+  assert.equal((await datum('first-market')).label, 'renamed-market');
+  // A settled render of a staged move draws everything at once.
+  await render([group([serviceWorkspace]), home]);
+  await render([group([serviceWorkspace, firstMarket]), home]);
+  assert.equal(await page.evaluate(() => c12Graph.staging()), false);
+  assert.ok((await nodes()).some(n => n.id === 'first-market'));
   checks.push('service-only backend coalesces in mixed groups, singleton groups and ungrouped workspaces');
 
   const extraServiceTab = structuredClone(serviceWorkspace);

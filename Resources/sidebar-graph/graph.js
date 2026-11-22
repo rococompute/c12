@@ -37,6 +37,12 @@
   var mountSettlePending = false;
   var mountSettleFrame = null;
   var positions = new Map(); // node id -> {x, y}: kept across renders
+  var targets = new Map();   // node id -> its last radial target
+  // While nodes already shown move to new places, nodes being added wait:
+  // { payload: the newest payload, drawn when the move ends; timer }.
+  var staging = null;
+  var STAGE_MAX_MS = 900;    // the longest a move holds new nodes back
+  var STAGE_MOVE = 12;       // a target shift (graph units) that is a move
 
   var svg = d3.select(container).append("svg").attr("class", "graph");
   var viewport = svg.append("g").attr("class", "viewport");
@@ -266,22 +272,60 @@
     node.y = parent ? parent.y + dy * 24 / distance : node.targetY;
   }
 
-  function render(payload) {
+  // When new nodes would push shown ones to new places (a first market
+  // turning the Agora group's one service node into a branch, say), the shown
+  // nodes move first, and the new ones grow in once they are there. Drawing
+  // both at once tangled the moving nodes in the new nodes' edges.
+  function render(payload, now) {
     lastPayload = payload;
     if (payload.theme) theme = Object.assign({}, theme, payload.theme);
     var items = payload.items || [];
+    if (staging) {
+      if (items.length && !now) { staging.payload = payload; return; }
+      staging.timer.stop(); staging = null;
+    }
     empty.hidden = items.length > 0;
     empty.style.color = theme.muted;
     empty.style.fontSize = labelFontSize() + "px";
 
     var graph = items.length ? model(payload) : { nodes: [], links: [] };
     c12RadialLayout(graph.nodes, nodeClearance);
+    var shown = graph.nodes.filter(function (n) { return positions.has(n.id); });
+    var moves = shown.some(function (n) {
+      var t = targets.get(n.id);
+      return t && Math.hypot(t.x - n.targetX, t.y - n.targetY) > STAGE_MOVE;
+    });
+    if (!now && fittedOnce && moves && shown.length < graph.nodes.length) {
+      var keep = new Set(shown.map(function (n) { return n.id; }));
+      draw({ nodes: shown, links: graph.links.filter(function (l) {
+        return keep.has(l.source) && keep.has(l.target);
+      }) }, items, 0.5);
+      staging = { payload: payload, timer: d3.timer(function (elapsed) {
+        var still = simulation.nodes().every(function (d) { return Math.hypot(d.vx || 0, d.vy || 0) < 0.3; });
+        if (elapsed > STAGE_MAX_MS || (elapsed > 200 && still)) finishStage();
+      }) };
+      return;
+    }
+    draw(graph, items, 0.3);
+  }
+
+  // The move is over: draw the newest payload, new nodes and all.
+  function finishStage() {
+    if (!staging) return;
+    var payload = staging.payload;
+    staging.timer.stop(); staging = null;
+    render(payload, true);
+  }
+
+  function draw(graph, items, alpha) {
     graph.nodes.forEach(function (node) {
       place(node);
       positions.set(node.id, { x: node.x, y: node.y });
+      targets.set(node.id, { x: node.targetX, y: node.targetY });
     });
     var ids = new Set(graph.nodes.map(function (n) { return n.id; }));
     positions.forEach(function (_, id) { if (!ids.has(id)) positions.delete(id); });
+    targets.forEach(function (_, id) { if (!ids.has(id)) targets.delete(id); });
 
     linkSel = linkSel
       .data(graph.links, function (l) { return endId(l.source) + ">" + endId(l.target); })
@@ -356,7 +400,7 @@
     } else {
       // Later ones settle from where the nodes already are, so a rename or
       // a new workspace nudges the graph instead of reshuffling it.
-      simulation.alpha(0.3).restart();
+      simulation.alpha(alpha).restart();
     }
   }
 
@@ -501,6 +545,8 @@
       svg.call(zoom.scaleBy, Math.pow(2, -deltaPixels * 0.002), [x, y]);
     },
     lastPayload: function () { return lastPayload; },
+    // Whether shown nodes are moving before new ones appear (for tests).
+    staging: function () { return !!staging; },
     // Where a node is drawn, in page pixels (for tests and automation).
     nodeViewportPosition: function (id) {
       var node = simulation.nodes().find(function (d) { return d.id === id; });
@@ -510,6 +556,7 @@
     },
     // Run the layout to rest at once (for tests).
     settle: function () {
+      finishStage();
       mountSettlePending = false;
       if (mountSettleFrame !== null) cancelAnimationFrame(mountSettleFrame);
       mountSettleFrame = null;
