@@ -115,21 +115,27 @@ struct TitlebarControlsStyleConfig {
     /// The controls already include leadingPadding; sidebar hosts add only
     /// the remainder so their backdrop aligns with the Toggle View button.
     static let sidebarHostLeadingPadding = sidebarInset - leadingPadding
-    /// Sidebar toggle, Back, Forward. c12: New Group and New Workspace are
-    /// in the sidebar's top row, beside Toggle view (WorkspaceSidebar).
+    /// Sidebar toggle, Back, Forward. c12: New Group and New Workspace join
+    /// them after Forward while the sidebar shows two or more columns
+    /// (`SidebarState.showsWideControls`); in one column they are in the
+    /// sidebar's top row (WorkspaceSidebar.viewControls).
     static let controlCount = 3
+    static let wideControlCount = 5
+
+    static func controlCount(wide: Bool) -> Int { wide ? wideControlCount : controlCount }
     /// Space between the controls and the edge of their solid backdrop.
     static let backdropInsets = EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6)
     static let hintRightSafetyShift: CGFloat = 10
 
-    var titlebarRowWidth: CGFloat {
-        CGFloat(Self.controlCount) * buttonSize
-            + CGFloat(Self.controlCount - 1) * spacing
+    func titlebarRowWidth(wide: Bool = false) -> CGFloat {
+        let count = CGFloat(Self.controlCount(wide: wide))
+        return count * buttonSize
+            + (count - 1) * spacing
             + groupPadding.leading + groupPadding.trailing
     }
 
     func titleLeadingPadding(sidebarWidth: CGFloat, sidebarVisible: Bool,
-                             isFullScreen: Bool, extra: CGFloat = 0,
+                             isFullScreen: Bool, wideControls: Bool = false, extra: CGFloat = 0,
                              hintXOffset: Double = ShortcutHintDebugSettings.defaultTitlebarHintX) -> CGFloat {
         if isFullScreen { return sidebarVisible ? 12 : 8 }
         // AppKit places the left accessory after the traffic lights. Use the
@@ -137,7 +143,7 @@ struct TitlebarControlsStyleConfig {
         // measuring an unattached NSView can otherwise report a zero width.
         let trailingInset = Self.hintTrailingInset(xOffset: hintXOffset)
         let contentOrigin = sidebarVisible ? sidebarWidth : 0
-        return max(12, Self.trafficLightInset + Self.leadingPadding + titlebarRowWidth
+        return max(12, Self.trafficLightInset + Self.leadingPadding + titlebarRowWidth(wide: wideControls)
                    + trailingInset - contentOrigin + extra)
     }
 
@@ -158,8 +164,8 @@ struct TitlebarControlsStyleConfig {
     }
 
     /// The wrapped (minimal mode) group: three buttons to a row.
-    var sidebarRowsHeight: CGFloat {
-        let rows = CGFloat((Self.controlCount + 2) / 3)
+    func sidebarRowsHeight(wide: Bool = false) -> CGFloat {
+        let rows = CGFloat((Self.controlCount(wide: wide) + 2) / 3)
         return rows * buttonSize + (rows - 1) * spacing + groupPadding.top + groupPadding.bottom
     }
 
@@ -358,6 +364,9 @@ struct TitlebarControlsView: View {
     @AppStorage(ShortcutHintDebugSettings.titlebarHintYKey) private var titlebarShortcutHintYOffset = ShortcutHintDebugSettings.defaultTitlebarHintY
     @AppStorage(ShortcutHintDebugSettings.alwaysShowHintsKey) private var alwaysShowShortcutHints = ShortcutHintDebugSettings.defaultAlwaysShowHints
     @State private var shortcutRefreshTick = 0
+    /// c12: New Group's name editor, while the title bar holds New Group.
+    @State private var showingNewGroup = false
+    @State private var newGroupFocusTarget: WorkspaceGroupEditorFocusTarget?
     @State private var isHoveringControls = false
     @State private var isNotificationsPopoverShown = false
     @StateObject private var modifierKeyMonitor = TitlebarShortcutHintModifierMonitor()
@@ -368,6 +377,11 @@ struct TitlebarControlsView: View {
         case toggleSidebar
         case historyBack
         case historyForward
+        /// c12: only while the sidebar is wide (`showsGroupControls`).
+        case newGroup
+        case newWorkspace
+
+        var isGroupControl: Bool { self == .newGroup || self == .newWorkspace }
 
         /// The shortcut a slot's hint shows.
         var action: KeyboardShortcutSettings.Action? {
@@ -378,6 +392,10 @@ struct TitlebarControlsView: View {
                 return .focusHistoryBack
             case .historyForward:
                 return .focusHistoryForward
+            case .newGroup:
+                return nil
+            case .newWorkspace:
+                return .newWorkspace
             }
         }
     }
@@ -390,6 +408,12 @@ struct TitlebarControlsView: View {
         let topOffset: CGFloat
 
         var id: String { action.rawValue }
+    }
+
+    /// c12: New Group and New Workspace follow Forward while the sidebar is
+    /// shown at two or more columns.
+    private var showsGroupControls: Bool {
+        sidebarState.isVisible && sidebarState.showsWideControls
     }
 
     private var shouldShowTitlebarShortcutHints: Bool {
@@ -471,11 +495,23 @@ struct TitlebarControlsView: View {
             // c12: the notifications bell is in the sidebar footer, left of Help
             // (SidebarNotificationsButton in ContentView.swift).
 
-            // c12: New Group and New Workspace are in the sidebar's top row,
-            // beside Toggle view (WorkspaceSidebar.viewControls).
-
             historyControl(back: true, config: config)
             historyControl(back: false, config: config)
+
+            // c12: New Group and New Workspace sit here while the sidebar is
+            // two or three columns wide; in one column they are in the
+            // sidebar's top row (WorkspaceSidebar.viewControls).
+            if showsGroupControls {
+                newGroupControl(config: config)
+                TitlebarControlButton(config: config, action: onNewTab) {
+                    iconLabel(systemName: "plus", config: config)
+                }
+                .foregroundStyle(controlForeground(config: config))
+                .accessibilityIdentifier("titlebarControl.newTab")
+                .accessibilityLabel(String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace"))
+                .safeHelp(KeyboardShortcutSettings.Action.newWorkspace.tooltip(
+                    String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace")))
+            }
         }
 
         let content = Group {
@@ -499,6 +535,33 @@ struct TitlebarControlsView: View {
             .overlay(alignment: .topLeading) {
                 titlebarShortcutHintOverlay(items: hintLayoutItems, config: config)
             }
+    }
+
+    private func newGroupControl(config: TitlebarControlsStyleConfig) -> some View {
+        TitlebarControlButton(config: config, action: {
+            newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
+            showingNewGroup = true
+        }) {
+            iconLabel(systemName: "folder.badge.plus", config: config)
+        }
+        .foregroundStyle(controlForeground(config: config))
+        .accessibilityIdentifier("titlebarControl.newGroup")
+        .accessibilityLabel(String(localized: "titlebar.newGroup.accessibilityLabel", defaultValue: "New Group"))
+        .help(String(localized: "workspaceGroup.new", defaultValue: "New Group"))
+        .popover(isPresented: $showingNewGroup, arrowEdge: .bottom) {
+            WorkspaceGroupNameEditor(
+                initialName: "",
+                title: String(localized: "workspaceGroup.new", defaultValue: "New Group"),
+                submitTitle: String(localized: "workspaceGroup.create", defaultValue: "Create"),
+                focusTarget: newGroupFocusTarget,
+                onSubmit: { name in
+                    // The window whose title bar was clicked is the key one.
+                    guard let manager = AppDelegate.shared?.workspaceManager else { return }
+                    _ = try manager.createWorkspaceGroup(name: name)
+                },
+                onDismiss: { showingNewGroup = false }
+            )
+        }
     }
 
     private func historyControl(back: Bool, config: TitlebarControlsStyleConfig) -> some View {
@@ -569,6 +632,7 @@ struct TitlebarControlsView: View {
         guard shouldShowTitlebarShortcutHints else { return [] }
 
         return HintSlot.allCases.compactMap { slot in
+            guard !slot.isGroupControl || showsGroupControls else { return nil }
             guard let action = slot.action else { return nil }
             let shortcut = KeyboardShortcutSettings.shortcut(for: action)
             guard shortcut.command else { return nil }
@@ -932,6 +996,7 @@ final class TitlebarControlsAccessoryViewController: NSTitlebarAccessoryViewCont
     private let viewModel = TitlebarControlsViewModel()
     private var userDefaultsObserver: NSObjectProtocol?
     private var feedSubscription: AnyCancellable?
+    private var sidebarWidthSubscription: AnyCancellable?
     private var feedClock: Timer?
     private var feedModel: FeedQuickViewModel?
     private let feedKeyboard = FeedQuickViewKeyboardSession()
@@ -983,6 +1048,14 @@ final class TitlebarControlsAccessoryViewController: NSTitlebarAccessoryViewCont
             self?.applyWorkspaceTitlebarVisibility()
             self?.scheduleSizeUpdate(invalidateFittingSize: true)
         }
+
+        // c12: New Group and New Workspace come and go with the sidebar's
+        // width, which changes the group's width.
+        sidebarWidthSubscription = sidebarState.$showsWideControls
+            .combineLatest(sidebarState.$isVisible)
+            .removeDuplicates { $0 == $1 }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.scheduleSizeUpdate(invalidateFittingSize: true) }
 
         applyWorkspaceTitlebarVisibility()
         scheduleSizeUpdate(invalidateFittingSize: true)

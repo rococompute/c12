@@ -43,7 +43,7 @@ final class TitlebarTitleReserveTests: XCTestCase {
             XCTAssertEqual(config.groupPadding.leading, backdrop.leading, "\(style)")
             XCTAssertEqual(config.groupPadding.trailing, backdrop.trailing, "\(style)")
             let controls = 5 * config.buttonSize + 4 * config.spacing
-            XCTAssertEqual(config.titlebarRowWidth, controls + backdrop.leading + backdrop.trailing,
+            XCTAssertEqual(config.titlebarRowWidth(wide: true), controls + backdrop.leading + backdrop.trailing,
                            accuracy: 0.001, "\(style)")
             let reserved = 180 + config.titleLeadingPadding(sidebarWidth: 180,
                 sidebarVisible: true, isFullScreen: false)

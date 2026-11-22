@@ -354,6 +354,10 @@ final class SidebarState: ObservableObject {
     @Published var customTitlebarForeground = Color.white.opacity(0.82)
     // Opaque fill behind the titlebar control group, derived from the titlebar background.
     @Published var titlebarControlsBackdrop = Color(white: 0.2)
+    /// c12: the sidebar shows two or more columns (WorkspaceSidebar sets it),
+    /// so New Group and New Workspace sit in the title bar after back and
+    /// forward, and Toggle view fills the sidebar's top row.
+    @Published var showsWideControls = false
 
     init(isVisible: Bool = true, persistedWidth: CGFloat = CGFloat(SessionPersistencePolicy.defaultSidebarWidth)) {
         self.isVisible = isVisible
@@ -2447,6 +2451,7 @@ struct ContentView: View {
         let config = (TitlebarControlsStyle(rawValue: titlebarControlsStyleRaw) ?? .classic).config
         return config.titleLeadingPadding(sidebarWidth: sidebarWidth,
             sidebarVisible: sidebarState.isVisible, isFullScreen: isFullScreen,
+            wideControls: sidebarState.isVisible && sidebarState.showsWideControls,
             extra: CGFloat(debugTitlebarLeadingExtra), hintXOffset: titlebarHintXOffset)
     }
 
@@ -8559,7 +8564,7 @@ struct WorkspaceSidebar: View {
 
     private var sidebarTopReservedHeight: CGFloat {
         let controls = (TitlebarControlsStyle(rawValue: minimalControlsStyleRaw) ?? .classic).config
-        return trafficLightPadding + (isMinimalMode ? controls.sidebarRowsHeight + 2 : 0)
+        return trafficLightPadding + (isMinimalMode ? controls.sidebarRowsHeight(wide: compact) + 2 : 0)
     }
 
     private var isMinimalMode: Bool {
@@ -8943,6 +8948,10 @@ struct WorkspaceSidebar: View {
         // the list.
         .onChange(of: compact) { _, twoColumns in
             showsSidebarGraph = twoColumns
+            sidebarState.showsWideControls = twoColumns
+        }
+        .onAppear {
+            if sidebarState.showsWideControls != compact { sidebarState.showsWideControls = compact }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -8957,21 +8966,29 @@ struct WorkspaceSidebar: View {
     /// Toggle view takes half the width and each icon button a quarter.
     /// In one column Toggle view is hidden (the list is the only view) and
     /// the icon buttons split the row 50/50, except while a workspace is
-    /// dragged, when Toggle view comes back as the Move to Ungrouped target.
+    /// dragged, when Toggle view comes back as the Move to Ungrouped target
+    /// (50/25/25). In two or three columns the icon buttons are in the title
+    /// bar after back and forward (`SidebarState.showsWideControls`) and
+    /// Toggle view fills the row.
     private var viewControls: some View {
         GeometryReader { geometry in
             let spacing = TitlebarControlsStyleConfig.sidebarInset
-            let showsToggle = compact || draggedWorkspaceId != nil
-            let available = max(0, geometry.size.width - (showsToggle ? 2 : 1) * spacing)
-            HStack(spacing: spacing) {
-                if showsToggle {
-                    toggleViewButton
-                        .frame(width: available * 0.5)
+            if compact {
+                toggleViewButton
+                    .frame(width: geometry.size.width)
+            } else {
+                let showsToggle = draggedWorkspaceId != nil
+                let available = max(0, geometry.size.width - (showsToggle ? 2 : 1) * spacing)
+                HStack(spacing: spacing) {
+                    if showsToggle {
+                        toggleViewButton
+                            .frame(width: available * 0.5)
+                    }
+                    newGroupButton
+                        .frame(width: available * (showsToggle ? 0.25 : 0.5))
+                    newWorkspaceButton
+                        .frame(width: available * (showsToggle ? 0.25 : 0.5))
                 }
-                newGroupButton
-                    .frame(width: available * (showsToggle ? 0.25 : 0.5))
-                newWorkspaceButton
-                    .frame(width: available * (showsToggle ? 0.25 : 0.5))
             }
         }
         .frame(height: Self.viewControlsHeight)
