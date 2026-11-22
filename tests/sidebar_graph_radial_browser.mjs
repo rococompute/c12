@@ -144,6 +144,33 @@ try {
   assert.ok((await nodes()).some(n => n.id === 'first-market'));
   checks.push('service-only backend coalesces in mixed groups, singleton groups and ungrouped workspaces');
 
+  // A real first Pantheon market (plan view, paired agent/node tabs, listed
+  // first in the group) beside the service: its star used to start packed
+  // around the workspace and recoil it past the group, where edge avoidance
+  // held it (the group ended outside its market until dragged).
+  await render([]);
+  await render([group([serviceWorkspace]), home]);
+  const marketObserverOf = (participant, stream) => ({ root: '/local/agora', market: 'calc-1', participant, stream });
+  const marketAgent = name => ({ id: `${name}-pane`, selectedSurfaceId: `${name}-agent`, surfaces: [
+    { id: `${name}-agent`, title: name, type: 'terminal', agoraObserver: marketObserverOf(name, 'agent') },
+    { id: `${name}-node`, title: `${name} / Pantheon`, type: 'terminal', agoraObserver: marketObserverOf(name, 'node') }] });
+  const pantheonMarket = ws('calc-1', [
+    { id: 'calc-plan', surfaces: [{ id: 'calc-plan-md', title: 'plan.md', type: 'markdown', filePath: '/local/agora/runtime/calc-1/plan.md' }] },
+    ...['claude-1', 'grok-1', 'codex-1', 'muse-1'].map(marketAgent)]);
+  for (const order of [[pantheonMarket, serviceWorkspace], [serviceWorkspace, pantheonMarket]]) {
+    await render([group([serviceWorkspace]), home]);
+    await page.waitForTimeout(1500);
+    await render([group(order), home], false);
+    await page.waitForFunction(() => !c12Graph.staging(), null, { timeout: 3000 });
+    await page.waitForTimeout(3000); // grows in and cools without a forced settle
+    const grown = await nodes();
+    const at = id => grown.find(n => n.id === id);
+    assert.ok(Math.hypot(at('calc-1').x, at('calc-1').y) > Math.hypot(at('agora').x, at('agora').y) + 40,
+      `the market stays outside its group: ${JSON.stringify([at('agora'), at('calc-1')])}`);
+    checkGeometry(grown);
+  }
+  checks.push('a first Pantheon market grows in outside its group, in either member order');
+
   const extraServiceTab = structuredClone(serviceWorkspace);
   extraServiceTab.panes[0].surfaces.push({ id: 'service-notes', title: 'Notes', type: 'terminal' });
   const extraServicePane = structuredClone(serviceWorkspace);

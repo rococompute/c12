@@ -259,17 +259,20 @@
     return { nodes: nodes, links: links };
   }
 
-  // A new node starts beside its parent (or the centre), so it grows out of
-  // the graph instead of flying in from a corner.
+  // A new node starts at its place in the layout, offset from where its
+  // parent actually is (a root, or a node whose parent isn't placed, at its
+  // target). It used to start 24 units from its parent: a market's whole star
+  // then began packed around its workspace, and the children's burst outward
+  // threw the workspace back past its own parent. Edge avoidance then kept
+  // the two from passing each other again, so the group stayed outside its
+  // market until dragged.
   function place(node) {
     var known = positions.get(node.id);
     if (known) { node.x = known.x; node.y = known.y; return; }
     var parent = node.parent && positions.get(node.parent);
-    var dx = parent ? node.targetX - parent.x : 0;
-    var dy = parent ? node.targetY - parent.y : 0;
-    var distance = Math.hypot(dx, dy) || 1;
-    node.x = parent ? parent.x + dx * 24 / distance : node.targetX;
-    node.y = parent ? parent.y + dy * 24 / distance : node.targetY;
+    var parentTarget = node.parent && targets.get(node.parent);
+    node.x = parent && parentTarget ? parent.x + node.targetX - parentTarget.x : node.targetX;
+    node.y = parent && parentTarget ? parent.y + node.targetY - parentTarget.y : node.targetY;
   }
 
   // When new nodes would push shown ones to new places (a first market
