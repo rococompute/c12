@@ -85,16 +85,16 @@ func sidebarActiveForegroundNSColor(
 // regardless of appearance. See `BrandColors`.
 func cmuxAccentNSColor(for colorScheme: ColorScheme) -> NSColor {
     _ = colorScheme
-    return BrandColors.gold
+    return BrandColors.accent
 }
 
 func cmuxAccentNSColor(for appAppearance: NSAppearance?) -> NSColor {
     _ = appAppearance
-    return BrandColors.gold
+    return BrandColors.accent
 }
 
 func cmuxAccentNSColor() -> NSColor {
-    BrandColors.gold
+    BrandColors.accent
 }
 
 func cmuxAccentColor() -> Color {
@@ -12388,11 +12388,11 @@ enum WorkspacePulseDividerColorResolver {
         customHex: String?,
         colorScheme: ColorScheme
     ) -> NSColor {
-        guard let customHex else { return BrandColors.gold }
+        guard let customHex else { return BrandColors.accent }
         return WorkspaceColorSettings.displayNSColor(
             hex: customHex,
             colorScheme: colorScheme
-        ) ?? BrandColors.gold
+        ) ?? BrandColors.accent
     }
 }
 
@@ -12618,12 +12618,12 @@ private struct WorkspaceRowView: View, Equatable {
         isHovering && canCloseWorkspace
     }
 
-    /// Gold on the selected card, like the visible panel's number in the
+    /// Accent blue on the selected card, like the visible panel's number in the
     /// panel bar; muted elsewhere. A custom-tinted selected card keeps its
     /// inverted foreground so the number stays legible on the tint.
     private var workspaceIdColor: Color {
         guard isActive else { return activeSecondaryColor(0.55) }
-        return usesInvertedActiveForeground ? activePrimaryTextColor : Color(nsColor: BrandColors.gold)
+        return usesInvertedActiveForeground ? activePrimaryTextColor : Color(nsColor: BrandColors.accent)
     }
 
     private var remoteWorkspaceSidebarText: String? {

@@ -335,13 +335,13 @@ final class GhosttyOSCNotificationPolicyTests: XCTestCase {
 }
 
 final class WorkspacePulseDividerColorResolverTests: XCTestCase {
-    func testUsesBrandGoldWhenWorkspaceHasNoColor() {
+    func testUsesAccentWhenWorkspaceHasNoColor() {
         XCTAssertEqual(
             WorkspacePulseDividerColorResolver.resolve(
                 customHex: nil,
                 colorScheme: .dark
             ).hexString(),
-            BrandColors.goldHex.uppercased()
+            BrandColors.accentHex.uppercased()
         )
     }
 
