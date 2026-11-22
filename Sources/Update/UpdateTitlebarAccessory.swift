@@ -115,7 +115,9 @@ struct TitlebarControlsStyleConfig {
     /// The controls already include leadingPadding; sidebar hosts add only
     /// the remainder so their backdrop aligns with the Toggle View button.
     static let sidebarHostLeadingPadding = sidebarInset - leadingPadding
-    static let controlCount = 5
+    /// Sidebar toggle, Back, Forward. c12: New Group and New Workspace are
+    /// in the sidebar's top row, beside Toggle view (WorkspaceSidebar).
+    static let controlCount = 3
     /// Space between the controls and the edge of their solid backdrop.
     static let backdropInsets = EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6)
     static let hintRightSafetyShift: CGFloat = 10
@@ -155,8 +157,10 @@ struct TitlebarControlsStyleConfig {
         CGFloat(max(0, ShortcutHintDebugSettings.clamped(xOffset))) + hintRightSafetyShift + 8
     }
 
+    /// The wrapped (minimal mode) group: three buttons to a row.
     var sidebarRowsHeight: CGFloat {
-        2 * buttonSize + spacing + groupPadding.top + groupPadding.bottom
+        let rows = CGFloat((Self.controlCount + 2) / 3)
+        return rows * buttonSize + (rows - 1) * spacing + groupPadding.top + groupPadding.bottom
     }
 
     var sidebarRowSpacing: CGFloat {
@@ -356,29 +360,20 @@ struct TitlebarControlsView: View {
     @State private var shortcutRefreshTick = 0
     @State private var isHoveringControls = false
     @State private var isNotificationsPopoverShown = false
-    /// c12: New Group moved here from the top of the sidebar.
-    @State private var showingNewGroup = false
-    @State private var newGroupFocusTarget: WorkspaceGroupEditorFocusTarget?
     @StateObject private var modifierKeyMonitor = TitlebarShortcutHintModifierMonitor()
     private let titlebarHintBaseXShift: CGFloat = -10
 
     /// The title bar's buttons in order; a slot's raw value is its position.
     private enum HintSlot: Int, CaseIterable {
         case toggleSidebar
-        case newGroup
-        case newTab
         case historyBack
         case historyForward
 
-        /// The shortcut a slot's hint shows; New Group has none.
+        /// The shortcut a slot's hint shows.
         var action: KeyboardShortcutSettings.Action? {
             switch self {
             case .toggleSidebar:
                 return .toggleSidebar
-            case .newGroup:
-                return nil
-            case .newTab:
-                return .newWorkspace
             case .historyBack:
                 return .focusHistoryBack
             case .historyForward:
@@ -476,45 +471,8 @@ struct TitlebarControlsView: View {
             // c12: the notifications bell is in the sidebar footer, left of Help
             // (SidebarNotificationsButton in ContentView.swift).
 
-            TitlebarControlButton(config: config, action: {
-                #if DEBUG
-                dlog("titlebar.newGroup")
-                #endif
-                newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
-                showingNewGroup = true
-            }) {
-                iconLabel(systemName: "folder.badge.plus", config: config)
-            }
-            .foregroundStyle(controlForeground(config: config))
-            .accessibilityIdentifier("titlebarControl.newGroup")
-            .accessibilityLabel(String(localized: "titlebar.newGroup.accessibilityLabel", defaultValue: "New Group"))
-            .help(String(localized: "workspaceGroup.new", defaultValue: "New Group"))
-            .popover(isPresented: $showingNewGroup, arrowEdge: .bottom) {
-                WorkspaceGroupNameEditor(
-                    initialName: "",
-                    title: String(localized: "workspaceGroup.new", defaultValue: "New Group"),
-                    submitTitle: String(localized: "workspaceGroup.create", defaultValue: "Create"),
-                    focusTarget: newGroupFocusTarget,
-                    onSubmit: { name in
-                        // The window whose title bar was clicked is the key one.
-                        guard let manager = AppDelegate.shared?.workspaceManager else { return }
-                        _ = try manager.createWorkspaceGroup(name: name)
-                    },
-                    onDismiss: { showingNewGroup = false }
-                )
-            }
-
-            TitlebarControlButton(config: config, action: {
-                #if DEBUG
-                dlog("titlebar.newTab")
-                #endif
-                onNewTab()
-            }) {
-                iconLabel(systemName: "plus", config: config)
-            }
-            .foregroundStyle(controlForeground(config: config))
-            .accessibilityIdentifier("titlebarControl.newTab")
-            .accessibilityLabel(String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace"))
+            // c12: New Group and New Workspace are in the sidebar's top row,
+            // beside Toggle view (WorkspaceSidebar.viewControls).
 
             historyControl(back: true, config: config)
             historyControl(back: false, config: config)

@@ -8524,6 +8524,9 @@ struct WorkspaceSidebar: View {
     /// c12: the sidebar shows the group and workspace graph instead of the list.
     @AppStorage(SidebarGraphSettings.showGraphKey) private var showsSidebarGraph = false
     @State private var draggedGroupId: UUID?
+    /// c12: New Group's name editor, opened from the button beside Toggle view.
+    @State private var showingNewGroup = false
+    @State private var newGroupFocusTarget: WorkspaceGroupEditorFocusTarget?
     @State private var draggedWorkspaceId: UUID?
     @State private var dropIndicator: SidebarDropIndicator?
     @State private var panelDropTargetWorkspaceId: UUID?
@@ -8951,12 +8954,26 @@ struct WorkspaceSidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// c12: Toggle view, which swaps the group and workspace list for its
-    /// graph and back. While a workspace is dragged it is the Move to
-    /// Ungrouped drop target, as New Group was. New Group is a title bar
-    /// button now (TitlebarControlsView). Its icon shows the current view:
-    /// a list for the list, a graph for the graph.
+    /// c12: the row at the top of the sidebar: Toggle view, sized to its
+    /// label, then New Group and New Workspace as icon-only buttons in the
+    /// same style, appended after it (they moved here from the title bar
+    /// controls). Toggle view swaps the group and workspace list for its
+    /// graph and back; its icon shows the current view: a list for the list,
+    /// a graph for the graph. While a workspace is dragged it is the Move to
+    /// Ungrouped drop target.
     private var viewControls: some View {
+        HStack(spacing: TitlebarControlsStyleConfig.sidebarInset) {
+            toggleViewButton
+            newGroupButton
+            newWorkspaceButton
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
+    }
+
+    private static let viewControlsHeight: CGFloat = 30
+
+    private var toggleViewButton: some View {
         let dragging = draggedWorkspaceId != nil
         let icon = dragging ? "tray.and.arrow.down" : (showsSidebarGraph ? "point.3.connected.trianglepath.dotted" : "list.bullet")
         return Button {
@@ -8974,14 +8991,14 @@ struct WorkspaceSidebar: View {
                         ? String(localized: "sidebar.toggleView.short", defaultValue: "Toggle")
                         : String(localized: "sidebar.toggleView", defaultValue: "Toggle view")))
                     .lineLimit(1)
-                Spacer(minLength: 0)
             }
             .font(.system(size: 12))
             .padding(.horizontal, 12)
-            .frame(height: 30)
+            .frame(height: Self.viewControlsHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .fixedSize()
         .accessibilityIdentifier("SidebarToggleView")
         .accessibilityLabel(showsSidebarGraph
             ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
@@ -8999,7 +9016,56 @@ struct WorkspaceSidebar: View {
             selectedWorkspaceIds: $selectedWorkspaceIds, lastSidebarSelectionIndex: $lastSidebarSelectionIndex,
             targetRowHeight: nil, dragAutoScrollController: dragAutoScrollController, dropIndicator: $dropIndicator
         ))
-        .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
+    }
+
+    /// An icon-only button with Toggle view's background and height: square,
+    /// with the icon in the same 18-pt slot.
+    private func sidebarIconButton(systemName: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 12))
+                .frame(width: 18)
+                .frame(width: Self.viewControlsHeight, height: Self.viewControlsHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
+    }
+
+    private var newGroupButton: some View {
+        sidebarIconButton(systemName: "folder.badge.plus") {
+            newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
+            showingNewGroup = true
+        }
+        .accessibilityIdentifier("SidebarNewGroup")
+        .accessibilityLabel(String(localized: "titlebar.newGroup.accessibilityLabel", defaultValue: "New Group"))
+        .help(String(localized: "workspaceGroup.new", defaultValue: "New Group"))
+        .popover(isPresented: $showingNewGroup, arrowEdge: .bottom) {
+            WorkspaceGroupNameEditor(
+                initialName: "",
+                title: String(localized: "workspaceGroup.new", defaultValue: "New Group"),
+                submitTitle: String(localized: "workspaceGroup.create", defaultValue: "Create"),
+                focusTarget: newGroupFocusTarget,
+                onSubmit: { name in
+                    _ = try workspaceManager.createWorkspaceGroup(name: name)
+                },
+                onDismiss: { showingNewGroup = false }
+            )
+        }
+    }
+
+    private var newWorkspaceButton: some View {
+        sidebarIconButton(systemName: "plus") {
+            if let appDelegate = AppDelegate.shared {
+                appDelegate.presentCreateWorkspaceSheet()
+            } else {
+                _ = workspaceManager.addTab()
+            }
+        }
+        .accessibilityIdentifier("SidebarNewWorkspace")
+        .accessibilityLabel(String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace"))
+        .help(KeyboardShortcutSettings.Action.newWorkspace.tooltip(
+            String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace")))
     }
 
     /// c12: the graph in the list's place. A workspace click selects it as a
