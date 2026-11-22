@@ -12221,14 +12221,20 @@ private struct WorkspacePulseMark: View {
             }
 
         case .idle:
-            Rectangle()
-                .strokeBorder(color, lineWidth: 1)
+            // c12: a still core in a thin frame, as on the tabs.
+            let coreHeight = BonsplitActivityMarkLineage.waitingCoreHeight(depth: depth)
+            ZStack {
+                Rectangle()
+                    .strokeBorder(color, lineWidth: 1)
+                Rectangle()
+                    .fill(color)
+                    .frame(width: 4, height: coreHeight)
+            }
 
         case .cold:
+            // c12: the empty thin frame, as on the tabs.
             Rectangle()
-                .fill(color)
-                .frame(width: 9, height: 2)
-                .frame(width: 9, height: height)
+                .strokeBorder(color, lineWidth: 1)
         }
     }
 
@@ -12272,13 +12278,21 @@ private struct WorkspacePulseMark: View {
             }
 
         case .idle:
-            Rectangle()
-                .strokeBorder(color, lineWidth: 1)
+            // c12: a still core in a thin frame, as on the tabs.
+            ZStack {
+                Rectangle()
+                    .strokeBorder(color, lineWidth: 1)
+                Rectangle()
+                    .fill(color)
+                    .frame(width: 4, height: 4)
+            }
+            .frame(width: 9, height: 9)
 
         case .cold:
+            // c12: the empty thin frame, as on the tabs.
             Rectangle()
-                .fill(color)
-                .frame(width: 9, height: 2)
+                .strokeBorder(color, lineWidth: 1)
+                .frame(width: 9, height: 9)
         }
     }
 
