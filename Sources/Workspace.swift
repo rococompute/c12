@@ -5610,31 +5610,16 @@ final class Workspace: Identifiable, ObservableObject {
         )
     }
 
-    /// Resolved theme-aware divider presentation for bonsplit. `borderHex` encodes
-    /// RGBA so the alpha from `$workspaceColor.mix(...)` survives into bonsplit.
+    /// Transparent split gutters retain native divider dragging and pane sizing.
     private struct BonsplitDividerResolution {
         var borderHex: String?
         var thicknessPt: CGFloat?
     }
 
-    private static func resolvedDividerPresentation(
-        context: ThemeContext?
-    ) -> BonsplitDividerResolution {
-        guard let context else { return BonsplitDividerResolution() }
-        let manager = ThemeManager.shared
-        guard manager.isEnabled else { return BonsplitDividerResolution() }
-
-        let color: NSColor? = manager.resolve(.dividers_color, context: context)
-        let thickness: CGFloat? = manager.resolve(.dividers_thicknessPt, context: context)
-
-        // c12: each panel draws its own focus border, so the dividers between
-        // them are invisible (they keep their thickness for dragging).
-        if !WorkspaceFrame.isDrawn {
-            return BonsplitDividerResolution(borderHex: PanelFocusBorder.dividerHex, thicknessPt: thickness)
-        }
+    private static func resolvedDividerPresentation() -> BonsplitDividerResolution {
         return BonsplitDividerResolution(
-            borderHex: color?.hexString(includeAlpha: (color?.alphaComponent ?? 1.0) < 0.999),
-            thicknessPt: thickness
+            borderHex: PanelFocusBorder.dividerHex,
+            thicknessPt: WorkspacePaneSpacing.gap
         )
     }
 
@@ -5654,7 +5639,7 @@ final class Workspace: Identifiable, ObservableObject {
         context: ThemeContext?,
         tokens: ChromeScaleTokens = .standard
     ) -> BonsplitConfiguration.Appearance {
-        let divider = resolvedDividerPresentation(context: context)
+        let divider = resolvedDividerPresentation()
         let activeIndicatorHex = resolvedActiveIndicatorHex(context: context)
         var appearance = BonsplitConfiguration.Appearance(
             splitButtonTooltips: Self.currentSplitButtonTooltips(),
@@ -5800,11 +5785,11 @@ final class Workspace: Identifiable, ObservableObject {
             default: false
         )
 
-        // Theme-resolved divider presentation threads through the M2a bonsplit
-        // `DividerStyle` seam. Resolution uses the workspace's current `customColor`
-        // so `$workspaceColor.mix($background, 0.65)` picks up the live tint.
-        var nextBorderHex: String? = nil
-        var nextThicknessPt: CGFloat? = nil
+        // Keep the six-point transparent gutters through theme/font refreshes,
+        // including when theming is disabled.
+        let divider = Self.resolvedDividerPresentation()
+        let nextBorderHex = divider.borderHex
+        let nextThicknessPt = divider.thicknessPt
         var nextActiveIndicatorHex: String? = nil
         if ThemeManager.shared.isEnabled {
             let context = ThemeManager.shared.makeContext(
@@ -5815,10 +5800,6 @@ final class Workspace: Identifiable, ObservableObject {
                let themed: NSColor = ThemeManager.shared.resolve(.tabBar_background, context: context) {
                 nextHex = themed.hexString(includeAlpha: themed.alphaComponent < 0.999)
             }
-            if let dividerColor: NSColor = ThemeManager.shared.resolve(.dividers_color, context: context) {
-                nextBorderHex = dividerColor.hexString(includeAlpha: dividerColor.alphaComponent < 0.999)
-            }
-            nextThicknessPt = ThemeManager.shared.resolve(.dividers_thicknessPt, context: context)
             if let activeIndicatorColor: NSColor = ThemeManager.shared.resolve(.tabBar_activeIndicator, context: context) {
                 nextActiveIndicatorHex = activeIndicatorColor.hexString(includeAlpha: activeIndicatorColor.alphaComponent < 0.999)
             }

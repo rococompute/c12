@@ -38,6 +38,11 @@ struct WorkspaceContentView: View {
         m1bWorkspaceContentViewContextMigrated && themeManager.isEnabled
     }
 
+    private var paneGapBackground: Color {
+        let hex = workspace.bonsplitController.configuration.appearance.chromeColors.backgroundHex
+        return hex.flatMap(NSColor.init(hex:)).map { Color(nsColor: $0) } ?? .clear
+    }
+
     private var environmentThemeContext: ThemeContext {
         themeManager.makeContext(
             workspaceColor: workspace.customColor,
@@ -225,12 +230,11 @@ struct WorkspaceContentView: View {
             )
         }
 
-        // c12: with no workspace title bar, the tabs start at the top of the
-        // window in every mode. Where ContentView keeps a strip (sidebar
-        // hidden), this view is already below it and has no top inset.
+        // The whole layout gets one outer gap. Ignoring the title-bar safe
+        // area keeps AppKit from adding another inset above that gap.
         let content = Group {
             bonsplitView
-                .ignoresSafeArea(.container, edges: .top)
+                .modifier(WorkspacePaneInsets(background: paneGapBackground))
         }
         // c11 owns mark policy. Bonsplit receives only the resolved generic
         // permission to subscribe: no user-default, accessibility, or
