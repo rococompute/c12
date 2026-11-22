@@ -5785,7 +5785,7 @@ final class Workspace: Identifiable, ObservableObject {
             default: false
         )
 
-        // Keep the six-point transparent gutters through theme/font refreshes,
+        // Keep the shared transparent gutters through theme/font refreshes,
         // including when theming is disabled.
         let divider = Self.resolvedDividerPresentation()
         let nextBorderHex = divider.borderHex

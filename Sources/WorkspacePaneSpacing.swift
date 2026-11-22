@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One logical-point value for the workspace's outer inset and split gutters.
 enum WorkspacePaneSpacing {
-    static let gap: CGFloat = 6
+    static let gap: CGFloat = 8
 }
 
 /// Inset the complete pane layout, including its tabs and focus borders.
