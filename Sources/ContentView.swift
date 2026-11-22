@@ -10323,7 +10323,7 @@ private struct SidebarExternalDropDelegate: DropDelegate {
 private struct SidebarFooter: View {
     @ObservedObject var updateViewModel: UpdateViewModel
     let onSendFeedback: () -> Void
-    /// Sidebar tile columns; the attention buttons take one column each.
+    /// Sidebar tile columns; the flagged-agent button takes one column.
     let columns: Int
 
     var body: some View {
@@ -10345,7 +10345,7 @@ private struct SidebarFooterButtons: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SidebarWaitingAgentCluster(columns: columns)
+            SidebarFlaggedAgentCluster(columns: columns)
             HStack(spacing: 4) {
                 SidebarHelpMenuButton(onSendFeedback: onSendFeedback)
                 SidebarNotificationsButton()
@@ -11332,51 +11332,30 @@ private struct SidebarHelpMenuButton: View {
     }
 }
 
-// MARK: - Waiting Agent Cluster
+// MARK: - Flagged Agent Cluster
 
-/// One column of cards stacks Flagged over Waiting at full width. In Tiles
-/// each button is one tile column wide, on the tiles' grid (6 pt edge, 12 pt
-/// gutter): Waiting first, Flagged beside it, later columns left empty.
-private struct SidebarWaitingAgentCluster: View {
-    @EnvironmentObject private var notificationStore: TerminalNotificationStore
+/// Flagged agents occupy one tile column, or the full width in list mode.
+private struct SidebarFlaggedAgentCluster: View {
     @ObservedObject private var attentionIndex = PanelAttentionIndex.shared
     let columns: Int
 
-    private var display: StatusBarButtonDisplay {
-        StatusBarButtonDisplay(unreadCount: notificationStore.unreadCount)
-    }
-
     var body: some View {
-        if columns >= 2 {
-            HStack(alignment: .top, spacing: 12) {
-                WaitingAgentRow(display: display, onJump: jump)
-                    .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
-                Group {
-                    if attentionIndex.flaggedCount > 0 {
-                        FlaggedAgentsRow(count: attentionIndex.flaggedCount, onJump: jump)
-                    } else {
-                        Color.clear.frame(height: 0)
+        if attentionIndex.flaggedCount > 0 {
+            if columns >= 2 {
+                HStack(alignment: .top, spacing: 12) {
+                    FlaggedAgentsRow(count: attentionIndex.flaggedCount, onJump: jump)
+                        .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
+                    ForEach(1..<columns, id: \.self) { _ in
+                        Color.clear.frame(minWidth: 0, maxWidth: .infinity, maxHeight: 0)
                     }
                 }
-                .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
-                ForEach(2..<columns, id: \.self) { _ in
-                    Color.clear.frame(minWidth: 0, maxWidth: .infinity, maxHeight: 0)
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                // The footer insets 10 pt; tile cards sit 6 pt from the edge.
+                .padding(.horizontal, -4)
+            } else {
+                FlaggedAgentsRow(count: attentionIndex.flaggedCount, onJump: jump)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            // The footer insets 10 pt; tile cards sit 6 pt from the edge.
-            .padding(.horizontal, -4)
-        } else {
-            VStack(spacing: 6) {
-                if attentionIndex.flaggedCount > 0 {
-                    FlaggedAgentsRow(
-                        count: attentionIndex.flaggedCount,
-                        onJump: jump
-                    )
-                }
-                WaitingAgentRow(display: display, onJump: jump)
-            }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -11448,90 +11427,6 @@ private struct FlaggedAgentsRow: View {
             localized: "statusBar.flaggedAgents.accessibility",
             defaultValue: "Jump to oldest flagged agent"
         ))
-    }
-}
-
-private struct WaitingAgentRow: View {
-    let display: StatusBarButtonDisplay
-    let onJump: () -> Void
-
-    private var isLit: Bool { display.isEnabled }
-
-    private var label: String {
-        String(localized: "statusBar.waitingAgent.title", defaultValue: "Waiting agent")
-    }
-
-    private var shortcutText: String {
-        KeyboardShortcutSettings.shortcut(for: .jumpToUnread).displayString
-    }
-
-    private var accessibilityLabel: String {
-        String(localized: "statusBar.jumpToUnread.accessibility", defaultValue: "Jump to next unread notification")
-    }
-
-    var body: some View {
-        Button(action: onJump) {
-            HStack(spacing: 6) {
-                Text(label)
-                    .font(.system(size: 11, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-
-                if let badge = display.badgeText {
-                    Text(badge)
-                        .font(.system(size: 9, weight: .bold))
-                        .monospacedDigit()
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(BrandColors.blackSwiftUI.opacity(0.18))
-                        )
-                        .foregroundColor(BrandColors.blackSwiftUI)
-                        .accessibilityHidden(true)
-                }
-
-                Spacer(minLength: 4)
-
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("\u{2192}")
-                        .font(.system(size: 13, weight: .medium))
-                    Text(shortcutText)
-                        .font(.system(size: 9, weight: .medium))
-                        .lineLimit(1)
-                        .fixedSize()
-                        .opacity(isLit ? 0.6 : 0.5)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            // Sustained "agent is waiting" lit state is a solid accent (c12:
-            // Solarized blue) fill with void (black) content. Deliberately no
-            // motion; the colour does the attention work. Rest state stays
-            // paper-white-on-void with a rule outline.
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(isLit ? BrandColors.accentSwiftUI : BrandColors.surfaceSwiftUI)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .stroke(
-                        isLit ? BrandColors.accentSwiftUI : BrandColors.ruleSwiftUI,
-                        lineWidth: isLit ? 0.75 : 1
-                    )
-            )
-            .foregroundColor(isLit ? BrandColors.blackSwiftUI : BrandColors.whiteSwiftUI.opacity(0.4))
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .disabled(!isLit)
-        .accessibilityIdentifier("SidebarWaitingAgentButton")
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(display.badgeText ?? "")
-        .safeHelp(
-            KeyboardShortcutSettings.Action.jumpToUnread.tooltip(label)
-        )
     }
 }
 
