@@ -8551,6 +8551,10 @@ struct WorkspaceSidebar: View {
     }
     /// Width alone picks Tiles: two columns whenever they fit at the tile scale.
     private var compact: Bool { tileColumns >= 2 }
+    /// c12: the graph needs two columns of width. One column always shows
+    /// the list (Toggle view is hidden there); widening to two switches to
+    /// the graph (`.onChange(of: compact)`), and Toggle view swaps back.
+    private var graphShown: Bool { showsSidebarGraph && compact }
     /// C11-104 v2 — chip row is gated by the preserved
     /// `sidebarShowBranchDirectory` key (existing user prefs survive
     /// the legacy-row → chip-row migration).
@@ -8703,7 +8707,7 @@ struct WorkspaceSidebar: View {
                             // row bodies, but `workspaceRow`'s input work now runs
                             // for every card on each sidebar evaluation.
                             Group {
-                                if showsSidebarGraph {
+                                if graphShown {
                                     sidebarGraph(height: max(200, proxy.size.height - sidebarTopReservedHeight
                                         - firstRowTopInset - 30 - 16))
                                 } else if compact {
@@ -8816,7 +8820,7 @@ struct WorkspaceSidebar: View {
                     .scrollIndicators(.never)
                     // The graph owns wheel gestures for zooming; its containing
                     // sidebar must not scroll underneath it.
-                    .scrollDisabled(showsSidebarGraph)
+                    .scrollDisabled(graphShown)
                     .background(SidebarHorizontalScrollAnchor(monitor: horizontalScrollMonitor))
                     .background(
                         SidebarScrollViewResolver { scrollView in
@@ -8951,6 +8955,11 @@ struct WorkspaceSidebar: View {
             draggedWorkspaceId = nil
             draggedGroupId = nil
         }
+        // c12: widening to two columns switches to the graph; one column is
+        // the list.
+        .onChange(of: compact) { _, twoColumns in
+            showsSidebarGraph = twoColumns
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -8962,17 +8971,23 @@ struct WorkspaceSidebar: View {
     /// Ungrouped drop target.
     /// The row splits like flex bases of 50%, 25% and 25%: after the gaps,
     /// Toggle view takes half the width and each icon button a quarter.
+    /// In one column Toggle view is hidden (the list is the only view) and
+    /// the icon buttons split the row 50/50, except while a workspace is
+    /// dragged, when Toggle view comes back as the Move to Ungrouped target.
     private var viewControls: some View {
         GeometryReader { geometry in
             let spacing = TitlebarControlsStyleConfig.sidebarInset
-            let available = max(0, geometry.size.width - 2 * spacing)
+            let showsToggle = compact || draggedWorkspaceId != nil
+            let available = max(0, geometry.size.width - (showsToggle ? 2 : 1) * spacing)
             HStack(spacing: spacing) {
-                toggleViewButton
-                    .frame(width: available * 0.5)
+                if showsToggle {
+                    toggleViewButton
+                        .frame(width: available * 0.5)
+                }
                 newGroupButton
-                    .frame(width: available * 0.25)
+                    .frame(width: available * (showsToggle ? 0.25 : 0.5))
                 newWorkspaceButton
-                    .frame(width: available * 0.25)
+                    .frame(width: available * (showsToggle ? 0.25 : 0.5))
             }
         }
         .frame(height: Self.viewControlsHeight)
@@ -8983,21 +8998,17 @@ struct WorkspaceSidebar: View {
 
     private var toggleViewButton: some View {
         let dragging = draggedWorkspaceId != nil
-        let icon = dragging ? "tray.and.arrow.down" : (showsSidebarGraph ? "point.3.connected.trianglepath.dotted" : "list.bullet")
+        let icon = dragging ? "tray.and.arrow.down" : (graphShown ? "point.3.connected.trianglepath.dotted" : "list.bullet")
         return Button {
             guard !dragging else { return }
-            showsSidebarGraph.toggle()
+            showsSidebarGraph = !graphShown
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: icon)
                     .frame(width: 18)
                 Text(dragging
                     ? String(localized: "workspaceGroup.drop.ungroup", defaultValue: "Move to Ungrouped")
-                    // One column (the sidebar's first width after hidden) has
-                    // room for the short label only; the icon stays.
-                    : (tileColumns <= 1
-                        ? String(localized: "sidebar.toggleView.short", defaultValue: "Toggle")
-                        : String(localized: "sidebar.toggleView", defaultValue: "Toggle view")))
+                    : String(localized: "sidebar.toggleView", defaultValue: "Toggle view"))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -9009,7 +9020,7 @@ struct WorkspaceSidebar: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("SidebarToggleView")
-        .accessibilityLabel(showsSidebarGraph
+        .accessibilityLabel(graphShown
             ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
             : String(localized: "sidebar.toggleView.showGraph", defaultValue: "Show Workspace Graph"))
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
