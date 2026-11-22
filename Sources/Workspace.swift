@@ -5597,7 +5597,7 @@ final class Workspace: Identifiable, ObservableObject {
                 runningHex: "#1D2024",
                 idleHex: "#585D66",
                 coldHex: "#8D939C",
-                waitingHex: "#9B7415",
+                waitingHex: "#35688C",
                 waitingInkHex: "#FFFDF8"
             )
         }
@@ -5605,7 +5605,7 @@ final class Workspace: Identifiable, ObservableObject {
             runningHex: "#E8E8E8",
             idleHex: "#9AA0A9",
             coldHex: "#62676F",
-            waitingHex: "#D0AA45",
+            waitingHex: "#699BBF",
             waitingInkHex: "#08090B"
         )
     }

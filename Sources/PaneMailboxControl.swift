@@ -124,7 +124,7 @@ struct MailboxDrawerTheme {
 }
 
 /// The envelope among a pane's tab controls, for the pane's selected panel:
-/// orange with the unread count while mail waits, highlighted while the
+/// accent blue with the unread count while mail waits, highlighted while the
 /// drawer is open. A panel that shows no mailbox draws nothing.
 struct PaneMailboxButton: View {
     let workspace: Workspace
@@ -168,7 +168,7 @@ private struct PaneMailboxButtonBody: View {
             systemImage: unread > 0 ? "envelope.fill" : "envelope",
             tooltip: helpText,
             appearance: appearance,
-            tint: unread > 0 ? Color(nsColor: .systemOrange) : nil,
+            tint: unread > 0 ? BrandColors.accentSwiftUI : nil,
             badge: unread > 0 ? MailboxPanelMail.countText(unread) : nil,
             isActive: drawer.isOpen
         ) {

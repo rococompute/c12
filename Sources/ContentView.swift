@@ -98,7 +98,7 @@ func cmuxAccentNSColor() -> NSColor {
 }
 
 func cmuxAccentColor() -> Color {
-    BrandColors.goldSwiftUI
+    BrandColors.accentSwiftUI
 }
 
 struct SidebarRemoteErrorCopyEntry: Equatable {
@@ -11511,18 +11511,18 @@ private struct WaitingAgentRow: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            // Sustained "agent is waiting" lit state is a solid c11-gold
-            // fill with void (black) content — the standard c11 gold button.
-            // Deliberately no motion; the gold does the attention work. Rest
-            // state stays paper-white-on-void with a rule outline.
+            // Sustained "agent is waiting" lit state is a solid accent (c12:
+            // Solarized blue) fill with void (black) content. Deliberately no
+            // motion; the colour does the attention work. Rest state stays
+            // paper-white-on-void with a rule outline.
             .background(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(isLit ? BrandColors.goldSwiftUI : BrandColors.surfaceSwiftUI)
+                    .fill(isLit ? BrandColors.accentSwiftUI : BrandColors.surfaceSwiftUI)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .stroke(
-                        isLit ? BrandColors.goldSwiftUI : BrandColors.ruleSwiftUI,
+                        isLit ? BrandColors.accentSwiftUI : BrandColors.ruleSwiftUI,
                         lineWidth: isLit ? 0.75 : 1
                     )
             )

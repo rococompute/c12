@@ -362,14 +362,14 @@ final class PanelLivenessDeriverTests: XCTestCase {
         XCTAssertEqual(dark.runningHex, "#E8E8E8")
         XCTAssertEqual(dark.idleHex, "#9AA0A9")
         XCTAssertEqual(dark.coldHex, "#62676F")
-        XCTAssertEqual(dark.waitingHex, "#D0AA45")
+        XCTAssertEqual(dark.waitingHex, "#699BBF")
         XCTAssertEqual(dark.waitingInkHex, "#08090B")
 
         let light = Workspace.resolvedSurfaceTabActivityColors(from: NSColor(hex: "#F5F3EF")!)
         XCTAssertEqual(light.runningHex, "#1D2024")
         XCTAssertEqual(light.idleHex, "#585D66")
         XCTAssertEqual(light.coldHex, "#8D939C")
-        XCTAssertEqual(light.waitingHex, "#9B7415")
+        XCTAssertEqual(light.waitingHex, "#35688C")
         XCTAssertEqual(light.waitingInkHex, "#FFFDF8")
     }
 

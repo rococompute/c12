@@ -351,7 +351,7 @@ enum PanelFocusBorder {
         return NSColor(srgbRed: luminance, green: luminance, blue: luminance, alpha: rgb.alphaComponent)
     }
 
-    /// `highlight` (an unread notification's gold) replaces the focus colour
+    /// `highlight` (an unread notification's accent) replaces the focus colour
     /// at the focused thickness: the border is the one highlight, with no
     /// ring drawn inside it.
     static func style(

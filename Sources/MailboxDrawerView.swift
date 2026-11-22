@@ -3,7 +3,7 @@ import AppKit
 
 // C11-397: the subtitle bar's mailbox cell and the drawer it opens.
 //
-// The cell is `[unread] envelope [received]`: unread in orange (on an orange
+// The cell is `[unread] envelope [received]`: unread in the accent blue (on an accent
 // backdrop for three minutes after the newest unread message lands), received
 // in gray. Each number has a fixed slot sized for five characters (exact
 // through 99999, then `123k`), so nothing in the bar moves when a count
@@ -87,7 +87,7 @@ struct MailboxCellView: View {
                 unreadSlot
                 Image(systemName: "envelope")
                     .font(.system(size: fontSize + 1))
-                    .foregroundColor(unread > 0 ? Color(nsColor: .systemOrange) : secondary)
+                    .foregroundColor(unread > 0 ? BrandColors.accentSwiftUI : secondary)
                     .frame(width: fontSize + 5)
                 Text(MailboxPanelMail.countText(received))
                     .font(.system(size: fontSize, design: .monospaced).monospacedDigit())
@@ -114,12 +114,12 @@ struct MailboxCellView: View {
         let fresh = model.isFresh && unread > 0
         return Text(unread > 0 ? MailboxPanelMail.countText(unread) : "")
             .font(.system(size: fontSize, weight: fresh ? .semibold : .regular, design: .monospaced).monospacedDigit())
-            .foregroundColor(fresh ? Color.black.opacity(0.85) : Color(nsColor: .systemOrange))
+            .foregroundColor(fresh ? Color.black.opacity(0.85) : BrandColors.accentSwiftUI)
             .lineLimit(1)
             .padding(.horizontal, 3)
             .background(
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(fresh ? Color(nsColor: .systemOrange) : Color.clear)
+                    .fill(fresh ? BrandColors.accentSwiftUI : Color.clear)
             )
             .frame(width: slotWidth, alignment: .trailing)
     }
@@ -239,7 +239,7 @@ struct MailboxDrawerView: View {
             if let held = MailboxHoldCopy.drawerBanner(heldBehindDraft: model.heldBehindDraft) {
                 Text(held)
                     .font(metaFont)
-                    .foregroundColor(Color(nsColor: .systemOrange))
+                    .foregroundColor(BrandColors.accentSwiftUI)
                     .lineLimit(1)
                     .padding(.horizontal, 12)
                     .padding(.bottom, 6)
@@ -783,7 +783,7 @@ private struct MailboxSentCard: View {
     let textFont: Font
     let onOpenConversation: (MailboxPanelMail.PeerKey) -> Void
 
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -869,7 +869,7 @@ private struct MailboxSentCard: View {
             .foregroundColor(unread ? Color.black.opacity(0.85) : style.secondary)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
-            .background(RoundedRectangle(cornerRadius: 3).fill(unread ? orange : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 3).fill(unread ? mailAccent : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 3).stroke(unread ? Color.clear : style.border, lineWidth: 1))
             .help(help)
     }
@@ -891,7 +891,7 @@ private struct MailboxMessageCard: View {
     let onShowParent: (String) -> Void
     let onOpenConversation: (MailboxPanelMail.PeerKey) -> Void
 
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -904,7 +904,7 @@ private struct MailboxMessageCard: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(
-            Rectangle().fill(message.isUnread ? orange : Color.clear).frame(width: 3),
+            Rectangle().fill(message.isUnread ? mailAccent : Color.clear).frame(width: 3),
             alignment: .leading
         )
     }
@@ -937,7 +937,7 @@ private struct MailboxMessageCard: View {
             .padding(.vertical, 1)
             .background(
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(message.isUnread ? orange : Color.clear)
+                    .fill(message.isUnread ? mailAccent : Color.clear)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 3)
@@ -1052,8 +1052,8 @@ private struct MailboxMessageCard: View {
             label.foregroundColor(style.secondary)
                 .overlay(RoundedRectangle(cornerRadius: 3).stroke(style.border, lineWidth: 1))
         case .warn:
-            label.foregroundColor(orange)
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(orange.opacity(0.45), lineWidth: 1))
+            label.foregroundColor(mailAccent)
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(mailAccent.opacity(0.45), lineWidth: 1))
         case .link(let id):
             Button { onShowParent(id) } label: {
                 label.foregroundColor(Color(nsColor: .linkColor))
@@ -1071,7 +1071,7 @@ private struct MailboxMessageCard: View {
             if let problem = message.problem {
                 Text(verbatim: problem)
                     .font(bodyFont)
-                    .foregroundColor(orange)
+                    .foregroundColor(mailAccent)
             } else {
                 if !message.body.isEmpty {
                     bodyText(message.bodyRich)
@@ -1152,12 +1152,12 @@ private struct MailboxMessageCard: View {
                         defaultValue: "Showing the first \(MailboxDrawerText.byteCount(MailboxPanelMail.maxReferencedBytes)) of \(MailboxDrawerText.byteCount(bytes))."
                     ))
                     .font(metaFont)
-                    .foregroundColor(orange)
+                    .foregroundColor(mailAccent)
                 }
             default:
                 Text(verbatim: referenceProblem(reference.content))
                     .font(bodyFont)
-                    .foregroundColor(orange)
+                    .foregroundColor(mailAccent)
             }
         }
     }
@@ -1215,7 +1215,7 @@ private struct MailboxInsightsView: View {
     let textFont: Font
     let onOpenConversation: (MailboxPanelMail.PeerKey) -> Void
 
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
     private var gold: Color { BrandColors.goldSwiftUI }
     private var barColor: Color { style.foreground.opacity(0.55) }
     private var trackColor: Color { style.border.opacity(0.6) }
@@ -1537,7 +1537,7 @@ private struct MailboxInsightsView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: text)
                 .font(numberFont)
-                .foregroundColor(accent ? orange : style.foreground)
+                .foregroundColor(accent ? mailAccent : style.foreground)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(label)
@@ -1582,7 +1582,7 @@ private struct MailboxInsightsView: View {
                     defaultValue: "Oldest unread has waited \(MailboxDrawerText.span(now.timeIntervalSince(oldest)))"
                 ))
                 .font(metaFont)
-                .foregroundColor(orange)
+                .foregroundColor(mailAccent)
                 .lineLimit(1)
             } else {
                 metaLine(" ")
@@ -1816,7 +1816,7 @@ private struct MailboxInsightsView: View {
                     ? String(localized: "mailbox.insights.unreadCount", defaultValue: "\(unread) unread")
                     : "")
                 .font(metaFont.monospacedDigit())
-                .foregroundColor(orange)
+                .foregroundColor(mailAccent)
                 .lineLimit(1)
                 .frame(width: unreadWidth, alignment: .trailing)
             }
@@ -1865,7 +1865,7 @@ private struct MailboxInsightsView: View {
                 if record.header.urgent {
                     Text(String(localized: "mailbox.drawer.chip.urgent", defaultValue: "urgent"))
                         .font(.system(size: 9 * style.scale, weight: .semibold))
-                        .foregroundColor(orange)
+                        .foregroundColor(mailAccent)
                 }
                 Text(verbatim: record.header.topic ?? String(localized: "mailbox.drawer.noTopic", defaultValue: "(no topic)"))
                     .font(metaFont.weight(.semibold))
@@ -1915,7 +1915,7 @@ private struct MailboxInsightsView: View {
             .foregroundColor(filled ? Color.black.opacity(0.85) : style.secondary)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
-            .background(RoundedRectangle(cornerRadius: 3).fill(filled ? orange : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 3).fill(filled ? mailAccent : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 3).stroke(filled ? Color.clear : style.border, lineWidth: 1))
     }
 
@@ -2642,7 +2642,7 @@ private struct MailboxConversationsView: View {
     private var footerHeight: CGFloat { 26 * scale }
     private var paneHeight: CGFloat { max(0, height - footerHeight - 1) }
     private var threadWidth: CGFloat { isNarrow ? width : max(0, width - listWidth - 1) }
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
     private var link: Color { Color(nsColor: .linkColor) }
 
     /// Who one side of a conversation is, as the list and thread name it.
@@ -2936,7 +2936,7 @@ private struct MailboxConversationsView: View {
         case .unread:
             return (
                 Text(String(localized: "mailbox.conversations.status.sent", defaultValue: "sent ·")) + Text(verbatim: " ")
-                    + Text(String(localized: "mailbox.conversations.status.waiting", defaultValue: "waiting \(ago)")).foregroundColor(orange)
+                    + Text(String(localized: "mailbox.conversations.status.waiting", defaultValue: "waiting \(ago)")).foregroundColor(mailAccent)
                     + tail,
                 peer.isOpen
                     ? String(localized: "mailbox.conversations.status.waiting.help", defaultValue: "\(thisName)'s last send to \(peer.name), \(ago) ago: not taken yet")
@@ -3063,7 +3063,7 @@ private struct MailboxConversationsView: View {
                 } label: {
                     Text(String(localized: "mailbox.conversations.jump", defaultValue: "\(unread) unread ↓"))
                         .font(metaFont.monospacedDigit())
-                        .foregroundColor(orange)
+                        .foregroundColor(mailAccent)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -3207,7 +3207,7 @@ private struct MailboxConversationsView: View {
         case .day(_, let text):
             separator(text, color: style.secondary, line: style.border, weight: .semibold)
         case .unread(let text):
-            separator(text, color: orange, line: orange.opacity(0.5), weight: .regular)
+            separator(text, color: mailAccent, line: mailAccent.opacity(0.5), weight: .regular)
         case .item(let item):
             let inner = max(0, threadWidth - 24 * scale)
             let maxWidth = inner * 0.86
@@ -3276,7 +3276,7 @@ private struct MailboxConversationRow: View {
     private var monoFont: Font { .system(size: 11 * scale, design: .monospaced) }
     private var numberWidth: CGFloat { 22 * scale }
     private var faint: Color { style.secondary.opacity(0.6) }
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
 
     var body: some View {
         Button(action: action) {
@@ -3329,7 +3329,7 @@ private struct MailboxConversationRow: View {
                     .foregroundColor(Color.black.opacity(0.85))
                     .lineLimit(1)
                     .padding(.horizontal, unread > 0 ? 4 : 0)
-                    .background(RoundedRectangle(cornerRadius: 3).fill(unread > 0 ? orange : Color.clear))
+                    .background(RoundedRectangle(cornerRadius: 3).fill(unread > 0 ? mailAccent : Color.clear))
                     .fixedSize()
                     .frame(minWidth: 56 * scale, alignment: .trailing)
                 }
@@ -3361,16 +3361,16 @@ private struct MailboxConversationChip: View {
     let help: String
     let style: MailboxDrawerStyle
 
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
 
     var body: some View {
         Text(label)
             .font(.system(size: 9 * style.scale, weight: .semibold))
-            .foregroundColor(kind == .filled ? Color.black.opacity(0.85) : (kind == .waiting ? orange : style.secondary))
+            .foregroundColor(kind == .filled ? Color.black.opacity(0.85) : (kind == .waiting ? mailAccent : style.secondary))
             .lineLimit(1)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
-            .background(RoundedRectangle(cornerRadius: 3).fill(kind == .filled ? orange : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 3).fill(kind == .filled ? mailAccent : Color.clear))
             .overlay(
                 RoundedRectangle(cornerRadius: 3).stroke(
                     kind == .filled ? Color.clear : style.border,
@@ -3407,7 +3407,7 @@ private struct MailboxConversationBubble: View {
 
     private var scale: CGFloat { style.scale }
     private var isSent: Bool { item.direction == .sent }
-    private var orange: Color { Color(nsColor: .systemOrange) }
+    private var mailAccent: Color { BrandColors.accentSwiftUI }
     private var link: Color { Color(nsColor: .linkColor) }
     private var gold: Color { BrandColors.goldSwiftUI }
     private var horizontalPadding: CGFloat { 8 * scale }
@@ -3449,7 +3449,7 @@ private struct MailboxConversationBubble: View {
         .background(RoundedRectangle(cornerRadius: 6).fill(fill))
         .overlay(
             RoundedRectangle(cornerRadius: 6)
-                .stroke(!isSent && item.state == .unread ? orange : style.border, lineWidth: 1)
+                .stroke(!isSent && item.state == .unread ? mailAccent : style.border, lineWidth: 1)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8)
@@ -3620,8 +3620,8 @@ private struct MailboxConversationBubble: View {
                 .overlay(RoundedRectangle(cornerRadius: 3).stroke(style.border, lineWidth: 1))
                 .help(chip.help ?? chip.text)
         case .warn:
-            label.foregroundColor(orange)
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(orange.opacity(0.45), lineWidth: 1))
+            label.foregroundColor(mailAccent)
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(mailAccent.opacity(0.45), lineWidth: 1))
         case .link(let id):
             Button { onShowParent(id) } label: {
                 label.foregroundColor(link)
@@ -3641,7 +3641,7 @@ private struct MailboxConversationBubble: View {
             if let problem = message.problem {
                 Text(verbatim: problem)
                     .font(bodyFont)
-                    .foregroundColor(orange)
+                    .foregroundColor(mailAccent)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(alignment: .leading, spacing: 6 * scale) {
@@ -3720,12 +3720,12 @@ private struct MailboxConversationBubble: View {
                         defaultValue: "Showing the first \(MailboxDrawerText.byteCount(MailboxPanelMail.maxReferencedBytes)) of \(MailboxDrawerText.byteCount(bytes))."
                     ))
                     .font(metaFont)
-                    .foregroundColor(orange)
+                    .foregroundColor(mailAccent)
                 }
             default:
                 Text(verbatim: referenceProblem(reference.content))
                     .font(bodyFont)
-                    .foregroundColor(orange)
+                    .foregroundColor(mailAccent)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -170,12 +170,10 @@ public struct FlashAppearance: Equatable {
     /// TODO(theme-engine, CMUX-9): read `flash.color` from the active theme
     /// when the theme engine ships; until then this constant is the source of
     /// truth and per-call overrides come through `--color`.
-    public static let defaultColor: NSColor = NSColor(
-        srgbRed: 0xF5 / 255.0,
-        green: 0xC5 / 255.0,
-        blue: 0x18 / 255.0,
-        alpha: 1.0
-    )
+    ///
+    /// c12: the accent blue (`BrandColors.accent`, #268bd2) instead of c11's
+    /// #F5C518 yellow, so flash, unread and waiting share one colour.
+    public static let defaultColor: NSColor = BrandColors.accent
 
     /// Parse a hex color string of the form `#RRGGBB` or `#RRGGBBAA`
     /// (case-insensitive, optional leading `#`). Returns `nil` for any other

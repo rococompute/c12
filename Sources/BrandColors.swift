@@ -17,6 +17,10 @@ enum BrandColors {
     static let goldHex       = "#c9a84c"
     static let goldFaintHex  = "#c9a84c33"
     static let paperFillHex  = "#E8E2D0"
+    /// c12's highlight colour (Solarized blue): unread, flash, waiting,
+    /// mail and the default workspace colour.
+    static let accentHex      = "#268bd2"
+    static let accentFaintHex = "#268bd233"
 
     static let black: NSColor      = srgb(0x00, 0x00, 0x00)
     static let surface: NSColor    = srgb(0x0a, 0x0a, 0x0a)
@@ -26,6 +30,8 @@ enum BrandColors {
     static let gold: NSColor       = srgb(0xc9, 0xa8, 0x4c)
     static let goldFaint: NSColor  = srgb(0xc9, 0xa8, 0x4c, alpha: 0x33)
     static let paperFill: NSColor  = srgb(0xE8, 0xE2, 0xD0)
+    static let accent: NSColor      = srgb(0x26, 0x8b, 0xd2)
+    static let accentFaint: NSColor = srgb(0x26, 0x8b, 0xd2, alpha: 0x33)
 
     static var blackSwiftUI: Color     { Color(nsColor: black) }
     static var surfaceSwiftUI: Color   { Color(nsColor: surface) }
@@ -35,6 +41,8 @@ enum BrandColors {
     static var goldSwiftUI: Color      { Color(nsColor: gold) }
     static var goldFaintSwiftUI: Color { Color(nsColor: goldFaint) }
     static var paperFillSwiftUI: Color { Color(nsColor: paperFill) }
+    static var accentSwiftUI: Color      { Color(nsColor: accent) }
+    static var accentFaintSwiftUI: Color { Color(nsColor: accentFaint) }
 
     private static func srgb(_ r: Int, _ g: Int, _ b: Int, alpha a: Int = 0xFF) -> NSColor {
         NSColor(

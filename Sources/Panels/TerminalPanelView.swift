@@ -45,7 +45,7 @@ struct TerminalPanelView: View {
     private var portalWorkspaceFrameStyle: PortalWorkspaceFrameStyle? {
         // c12: the panel's own focus border instead of the workspace frame.
         guard WorkspaceFrame.isDrawn else {
-            // An unread notification turns the border gold, in place of
+            // An unread notification turns the border the accent blue, in place of
             // c11's blue ring inside it.
             return PanelFocusBorder.style(
                 workspace: owningWorkspace,
