@@ -10347,8 +10347,8 @@ private struct SidebarFooterButtons: View {
         VStack(alignment: .leading, spacing: 6) {
             SidebarWaitingAgentCluster(columns: columns)
             HStack(spacing: 4) {
-                SidebarNotificationsButton()
                 SidebarHelpMenuButton(onSendFeedback: onSendFeedback)
+                SidebarNotificationsButton()
                 UpdatePill(model: updateViewModel)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -11054,7 +11054,7 @@ enum FeedbackComposerBridge {
     }
 }
 
-/// c12: the notifications bell, moved here from the title bar, directly left
+/// c12: the notifications bell, moved here from the title bar, directly right
 /// of Help. Its popover opens above it; the Show Notifications shortcut opens
 /// it here too (SidebarNotificationsAnchor).
 private struct SidebarNotificationsButton: View {
