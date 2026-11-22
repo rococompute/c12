@@ -43,7 +43,7 @@ struct TerminalPanelView: View {
     }
 
     private var portalWorkspaceFrameStyle: PortalWorkspaceFrameStyle? {
-        guard workspaceFrameEnabled && themeManager.isEnabled else { return nil }
+        guard WorkspaceFrame.isDrawn, workspaceFrameEnabled, themeManager.isEnabled else { return nil }
 
         let isWindowFocused = NSApp.keyWindow?.isKeyWindow ?? true
         let context = themeManager.makeContext(

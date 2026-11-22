@@ -50,6 +50,11 @@ public enum WorkspaceFrameState: Sendable, Equatable {
 /// Read-only dependency on `ThemeManager.shared.version` so theme swaps and
 /// workspace-color edits re-resolve without explicit view invalidation.
 struct WorkspaceFrame: View {
+    /// c12 draws no workspace frame: the selected pane's tab-bar line is the
+    /// focus cue. This turns off the overlay and the terminal and browser
+    /// portals' copies of it, whatever the theme or the frame setting says.
+    static let isDrawn = false
+
     @ObservedObject var workspace: Workspace
     @ObservedObject var themeManager: ThemeManager
     let isWorkspaceActive: Bool
@@ -69,7 +74,7 @@ struct WorkspaceFrame: View {
     @State private var corners: WorkspaceFrameCorners = .square
 
     var body: some View {
-        if workspaceFrameEnabled && themeManager.isEnabled {
+        if Self.isDrawn && workspaceFrameEnabled && themeManager.isEnabled {
             idleFrame
                 .allowsHitTesting(false)
                 // Read `themeManager.version` so the overlay invalidates on any
