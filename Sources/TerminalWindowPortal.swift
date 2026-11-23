@@ -1,8 +1,6 @@
 import AppKit
-import ObjectiveC
-#if DEBUG
 import Bonsplit
-#endif
+import ObjectiveC
 
 private var cmuxWindowTerminalPortalKey: UInt8 = 0
 private var cmuxWindowTerminalPortalCloseObserverKey: UInt8 = 0
