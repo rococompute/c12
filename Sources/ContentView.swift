@@ -9311,7 +9311,9 @@ struct WorkspaceSidebar: View {
             canCloseWorkspace: canCloseWorkspace,
             accessibilityWorkspaceCount: workspaceCount,
             unreadCount: unreadCount,
-            attentionCount: groupCoordinator.projection.attentionCountByWorkspace[ws.id] ?? 0,
+            // c12: only grouped workspaces carry the badge.
+            attentionCount: ws.groupId.flatMap { groupCoordinator.projection.headersById[$0] } == nil
+                ? 0 : groupCoordinator.projection.attentionCountByWorkspace[ws.id] ?? 0,
             workspacePulse: workspacePulse,
             rowSpacing: tabRowSpacing,
             setSelectionToTabs: { selection = .tabs },
@@ -12300,7 +12302,8 @@ private struct WorkspaceRowView: View, Equatable {
     let accessibilityWorkspaceCount: Int
     let unreadCount: Int
     /// c12: flagged plus waiting panels, the title badge (same rule as the
-    /// group header's badge). Precomputed by the group projection.
+    /// group header's badge). Precomputed by the group projection; zero for a
+    /// workspace outside a group, which shows no badge.
     let attentionCount: Int
     /// Cheap, value-typed rollup of the workspace's existing notification and
     /// agent-liveness truth. Precomputed by VerticalTabsSidebar.
