@@ -8542,8 +8542,9 @@ struct WorkspaceSidebar: View {
     /// Width alone picks Tiles: two columns whenever they fit at the tile scale.
     private var compact: Bool { tileColumns >= 2 }
     /// c12: the graph needs two columns of width. One column always shows
-    /// the list (Toggle view is hidden there); widening to two switches to
-    /// the graph (`.onChange(of: compact)`), and Toggle view swaps back.
+    /// the list (Toggle view is hidden there); at two columns the list stays
+    /// until Toggle view picks the graph. Narrowing to one column clears that
+    /// choice (`.onChange(of: compact)`), so widening again shows the list.
     private var graphShown: Bool { showsSidebarGraph && compact }
     /// C11-104 v2 — chip row is gated by the preserved
     /// `sidebarShowBranchDirectory` key (existing user prefs survive
@@ -8950,10 +8951,11 @@ struct WorkspaceSidebar: View {
             draggedWorkspaceId = nil
             draggedGroupId = nil
         }
-        // c12: widening to two columns switches to the graph; one column is
-        // the list.
+        // c12: never switch to the graph on its own. One column is the list,
+        // and narrowing to it clears the graph choice so a later widening
+        // keeps the list until Toggle view asks for the graph.
         .onChange(of: compact) { _, twoColumns in
-            showsSidebarGraph = twoColumns
+            if !twoColumns { showsSidebarGraph = false }
         }
         .onChange(of: tileColumns) { _, columns in
             sidebarState.controlColumns = columns
