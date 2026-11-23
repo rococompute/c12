@@ -106,8 +106,6 @@ struct FeedQuickView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Text(String(localized: "feed.quick.title", defaultValue: "Feed"))
-                    .font(.c12(.headline)).frame(width: 48, alignment: .leading).lineLimit(1)
                 HStack(spacing: 0) {
                     ForEach(Array(FeedQuickViewSelection.Filter.allCases.enumerated()), id: \.offset) { index, filter in
                         Button { model.switchFilter(filter) } label: {
