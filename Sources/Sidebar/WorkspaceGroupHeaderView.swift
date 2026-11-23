@@ -88,7 +88,8 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                     .accessibilityHidden(true)
 
                 Button { onFocus(group.id) } label: {
-                    Text(verbatim: group.name)
+                    // c12: "(N) name", N the group's workspace count.
+                    Text(verbatim: "(\(summary.memberCount)) \(group.name)")
                         .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
                         .lineLimit(1)
                         .truncationMode(.tail)
