@@ -125,8 +125,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             }
 
             HStack(spacing: 3 * scale) {
-                badge("square.stack", count: summary.memberCount, color: .secondary,
-                      label: String(localized: "workspaceGroup.memberCount", defaultValue: "\(summary.memberCount) workspaces"))
                 badge("flag.fill", count: summary.flaggedCount, color: tint,
                       label: String(localized: "workspaceGroup.flaggedCount", defaultValue: "\(summary.flaggedCount) flagged panels"))
                 badge("hourglass", count: summary.waitingCount, color: BrandColors.accentSwiftUI,
