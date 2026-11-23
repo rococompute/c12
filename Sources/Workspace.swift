@@ -15768,7 +15768,7 @@ extension Workspace: BonsplitDelegate {
     }
 
     private func promptCustomPanelColor(panelId: UUID) {
-        let seed = panelCustomColors[panelId] ?? "#1565C0"
+        let seed = panelCustomColors[panelId] ?? "#268BD2"
         let alert = NSAlert()
         alert.messageText = String(
             localized: "alert.tabColor.title",
@@ -15780,7 +15780,7 @@ extension Workspace: BonsplitDelegate {
         )
 
         let input = NSTextField(string: seed)
-        input.placeholderString = "#1565C0"
+        input.placeholderString = "#268BD2"
         input.frame = NSRect(x: 0, y: 0, width: 240, height: 22)
         alert.accessoryView = input
         alert.addButton(withTitle: String(

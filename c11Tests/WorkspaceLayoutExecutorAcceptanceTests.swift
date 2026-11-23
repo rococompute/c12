@@ -1029,10 +1029,10 @@ final class WorkspaceColorResolutionTests: XCTestCase {
     }
 
     func testResolveColorToHexResolvesNamedColor() {
-        // "Red" is in the default palette as #C0392B
+        // "Red" is in the default palette as #DC322F
         let result = WorkspaceLayoutExecutor.resolveColorToHex("Red")
         XCTAssertNotNil(result, "Named palette color 'Red' must resolve to a hex")
-        XCTAssertEqual(result, "#C0392B")
+        XCTAssertEqual(result, "#DC322F")
     }
 
     func testResolveColorToHexResolvesNamedColorCaseInsensitive() {

@@ -14132,7 +14132,7 @@ private struct WorkspaceRowView: View, Equatable {
                         defaultValue: "Enter a hex color in the format #RRGGBB."
                     ),
                     defaultValue: seed,
-                    placeholder: "#1565C0",
+                    placeholder: "#268BD2",
                     confirmLabel: String(
                         localized: "alert.customColor.apply",
                         defaultValue: "Apply"
@@ -14176,7 +14176,7 @@ private struct WorkspaceRowView: View, Equatable {
         alert.informativeText = String(localized: "alert.customColor.message", defaultValue: "Enter a hex color in the format #RRGGBB.")
 
         let input = NSTextField(string: seed)
-        input.placeholderString = "#1565C0"
+        input.placeholderString = "#268BD2"
         input.frame = NSRect(x: 0, y: 0, width: 240, height: 22)
         alert.accessoryView = input
         alert.addButton(withTitle: String(localized: "alert.customColor.apply", defaultValue: "Apply"))

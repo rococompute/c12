@@ -4,25 +4,27 @@ import Foundation
 /// here because this file compiles into both the app and the `c11` CLI, so
 /// `list-palette` prints exactly the names the app resolves.
 /// `WorkspaceColorSettings` layers the operator's per-name hex overrides and
-/// custom colors on top.
+/// custom colors on top. c12: Solarized. The eight accents keep their own
+/// names (Red, Orange, Amber, Green, Aqua, Blue, Purple, Magenta), Charcoal
+/// is base01, and the rest are an accent mixed 25% toward base03.
 public enum DefaultColorPalette {
     public static let entries: [(name: String, hex: String)] = [
-        ("Red", "#C0392B"),
-        ("Crimson", "#922B21"),
-        ("Orange", "#A04000"),
-        ("Amber", "#7D6608"),
-        ("Olive", "#4A5C18"),
-        ("Green", "#196F3D"),
-        ("Teal", "#006B6B"),
-        ("Aqua", "#0E6B8C"),
-        ("Blue", "#1565C0"),
-        ("Navy", "#1A5276"),
-        ("Indigo", "#283593"),
-        ("Purple", "#6A1B9A"),
-        ("Magenta", "#AD1457"),
-        ("Rose", "#880E4F"),
-        ("Brown", "#7B3F00"),
-        ("Charcoal", "#3E4B5E"),
+        ("Red", "#DC322F"),
+        ("Crimson", "#A53031"),
+        ("Orange", "#CB4B16"),
+        ("Amber", "#B58900"),
+        ("Olive", "#88720E"),
+        ("Green", "#859900"),
+        ("Teal", "#208480"),
+        ("Aqua", "#2AA198"),
+        ("Blue", "#268BD2"),
+        ("Navy", "#1D73AB"),
+        ("Indigo", "#5160A1"),
+        ("Purple", "#6C71C4"),
+        ("Magenta", "#D33682"),
+        ("Rose", "#9E336F"),
+        ("Brown", "#98431E"),
+        ("Charcoal", "#586E75"),
     ]
 }
 

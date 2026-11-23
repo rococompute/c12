@@ -6847,7 +6847,7 @@ struct SettingsView: View {
     private func baseWorkspaceColorHex(for name: String) -> String {
         WorkspaceColorSettings.defaultPalette
             .first(where: { $0.name == name })?
-            .hex ?? "#1565C0"
+            .hex ?? "#268BD2"
     }
 
     private func removeWorkspaceCustomColor(_ hex: String) {
