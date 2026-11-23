@@ -292,8 +292,8 @@ public struct C11Theme: Codable, Equatable, Sendable {
                 ),
                 dividers: .init(color: "$workspaceColor.mix($background, 0.65)", thicknessPt: 1.0),
                 titleBar: .init(
-                    background: "$surface",
-                    backgroundOpacity: 0.85,
+                    background: "$background",
+                    backgroundOpacity: 1.0,
                     foreground: "$foreground",
                     foregroundSecondary: "$foregroundSecondary",
                     borderBottom: "$separator"

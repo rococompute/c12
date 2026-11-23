@@ -49,8 +49,8 @@ color       = "$workspaceColor.mix($background, 0.65)"
 thicknessPt = 1.0
 
 [chrome.titleBar]
-background          = "$surface"
-backgroundOpacity   = 0.85
+background          = "$background"
+backgroundOpacity   = 1.0
 foreground          = "$foreground"
 foregroundSecondary = "$foregroundSecondary"
 borderBottom        = "$separator"

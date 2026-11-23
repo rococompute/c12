@@ -35,8 +35,8 @@
       "divider" : "$separator"
     },
     "titleBar" : {
-      "background" : "$surface",
-      "backgroundOpacity" : 0.85,
+      "background" : "$background",
+      "backgroundOpacity" : 1,
       "borderBottom" : "$separator",
       "foreground" : "$foreground",
       "foregroundSecondary" : "$foregroundSecondary"
