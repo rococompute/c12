@@ -648,14 +648,26 @@ private struct MarkdownReaderToolbar: View {
 
 private struct MarkdownReaderPalette {
     let isDark: Bool
-    var paper: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.06 : 0.985, alpha: 1)) }
-    var chrome: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.055 : 0.93, alpha: 1)) }
-    var ink: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.94 : 0.08, alpha: 1)) }
-    var secondary: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.64 : 0.38, alpha: 1)) }
-    var rule: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.35 : 0.7, alpha: 1)) }
-    var control: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.22 : 0.84, alpha: 1)) }
-    var selected: Color { Color(nsColor: NSColor(calibratedWhite: isDark ? 0.22 : 0.89, alpha: 1)) }
-    var gold: Color { Color(red: 0.79, green: 0.66, blue: 0.30) }
+    // c12: the dark shell matches the viewer's Solarized Dark theme (paper
+    // and chrome base03, ink base1, secondary base00, rule base01, controls
+    // base02, gold Solarized yellow; c11: neutral greys and brand gold).
+    var paper: Color { isDark ? Self.solarized(0x002B36) : Color(nsColor: NSColor(calibratedWhite: 0.985, alpha: 1)) }
+    var chrome: Color { isDark ? Self.solarized(0x002B36) : Color(nsColor: NSColor(calibratedWhite: 0.93, alpha: 1)) }
+    var ink: Color { isDark ? Self.solarized(0x93A1A1) : Color(nsColor: NSColor(calibratedWhite: 0.08, alpha: 1)) }
+    var secondary: Color { isDark ? Self.solarized(0x657B83) : Color(nsColor: NSColor(calibratedWhite: 0.38, alpha: 1)) }
+    var rule: Color { isDark ? Self.solarized(0x586E75) : Color(nsColor: NSColor(calibratedWhite: 0.7, alpha: 1)) }
+    var control: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.84, alpha: 1)) }
+    var selected: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.89, alpha: 1)) }
+    var gold: Color { Self.solarized(0xB58900) }
+
+    private static func solarized(_ rgb: Int) -> Color {
+        Color(nsColor: NSColor(
+            srgbRed: CGFloat((rgb >> 16) & 0xFF) / 255,
+            green: CGFloat((rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(rgb & 0xFF) / 255,
+            alpha: 1
+        ))
+    }
 
     init(theme: String, colorScheme: ColorScheme) {
         isDark = theme == "dark" || (theme == "system" && colorScheme == .dark)

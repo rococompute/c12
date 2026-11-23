@@ -8,7 +8,7 @@
 :root {
   /* house chrome face: tab bar, toolbar, drawer. not themable. */
   --chrome-mono: "JetBrains Mono Variable", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
-  --gold: #c9a84c;
+  --gold: #b58900; /* c12: Solarized yellow (c11: #c9a84c) */
 }
 /* theme tokens live in the registry script below: one named token set per theme */
 
