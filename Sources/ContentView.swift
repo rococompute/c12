@@ -12587,14 +12587,6 @@ private struct WorkspaceRowView: View, Equatable {
         }
     }
 
-    private var workspacePulseVisibleAgents: [WorkspacePulseAgent] {
-        Array(workspacePulse.relevantAgents.prefix(2))
-    }
-
-    private var workspacePulseWaitingOverflow: Int {
-        workspacePulse.visibleWaitingOverflow(visibleAgents: workspacePulseVisibleAgents)
-    }
-
     private func workspacePulseMarkAccessibilityLabel(_ agent: WorkspacePulseAgent) -> String {
         let label = agent.context?.title
             ?? String(localized: "surfaceManifest.detail.activity", defaultValue: "Activity")
@@ -12607,94 +12599,6 @@ private struct WorkspaceRowView: View, Equatable {
             label,
             kind.displayLabel
         )
-    }
-
-    private func openWorkspacePulseAgent(_ agent: WorkspacePulseAgent) {
-        guard agent.flagged || agent.presentedState == .waiting else { return }
-        _ = AppDelegate.shared?.operatorOpenNotification(
-            workspaceId: workspace.id,
-            surfaceId: agent.surfaceId,
-            notificationId: nil
-        )
-    }
-
-    @ViewBuilder
-    private func workspacePulseSummaryRow(
-        _ agent: WorkspacePulseAgent,
-        index: Int
-    ) -> some View {
-        let context = agent.context
-        let content = HStack(spacing: 7) {
-            workspacePulseMarkTarget(for: agent, width: 16, height: 16)
-
-            Group {
-                if agent.flagged, let reason = agent.flagReason {
-                    Text(verbatim: agent.flagKind?.displayText(reason: reason) ?? reason)
-                        .fontWeight(.medium)
-                } else if let context {
-                    (
-                        Text(verbatim: context.title).fontWeight(.medium)
-                        + Text(verbatim: context.subtitle.map { " · \($0)" } ?? "")
-                    )
-                } else {
-                    Text(verbatim: workspacePulseLabel(for: agent.presentedState))
-                }
-            }
-            .font(.c12(size: chromeTokens.sidebarWorkspaceDetail + 1))
-            .foregroundColor(index == 0 ? Color.primary.opacity(0.86) : Color.secondary.opacity(0.72))
-            .lineLimit(1)
-            .truncationMode(.tail)
-
-            Spacer(minLength: 0)
-        }
-
-        if agent.flagged || agent.presentedState == .waiting {
-            Button(action: { openWorkspacePulseAgent(agent) }) {
-                content
-            }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(
-                agent.context?.title ?? workspacePulseMarkAccessibilityLabel(agent)
-            ))
-            .accessibilityValue(Text(
-                agent.activityHelp?.accessibilityValue
-                    ?? workspacePulseLabel(for: agent.presentedState)
-            ))
-        } else {
-            content
-        }
-    }
-
-    @ViewBuilder
-    private var workspacePulseSummaries: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            if workspacePulseVisibleAgents.isEmpty {
-                Text(String(
-                    localized: "sidebar.workspacePulse.terminalsOnly",
-                    defaultValue: "Terminals only · no agent panels"
-                ))
-                .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
-                .foregroundColor(.secondary.opacity(0.65))
-                .lineLimit(1)
-            } else {
-                ForEach(Array(workspacePulseVisibleAgents.enumerated()), id: \.element.id) { index, agent in
-                    workspacePulseSummaryRow(agent, index: index)
-                }
-                if workspacePulseWaitingOverflow > 0 {
-                    Text(String(
-                        localized: "sidebar.workspacePulse.moreWaiting",
-                        defaultValue: "… and \(workspacePulseWaitingOverflow) more"
-                    ))
-                    .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
-                    .foregroundColor(.secondary.opacity(0.62))
-                    .padding(.leading, 23)
-                }
-            }
-        }
-        .padding(.top, 9)
     }
 
     private var workspacePulseAgentCountText: String {
@@ -13164,8 +13068,6 @@ private struct WorkspaceRowView: View, Equatable {
                 }
                 .frame(minWidth: 18, minHeight: 19, alignment: .trailing)
             }
-
-            workspacePulseSummaries
 
             workspacePulseFooter
 
