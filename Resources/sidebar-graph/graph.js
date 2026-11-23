@@ -31,13 +31,10 @@
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#268bd2", surface: "#1e1e1e", waiting: "#268bd2", fontSize: 12, fontFamilies: [] };
-  // Labels use the terminal's font. Ghostty's default, JetBrains Mono, is
-  // bundled (vendor/fonts.css); start loading it before the first fit
-  // measures label widths.
-  var LABEL_FONT_FALLBACK = '"JetBrains Mono Variable", ui-monospace, Menlo, monospace';
-  var labelFont = null;
+  // c12: labels use Departure Mono (fonts/, graph.css), not the terminal's
+  // font. Start loading it before the first fit measures label widths.
   if (document.fonts && document.fonts.load) {
-    document.fonts.load('500 12px "JetBrains Mono Variable"').catch(function () {});
+    document.fonts.load('11px "Departure Mono"').catch(function () {});
   }
   var lastPayload = null;
   var fittedOnce = false; // the first layout has been computed and fitted
@@ -115,22 +112,12 @@
     return { width: container.clientWidth || 1, height: container.clientHeight || 1 };
   }
 
-  // Graph coordinates zoom; labels retain the terminal's configured size in
-  // screen points, including when the initial fit enlarges a small cluster.
+  // Graph coordinates zoom; labels keep one size in screen points, including
+  // when the initial fit enlarges a small cluster. c12: 11px, Departure
+  // Mono's pixel grid (it is pixel-perfect at multiples of 11), in place of
+  // the terminal's font size (theme.fontSize, now unused).
   function labelFontSize() {
-    return Number.isFinite(theme.fontSize) && theme.fontSize > 0 ? theme.fontSize : 12;
-  }
-
-  // The user's Ghostty font-family list, primary first, then the bundled
-  // default for any family WebKit can't find.
-  function applyLabelFont() {
-    var families = (Array.isArray(theme.fontFamilies) ? theme.fontFamilies : [])
-      .filter(function (f) { return typeof f === "string" && f.trim(); })
-      .map(function (f) { return '"' + f.replace(/["\\]/g, "\\$&") + '"'; });
-    var font = families.concat(LABEL_FONT_FALLBACK).join(", ");
-    if (font === labelFont) return;
-    labelFont = font;
-    document.documentElement.style.setProperty("--terminal-font", font);
+    return 11;
   }
 
   function updateLabelSizes(scale) {
@@ -301,7 +288,6 @@
   function render(payload, now) {
     lastPayload = payload;
     if (payload.theme) theme = Object.assign({}, theme, payload.theme);
-    applyLabelFont();
     var items = payload.items || [];
     if (staging) {
       if (items.length && !now) { staging.payload = payload; return; }

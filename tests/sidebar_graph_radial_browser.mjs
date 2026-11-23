@@ -415,23 +415,23 @@ try {
   const labelFont = () => page.evaluate(async () => {
     await document.fonts.ready;
     const text = document.querySelector('g.node text');
-    return { family: getComputedStyle(text).fontFamily, loaded: document.fonts.check('500 12px "JetBrains Mono Variable"') };
+    return { family: getComputedStyle(text).fontFamily, size: getComputedStyle(text).fontSize, loaded: document.fonts.check('11px "Departure Mono"') };
   });
   let font = await labelFont();
-  assert.match(font.family, /^"JetBrains Mono Variable", ui-monospace, Menlo, monospace$/);
-  assert.equal(font.loaded, true, 'the bundled JetBrains Mono loads from the page');
+  assert.match(font.family, /^"Departure Mono", "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace$/);
+  assert.equal(font.loaded, true, 'the bundled Departure Mono loads from the page');
   await page.evaluate(() => {
     const payload = window.c12Graph.lastPayload();
     window.c12Graph.render({ ...payload, theme: { ...payload.theme, fontFamilies: ['Berkeley "Mono"', 'Symbols Nerd Font'] } });
   });
   font = await labelFont();
-  assert.match(font.family, /^"Berkeley \\"Mono\\"", "Symbols Nerd Font", "JetBrains Mono Variable"/);
+  assert.match(font.family, /^"Departure Mono"/, 'the terminal font-family does not reach the labels');
   await page.evaluate(() => {
     const payload = window.c12Graph.lastPayload();
     window.c12Graph.render({ ...payload, theme: { ...payload.theme, fontFamilies: [] } });
   });
-  assert.match((await labelFont()).family, /^"JetBrains Mono Variable"/);
-  checks.push('labels use the terminal font: bundled JetBrains Mono, or the Ghostty font-family first');
+  assert.match((await labelFont()).family, /^"Departure Mono"/);
+  checks.push('labels use the bundled Departure Mono whatever the terminal font');
   await render([]);
   assert.equal((await nodes()).length, 0);
   assert.deepEqual(errors, []);

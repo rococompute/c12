@@ -84,6 +84,14 @@ SOFTWARE.
 
 ---
 
+## Departure Mono
+
+- **License:** SIL Open Font License 1.1
+- **Copyright:** Copyright 2022–2024 Helena Zhang (helenazhang.com)
+- **Source:** https://departuremono.com/ (release v1.500; bundled for the sidebar graph, full licence text in `Resources/sidebar-graph/fonts/departure-mono-OFL.txt`)
+
+---
+
 ## SwiftTerm
 
 - **License:** MIT License
