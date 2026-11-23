@@ -135,7 +135,9 @@ enum PanelOrdinalDisplaySettings {
 /// `workspace:N` number in the title row's top-right corner.
 enum WorkspaceOrdinalDisplaySettings {
     static let showWorkspaceIdsKey = "showWorkspaceIdsInSidebar"
-    static let defaultShowWorkspaceIds = true
+    /// c12: off, so sidebar cards show no "WS N" label unless turned on in
+    /// Settings (c11: on).
+    static let defaultShowWorkspaceIds = false
 }
 
 /// KVO bridge so each `Workspace` (an `ObservableObject`, not an `NSObject`)
