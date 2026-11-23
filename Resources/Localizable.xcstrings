@@ -61831,43 +61831,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 Settings"
+            "value": "c12 Settings"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 設定"
+            "value": "c12 設定"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 设置"
+            "value": "c12 设置"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 設定"
+            "value": "c12 設定"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 설정"
+            "value": "c12 설정"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Настройки c11"
+            "value": "Настройки c12"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Налаштування c11"
+            "value": "Налаштування c12"
           }
         }
       }

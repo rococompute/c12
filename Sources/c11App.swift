@@ -1728,7 +1728,7 @@ private enum SettingsAboutWindowKind: String, CaseIterable, Identifiable {
     var fallbackTitle: String {
         switch self {
         case .settings:
-            return String(localized: "settings.title", defaultValue: "c11 Settings")
+            return String(localized: "settings.title", defaultValue: "c12 Settings")
         case .about:
             return "About c11"
         }
@@ -1828,7 +1828,7 @@ private struct SettingsAboutTitlebarDebugOptions: Equatable {
         case .settings:
             return SettingsAboutTitlebarDebugOptions(
                 overridesEnabled: false,
-                windowTitle: String(localized: "settings.title", defaultValue: "c11 Settings"),
+                windowTitle: String(localized: "settings.title", defaultValue: "c12 Settings"),
                 titleVisibility: .hidden,
                 titlebarAppearsTransparent: true,
                 movableByWindowBackground: true,
@@ -4302,7 +4302,6 @@ private enum SettingsPage: String, CaseIterable, Identifiable {
     // a glance.
     case agents
     case appearance
-    case workspaceSidebar
     case browser
     case notifications
     case input
@@ -4313,6 +4312,10 @@ private enum SettingsPage: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// c12: Agents is left out of the settings sidebar; the A button's
+    /// "Edit Launch Agents" still opens it (it hosts the config editor).
+    var isListed: Bool { self != .agents }
+
     var title: String {
         switch self {
         case .general:
@@ -4321,8 +4324,6 @@ private enum SettingsPage: String, CaseIterable, Identifiable {
             return String(localized: "settings.page.agents", defaultValue: "Agents")
         case .appearance:
             return String(localized: "settings.page.appearance", defaultValue: "Appearance")
-        case .workspaceSidebar:
-            return String(localized: "settings.page.workspaceSidebar", defaultValue: "Workspace & Sidebar")
         case .browser:
             return String(localized: "settings.page.browser", defaultValue: "Browser")
         case .notifications:
@@ -4348,8 +4349,6 @@ private enum SettingsPage: String, CaseIterable, Identifiable {
             return String(localized: "settings.page.agents.helper", defaultValue: "the A button on every area launches an agent. shape what runs and what it knows about c11.")
         case .appearance:
             return String(localized: "settings.page.appearance.helper", defaultValue: "tune the room without touching terminal themes.")
-        case .workspaceSidebar:
-            return String(localized: "settings.page.workspaceSidebar.helper", defaultValue: "decide how much signal the sidebar carries while agents work.")
         case .browser:
             return String(localized: "settings.page.browser.helper", defaultValue: "choose which web work stays inside c11.")
         case .notifications:
@@ -4375,7 +4374,6 @@ private enum SettingsPage: String, CaseIterable, Identifiable {
         // teaches the operator what the A button is for.
         case .agents: return "a.circle"
         case .appearance: return "paintpalette"
-        case .workspaceSidebar: return "sidebar.left"
         case .browser: return "globe"
         case .notifications: return "bell"
         case .input: return "text.cursor"
@@ -5108,8 +5106,6 @@ struct SettingsView: View {
             agentsSettingsPage
         case .appearance:
             appearanceSettingsPage
-        case .workspaceSidebar:
-            workspaceSidebarSettingsPage
         case .browser:
             browserSettingsPage
         case .notifications:
@@ -5517,267 +5513,6 @@ struct SettingsView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
-        }
-    }
-
-    @ViewBuilder
-    private var workspaceSidebarSettingsPage: some View {
-        SettingsSectionHeader(title: String(localized: "settings.section.workspaceBehavior", defaultValue: "Workspace Behavior"))
-        SettingsCard {
-            SettingsPickerRow(
-                String(localized: "settings.app.newWorkspacePlacement", defaultValue: "New Workspace Placement"),
-                subtitle: selectedWorkspacePlacement.description,
-                controlWidth: pickerColumnWidth,
-                selection: $newWorkspacePlacement
-            ) {
-                ForEach(NewWorkspacePlacement.allCases) { placement in
-                    Text(placement.displayName).tag(placement.rawValue)
-                }
-            }
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.minimalMode", defaultValue: "Minimal Mode"),
-                subtitle: minimalModeSubtitle
-            ) {
-                Toggle("", isOn: minimalModeBinding)
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .accessibilityIdentifier("SettingsMinimalModeToggle")
-                    .accessibilityLabel(
-                        String(localized: "settings.app.minimalMode", defaultValue: "Minimal Mode")
-                    )
-            }
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.closeWorkspaceOnLastSurfaceShortcut", defaultValue: "Keep Workspace When Last Panel Closes"),
-                subtitle: closeWorkspaceOnLastSurfaceShortcutSubtitle
-            ) {
-                Toggle("", isOn: keepWorkspaceOpenOnLastSurfaceShortcutBinding)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.reorderOnNotification", defaultValue: "Reorder on Notification"),
-                subtitle: String(localized: "settings.app.reorderOnNotification.subtitle", defaultValue: "Move workspaces to the top when they receive a notification. Disable for stable shortcut positions.")
-            ) {
-                Toggle("", isOn: $workspaceAutoReorder)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.staticMarks", defaultValue: "Static marks"),
-                subtitle: String(
-                    localized: "settings.app.staticMarks.subtitle",
-                    defaultValue: "Stop normal lifecycle motion. Flagged working and waiting marks remain animated unless Reduce Motion is enabled."
-                )
-            ) {
-                Toggle("", isOn: $staticActivityMarks)
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .accessibilityLabel(
-                        String(localized: "settings.app.staticMarks", defaultValue: "Static marks")
-                    )
-            }
-        }
-
-        SettingsSectionHeader(title: String(localized: "settings.section.sidebarDetail", defaultValue: "Sidebar Detail"))
-        SettingsCard {
-            SettingsCardRow(
-                String(localized: "settings.app.hideAllSidebarDetails", defaultValue: "Hide All Sidebar Details"),
-                subtitle: sidebarHideAllDetails
-                    ? String(localized: "settings.app.hideAllSidebarDetails.subtitleOn", defaultValue: "Show only the workspace title row. Overrides the detail toggles below.")
-                    : String(localized: "settings.app.hideAllSidebarDetails.subtitleOff", defaultValue: "Show secondary workspace details as controlled by the toggles below.")
-            ) {
-                Toggle("", isOn: $sidebarHideAllDetails)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-
-            SettingsCardDivider()
-
-            SettingsPickerRow(
-                String(localized: "settings.app.sidebarBranchLayout", defaultValue: "Sidebar Branch Layout"),
-                subtitle: sidebarBranchVerticalLayout
-                    ? String(localized: "settings.app.sidebarBranchLayout.subtitleVertical", defaultValue: "Vertical: each branch appears on its own line.")
-                    : String(localized: "settings.app.sidebarBranchLayout.subtitleInline", defaultValue: "Inline: all branches share one line."),
-                controlWidth: pickerColumnWidth,
-                selection: $sidebarBranchVerticalLayout
-            ) {
-                Text(String(localized: "settings.app.sidebarBranchLayout.vertical", defaultValue: "Vertical")).tag(true)
-                Text(String(localized: "settings.app.sidebarBranchLayout.inline", defaultValue: "Inline")).tag(false)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.showNotificationMessage", defaultValue: "Show Notification Message in Sidebar"),
-                subtitle: String(localized: "settings.app.showNotificationMessage.subtitle", defaultValue: "Display the latest notification message below the workspace title.")
-            ) {
-                Toggle("", isOn: $sidebarShowNotificationMessage)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                // C11-104 v2 — relabeled. The toggle key
-                // `sidebarShowBranchDirectory` is preserved so existing
-                // user prefs survive the migration; the surface it gates
-                // is now the worktree+branch chip row.
-                String(
-                    localized: "settings.app.showWorktreeBranchChips",
-                    defaultValue: "Show worktree + branch chips in sidebar"
-                ),
-                subtitle: String(
-                    localized: "settings.app.showWorktreeBranchChips.subtitle",
-                    defaultValue: "Render worktree (colored-dot prefix) and branch chips on each workspace row — derived from cwd and gitfs."
-                )
-            ) {
-                Toggle("", isOn: $sidebarShowBranchDirectory)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.showPullRequests", defaultValue: "Show Pull Requests in Sidebar"),
-                subtitle: String(localized: "settings.app.showPullRequests.subtitle", defaultValue: "Display review items (PR/MR/etc.) with status, number, and clickable link.")
-            ) {
-                Toggle("", isOn: $sidebarShowPullRequest)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.openSidebarPRLinks", defaultValue: "Open Sidebar PR Links in c11 Browser"),
-                subtitle: openSidebarPullRequestLinksInCmuxBrowser
-                    ? String(localized: "settings.app.openSidebarPRLinks.subtitleOn", defaultValue: "Clicks open inside c11 browser.")
-                    : String(localized: "settings.app.openSidebarPRLinks.subtitleOff", defaultValue: "Clicks open in your default browser.")
-            ) {
-                Toggle("", isOn: $openSidebarPullRequestLinksInCmuxBrowser)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.showSSH", defaultValue: "Show SSH in Sidebar"),
-                subtitle: String(localized: "settings.app.showSSH.subtitle", defaultValue: "Display the SSH target for remote workspaces in its own row.")
-            ) {
-                Toggle("", isOn: $sidebarShowSSH)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-        }
-
-        SettingsSectionHeader(title: String(localized: "settings.section.sidebarMetadata", defaultValue: "Sidebar Metadata"))
-        SettingsCard {
-            SettingsCardRow(
-                String(localized: "settings.app.showPorts", defaultValue: "Show Listening Ports in Sidebar"),
-                subtitle: String(localized: "settings.app.showPorts.subtitle", defaultValue: "Display detected listening ports for the active workspace.")
-            ) {
-                Toggle("", isOn: $sidebarShowPorts)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.showLog", defaultValue: "Show Latest Log in Sidebar"),
-                subtitle: String(localized: "settings.app.showLog.subtitle", defaultValue: "Display the latest imperative log/status message.")
-            ) {
-                Toggle("", isOn: $sidebarShowLog)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.showProgress", defaultValue: "Show Progress in Sidebar"),
-                subtitle: String(localized: "settings.app.showProgress.subtitle", defaultValue: "Show the progress bar set by set_progress.")
-            ) {
-                Toggle("", isOn: $sidebarShowProgress)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(localized: "settings.app.showMetadata", defaultValue: "Show Custom Metadata in Sidebar"),
-                subtitle: String(localized: "settings.app.showMetadata.subtitle", defaultValue: "Display custom metadata from report_meta/set_status and report_meta_block.")
-            ) {
-                Toggle("", isOn: $sidebarShowMetadata)
-                    .labelsHidden()
-                    .controlSize(.small)
-            }
-            .disabled(sidebarHideAllDetails)
-
-            SettingsCardDivider()
-
-            SettingsCardRow(
-                String(
-                    localized: "settings.app.sidebarAgentColdThreshold.title",
-                    defaultValue: "Agents Go Cold After"
-                ),
-                subtitle: String(
-                    localized: "settings.app.sidebarAgentColdThreshold.subtitle",
-                    defaultValue: "An agent whose prompt cache c11 can see goes Cold when the cache expires. Other agents go Cold after this long without a submitted task or lifecycle activity."
-                )
-            ) {
-                HStack(spacing: 8) {
-                    Slider(
-                        value: Binding<Double>(
-                            get: { sidebarAgentColdThresholdSeconds },
-                            set: {
-                                sidebarAgentColdThresholdSeconds =
-                                    SidebarAgentColdSettings.clamp($0)
-                            }
-                        ),
-                        in: SidebarAgentColdSettings.minSeconds...SidebarAgentColdSettings.maxSeconds,
-                        step: 60
-                    )
-                    .controlSize(.small)
-                    .frame(width: 140)
-                    .accessibilityLabel(
-                        String(
-                            localized: "settings.app.sidebarAgentColdThreshold.title",
-                            defaultValue: "Agents Go Cold After"
-                        )
-                    )
-                    Text(sidebarDecayThresholdLabel(sidebarAgentColdThresholdSeconds))
-                        .font(.c12(.caption))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .frame(minWidth: 56, alignment: .trailing)
-                }
-            }
-            .disabled(sidebarHideAllDetails)
         }
     }
 
@@ -7303,13 +7038,13 @@ private struct SettingsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(String(localized: "settings.title", defaultValue: "c11 Settings"))
+            Text(String(localized: "settings.title", defaultValue: "c12 Settings"))
                 .font(.c12(size: 16, weight: .semibold))
                 .foregroundStyle(.primary.opacity(0.92))
                 .padding(.horizontal, 8)
                 .padding(.bottom, 8)
 
-            ForEach(SettingsPage.allCases) { page in
+            ForEach(SettingsPage.allCases.filter(\.isListed)) { page in
                 Button {
                     onSelect(page)
                 } label: {
