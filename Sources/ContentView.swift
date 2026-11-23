@@ -12234,71 +12234,6 @@ enum WorkspacePulseDividerColorResolver {
     }
 }
 
-/// C11-25: the focused surface's CPU/RSS readout inside a workspace card.
-///
-/// The sampler's 2 Hz `revision` is observed HERE and never inside
-/// `TabItemView`'s Equatable body — the same containment discipline
-/// `SidebarProgressIndicator` uses for the decay clock. Two consequences
-/// the sidebar depends on:
-///
-/// 1. The slot always occupies its line. A workspace whose focused surface
-///    has no sample yet (terminal still resolving its PID, browser between
-///    WebContent processes) shows a dimmed placeholder in the same font and
-///    on the same baseline, so real values fade in without the card
-///    restructuring underneath them.
-/// 2. `TabItemView`'s body no longer re-evaluates twice a second just
-///    because a digit moved, which is what tore down an open workspace
-///    context menu while the operator was still reading it.
-private struct SidebarPanelMetricsReadout: View {
-    @ObservedObject private var sampler = PanelMetricsSampler.shared
-
-    /// Focused surface for the workspace, or nil when the workspace has no
-    /// focused panel. Either way the slot renders.
-    let surfaceId: UUID?
-    let valueColor: Color
-    let placeholderColor: Color
-
-    /// Null state. Holds the shape of a real reading ("12% 340MB") without
-    /// asserting a number. Glyph-only, so it needs no localization.
-    static let placeholder = "–% –MB"
-
-    /// Render a Sample as a compact "<cpu>% <mem>" string.
-    /// CPU is integer percent (0%–800% on multi-core spikes); memory is
-    /// integer MB up to 1024, otherwise 1-decimal GB.
-    nonisolated static func format(_ sample: PanelMetricsSampler.Sample) -> String {
-        let cpu = "\(Int(sample.cpuPct.rounded()))%"
-        let mem: String
-        if sample.rssMb >= 1024 {
-            mem = String(format: "%.1fGB", sample.rssMb / 1024)
-        } else {
-            mem = "\(Int(sample.rssMb.rounded()))MB"
-        }
-        return "\(cpu) \(mem)"
-    }
-
-    var body: some View {
-        let sample = surfaceId.flatMap { sampler.sample(forSurfaceId: $0) }
-        HStack(spacing: 0) {
-            Spacer(minLength: 0)
-            Text(sample.map(Self.format) ?? Self.placeholder)
-                .font(.c12(size: 9, design: .monospaced))
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-                .foregroundColor(sample == nil ? placeholderColor : valueColor)
-                // Trailing-aligned against a floor width so a value growing
-                // from "0% 1MB" to "104% 1.2GB" never nudges the line.
-                .frame(minWidth: 52, alignment: .trailing)
-                .accessibilityIdentifier(
-                    sample == nil
-                        ? "SidebarTabSurfaceMetricsPlaceholder"
-                        : "SidebarTabSurfaceMetrics"
-                )
-        }
-        .padding(.top, 1)
-    }
-}
-
 // PERF: TabItemView is Equatable so SwiftUI skips body re-evaluation when
 // the parent rebuilds with unchanged values. Without this, every TabManager
 // or NotificationStore publish causes ALL tab items to re-evaluate (~18% of
@@ -13039,23 +12974,6 @@ private struct WorkspaceRowView: View, Equatable {
             }
 
             workspacePulseFooter
-
-            // C11-25: preserve the focused surface's CPU/RSS reading without
-            // the legacy focused-agent identity badge. Workspace Pulse owns
-            // agent state and identity in this card.
-            //
-            // Rendered unconditionally: the readout owns its own null state
-            // and its own observation of the sampler, so the card's structure
-            // is identical whether or not a sample exists. See
-            // `SidebarSurfaceMetricsReadout`.
-            SidebarPanelMetricsReadout(
-                surfaceId: workspace.focusedPanelId,
-                valueColor: activeSecondaryColor(0.55),
-                // `activeSecondaryColor` collapses to `.secondary` on the
-                // non-inverted path, so the null state's dimming has to be
-                // applied explicitly rather than through its opacity arg.
-                placeholderColor: activeSecondaryColor(0.55).opacity(0.45)
-            )
 
             // C11-104 — worktree + branch chips. Renders when the master
             // toggle is on AND the resolver returned context for this
