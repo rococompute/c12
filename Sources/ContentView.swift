@@ -9039,14 +9039,14 @@ struct WorkspaceSidebar: View {
                 selection = .tabs
             },
             onFocusSurface: { workspaceId, surfaceId in
-                guard let workspace = workspaceManager.workspaces.first(where: { $0.id == workspaceId }) else { return }
+                guard workspaceManager.workspaces.contains(where: { $0.id == workspaceId }) else { return }
                 selectedWorkspaceIds = [workspaceId]
                 lastSidebarSelectionIndex = workspaceManager.workspaces.firstIndex { $0.id == workspaceId }
+                // focusWorkspace records the surface as the workspace's last focused
+                // panel before switching, so the selection's async focus restore lands
+                // on it instead of the previously viewed tab.
                 SocketCommandContext.withContext(nil) {
-                    if workspaceManager.selectedWorkspaceId != workspaceId {
-                        workspaceManager.selectWorkspace(workspace, cause: "sidebar")
-                    }
-                    workspaceManager.focusSurface(workspaceId: workspaceId, surfaceId: surfaceId)
+                    workspaceManager.focusWorkspace(workspaceId, surfaceId: surfaceId, cause: "sidebar")
                 }
                 selection = .tabs
             }
