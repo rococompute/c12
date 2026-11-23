@@ -421,7 +421,7 @@ struct cmuxApp: App {
                 Button(String(localized: "menu.app.about", defaultValue: "About c11")) {
                     showAboutPanel()
                 }
-                Button(String(localized: "menu.app.settings", defaultValue: "c11 Settings…")) {
+                Button(String(localized: "menu.app.settings", defaultValue: "c12 Settings…")) {
                     appDelegate.openPreferencesWindow(debugSource: "menu.cmdComma")
                 }
                 .keyboardShortcut(",", modifiers: .command)
