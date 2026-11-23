@@ -354,10 +354,11 @@ final class SidebarState: ObservableObject {
     @Published var customTitlebarForeground = Color.white.opacity(0.82)
     // Opaque fill behind the titlebar control group, derived from the titlebar background.
     @Published var titlebarControlsBackdrop = Color(white: 0.2)
-    /// c12: the sidebar shows two or more columns (WorkspaceSidebar sets it),
-    /// so New Group and New Workspace sit in the title bar after back and
-    /// forward, and Toggle view fills the sidebar's top row.
-    @Published var showsWideControls = false
+    /// Actual per-window sidebar geometry, including window-width clamping.
+    /// The titlebar uses it to keep View/Toggle view at the sidebar's right edge.
+    @Published var controlColumns = 1
+    @Published var controlRowWidth: CGFloat = 0
+    var showsWideControls: Bool { controlColumns >= 2 }
 
     init(isVisible: Bool = true, persistedWidth: CGFloat = CGFloat(SessionPersistencePolicy.defaultSidebarWidth)) {
         self.isVisible = isVisible
@@ -8682,7 +8683,9 @@ struct WorkspaceSidebar: View {
                             Spacer()
                                 .frame(height: sidebarTopReservedHeight + firstRowTopInset)
 
-                            viewControls
+                            if !compact || draggedWorkspaceId != nil {
+                                viewControls
+                            }
 
                             // Eager stacks, never LazyVStack. Cards differ widely in
                             // height, and a lazy stack estimates the unbuilt ones:
@@ -8699,7 +8702,7 @@ struct WorkspaceSidebar: View {
                             Group {
                                 if graphShown {
                                     sidebarGraph(height: max(200, proxy.size.height - sidebarTopReservedHeight
-                                        - firstRowTopInset - 30 - 16))
+                                        - firstRowTopInset - (draggedWorkspaceId == nil ? 0 : Self.viewControlsHeight) - 16))
                                 } else if compact {
                                     VStack(spacing: tabRowSpacing) {
                                         let columns = SidebarLayoutPolicy.columns(width: Double(proxy.size.width),
@@ -8952,28 +8955,23 @@ struct WorkspaceSidebar: View {
         // the list.
         .onChange(of: compact) { _, twoColumns in
             showsSidebarGraph = twoColumns
-            sidebarState.showsWideControls = twoColumns
+        }
+        .onChange(of: tileColumns) { _, columns in
+            sidebarState.controlColumns = columns
+        }
+        .onChange(of: width) { _, newWidth in
+            sidebarState.controlRowWidth = newWidth
         }
         .onAppear {
-            if sidebarState.showsWideControls != compact { sidebarState.showsWideControls = compact }
+            sidebarState.controlColumns = tileColumns
+            sidebarState.controlRowWidth = width
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// c12: the row at the top of the sidebar: Toggle view, then New Group
-    /// and New Workspace as icon-only buttons in the same style (they moved
-    /// here from the title bar controls). Toggle view swaps the group and workspace list for its
-    /// graph and back; its icon shows the current view: a list for the list,
-    /// a graph for the graph. While a workspace is dragged it is the Move to
-    /// Ungrouped drop target.
-    /// The row splits like flex bases of 50%, 25% and 25%: after the gaps,
-    /// Toggle view takes half the width and each icon button a quarter.
-    /// In one column Toggle view is hidden (the list is the only view) and
-    /// the icon buttons split the row 50/50, except while a workspace is
-    /// dragged, when Toggle view comes back as the Move to Ungrouped target
-    /// (50/25/25). In two or three columns the icon buttons are in the title
-    /// bar after back and forward (`SidebarState.showsWideControls`) and
-    /// Toggle view fills the row.
+    /// One column keeps its New Group/New Workspace row. Wider layouts put
+    /// those actions and the view toggle in the titlebar controls row instead.
+    /// During a drag, retain the Move to Ungrouped target here in every layout.
     private var viewControls: some View {
         GeometryReader { geometry in
             let spacing = TitlebarControlsStyleConfig.sidebarInset

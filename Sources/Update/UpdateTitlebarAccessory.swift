@@ -165,8 +165,8 @@ struct TitlebarControlsStyleConfig {
 
     /// The wrapped (minimal mode) group: three buttons to a row.
     func sidebarRowsHeight(wide: Bool = false) -> CGFloat {
-        let rows = CGFloat((Self.controlCount(wide: wide) + 2) / 3)
-        return rows * buttonSize + (rows - 1) * spacing + groupPadding.top + groupPadding.bottom
+        // Wide sidebars now share one full-width controls row with the view toggle.
+        buttonSize + groupPadding.top + groupPadding.bottom
     }
 
     var sidebarRowSpacing: CGFloat {
@@ -318,6 +318,7 @@ func titlebarShortcutHintVerticalOffset(for config: TitlebarControlsStyleConfig)
 
 struct TitlebarControlButton<Content: View>: View {
     let config: TitlebarControlsStyleConfig
+    var width: CGFloat? = nil
     let action: () -> Void
     @ViewBuilder let content: () -> Content
     @State private var isHovering = false
@@ -325,11 +326,11 @@ struct TitlebarControlButton<Content: View>: View {
     var body: some View {
         let baseButton = Button(action: action) {
             content()
-                .frame(width: config.buttonSize, height: config.buttonSize)
+                .frame(width: width ?? config.buttonSize, height: config.buttonSize)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(width: config.buttonSize, height: config.buttonSize)
+        .frame(width: width ?? config.buttonSize, height: config.buttonSize)
         .contentShape(Rectangle())
         .background(hoverBackground)
 
@@ -349,6 +350,48 @@ struct TitlebarControlButton<Content: View>: View {
     }
 }
 
+struct SidebarTitlebarControlRowLayout {
+    let width: CGFloat
+    let spacing: CGFloat
+
+    init(config: TitlebarControlsStyleConfig, sidebarWidth: CGFloat,
+         nativeAccessory: Bool, toggleWidth: CGFloat) {
+        let hostOrigin = nativeAccessory ? TitlebarControlsStyleConfig.trafficLightInset
+            : TitlebarControlsStyleConfig.sidebarHostLeadingPadding
+        let available = sidebarWidth - hostOrigin - TitlebarControlsStyleConfig.leadingPadding
+            - config.groupPadding.leading
+            - TitlebarControlsStyleConfig.sidebarInset
+        // At exceptionally small chrome scales the existing native controls
+        // can overhang the sidebar. Keep all actions distinct and clickable.
+        let count = CGFloat(TitlebarControlsStyleConfig.wideControlCount)
+        width = max(available, count * config.buttonSize + 8 + toggleWidth)
+        spacing = min(config.spacing, max(0, (width - count * config.buttonSize - 8 - toggleWidth) / (count - 1)))
+    }
+}
+
+/// Flexible space keeps the view action at the sidebar edge; compact spacing
+/// prevents overlap beside traffic lights, including with larger button styles.
+struct SidebarTitlebarControlRow<Controls: View, Toggle: View>: View {
+    let config: TitlebarControlsStyleConfig
+    let sidebarWidth: CGFloat
+    let nativeAccessory: Bool
+    let toggleWidth: CGFloat
+    @ViewBuilder let controls: () -> Controls
+    @ViewBuilder let toggle: () -> Toggle
+
+    var body: some View {
+        let layout = SidebarTitlebarControlRowLayout(config: config, sidebarWidth: sidebarWidth,
+            nativeAccessory: nativeAccessory, toggleWidth: toggleWidth)
+        HStack(spacing: 0) {
+            HStack(spacing: layout.spacing) { controls() }
+            Spacer(minLength: 8)
+                .overlay { WindowDragHandleView() }
+            toggle().frame(width: toggleWidth)
+        }
+        .frame(width: layout.width)
+    }
+}
+
 struct TitlebarControlsView: View {
     @ObservedObject private var history = FocusHistoryStore.shared
     @ObservedObject var notificationStore: TerminalNotificationStore
@@ -360,6 +403,7 @@ struct TitlebarControlsView: View {
     var wrapsRows = false
     var nativeAccessory = false
     @AppStorage("titlebarControlsStyle") private var styleRawValue = TitlebarControlsStyle.classic.rawValue
+    @AppStorage(SidebarGraphSettings.showGraphKey) private var showsSidebarGraph = false
     @AppStorage(ShortcutHintDebugSettings.titlebarHintXKey) private var titlebarShortcutHintXOffset = ShortcutHintDebugSettings.defaultTitlebarHintX
     @AppStorage(ShortcutHintDebugSettings.titlebarHintYKey) private var titlebarShortcutHintYOffset = ShortcutHintDebugSettings.defaultTitlebarHintY
     @AppStorage(ShortcutHintDebugSettings.alwaysShowHintsKey) private var alwaysShowShortcutHints = ShortcutHintDebugSettings.defaultAlwaysShowHints
@@ -492,7 +536,7 @@ struct TitlebarControlsView: View {
             .accessibilityIdentifier("titlebarControl.toggleSidebar")
             .accessibilityLabel(String(localized: "titlebar.sidebar.accessibilityLabel", defaultValue: "Toggle Sidebar"))
 
-            // c12: the notifications bell is in the sidebar footer, left of Help
+            // c12: the notifications bell is at the right of the sidebar footer
             // (SidebarNotificationsButton in ContentView.swift).
 
             historyControl(back: true, config: config)
@@ -515,7 +559,16 @@ struct TitlebarControlsView: View {
         }
 
         let content = Group {
-            if wrapsRows {
+            if showsGroupControls {
+                SidebarTitlebarControlRow(config: config,
+                    sidebarWidth: sidebarState.controlRowWidth,
+                    nativeAccessory: nativeAccessory,
+                    toggleWidth: viewToggleWidth) {
+                    buttons
+                } toggle: {
+                    viewToggleControl(config: config)
+                }
+            } else if wrapsRows {
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(config.buttonSize),
                     spacing: config.sidebarRowSpacing), count: 3),
                     alignment: .leading, spacing: config.spacing) {
@@ -535,6 +588,38 @@ struct TitlebarControlsView: View {
             .overlay(alignment: .topLeading) {
                 titlebarShortcutHintOverlay(items: hintLayoutItems, config: config)
             }
+    }
+
+    private var viewToggleLabel: String {
+        sidebarState.controlColumns == 2
+            ? String(localized: "sidebar.toggleView.short", defaultValue: "View")
+            : String(localized: "sidebar.toggleView", defaultValue: "Toggle view")
+    }
+
+    private var viewToggleWidth: CGFloat {
+        ceil((viewToggleLabel as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 12)]).width)
+            + 18 + 6 + 8
+    }
+
+    private func viewToggleControl(config: TitlebarControlsStyleConfig) -> some View {
+        let accessibilityLabel = showsSidebarGraph
+            ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
+            : String(localized: "sidebar.toggleView.showGraph", defaultValue: "Show Workspace Graph")
+        return TitlebarControlButton(config: config, width: viewToggleWidth, action: {
+            showsSidebarGraph.toggle()
+        }) {
+            HStack(spacing: 6) {
+                Image(systemName: showsSidebarGraph ? "point.3.connected.trianglepath.dotted" : "list.bullet")
+                    .frame(width: 18)
+                Text(viewToggleLabel).lineLimit(1)
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 4)
+        }
+        .foregroundStyle(controlForeground(config: config))
+        .accessibilityIdentifier("SidebarToggleView")
+        .accessibilityLabel(accessibilityLabel)
+        .help(accessibilityLabel)
     }
 
     private func newGroupControl(config: TitlebarControlsStyleConfig) -> some View {
@@ -606,7 +691,7 @@ struct TitlebarControlsView: View {
         let minimumSpacing: CGFloat = 6
         var items: [TitlebarHintLayoutItem] = []
         items.reserveCapacity(intervals.count)
-        for row in 0..<(wrapsRows ? 2 : 1) {
+        for row in 0..<(wrapsRows && !showsGroupControls ? 2 : 1) {
             let rowItems = intervals.filter { $0.row == row }
             let assignedRightEdges = ShortcutHintHorizontalPlanner.assignRightEdges(
                 for: rowItems.map { $0.interval }, minSpacing: minimumSpacing)
@@ -644,7 +729,7 @@ struct TitlebarControlsView: View {
                 + TitlebarControlsStyleConfig.hintRightSafetyShift
                 + titlebarHintBaseXShift
             let index = slot.rawValue
-            return (action, shortcut, width, (rightEdge - width)...rightEdge, wrapsRows ? index / 3 : 0)
+            return (action, shortcut, width, (rightEdge - width)...rightEdge, wrapsRows && !showsGroupControls ? index / 3 : 0)
         }
     }
 
@@ -656,8 +741,13 @@ struct TitlebarControlsView: View {
 
     private func titlebarButtonRightEdge(for slot: HintSlot, config: TitlebarControlsStyleConfig) -> CGFloat {
         let buttonIndex = slot.rawValue
-        let index = CGFloat(wrapsRows ? buttonIndex % 3 : buttonIndex)
-        return (index + 1) * config.buttonSize + index * (wrapsRows ? config.sidebarRowSpacing : config.spacing)
+        let wrapped = wrapsRows && !showsGroupControls
+        let index = CGFloat(wrapped ? buttonIndex % 3 : buttonIndex)
+        let spacing = showsGroupControls
+            ? SidebarTitlebarControlRowLayout(config: config, sidebarWidth: sidebarState.controlRowWidth,
+                nativeAccessory: nativeAccessory, toggleWidth: viewToggleWidth).spacing
+            : (wrapped ? config.sidebarRowSpacing : config.spacing)
+        return (index + 1) * config.buttonSize + index * spacing
     }
 
     @ViewBuilder
@@ -1051,9 +1141,9 @@ final class TitlebarControlsAccessoryViewController: NSTitlebarAccessoryViewCont
 
         // c12: New Group and New Workspace come and go with the sidebar's
         // width, which changes the group's width.
-        sidebarWidthSubscription = sidebarState.$showsWideControls
-            .combineLatest(sidebarState.$isVisible)
-            .removeDuplicates { $0 == $1 }
+        sidebarWidthSubscription = sidebarState.$controlColumns
+            .combineLatest(sidebarState.$isVisible, sidebarState.$controlRowWidth)
+            .removeDuplicates { $0.0 == $1.0 && $0.1 == $1.1 && $0.2 == $1.2 }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.scheduleSizeUpdate(invalidateFittingSize: true) }
 
