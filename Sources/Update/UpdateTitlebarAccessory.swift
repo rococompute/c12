@@ -118,7 +118,7 @@ struct TitlebarControlsStyleConfig {
     /// the remainder so their backdrop aligns with the Toggle View button.
     static let sidebarHostLeadingPadding = sidebarInset - leadingPadding
     /// Sidebar toggle, Back, Forward. c12: New Group and New Workspace join
-    /// them after Forward while the sidebar is shown.
+    /// them after Forward at two or more sidebar columns.
     static let controlCount = 3
     static let wideControlCount = 5
 
@@ -421,7 +421,7 @@ struct TitlebarControlsView: View {
         case toggleSidebar
         case historyBack
         case historyForward
-        /// c12: only while the sidebar is shown (`showsGroupControls`).
+        /// c12: only at two or more columns (`showsGroupControls`).
         case newGroup
         case newWorkspace
 
@@ -454,15 +454,10 @@ struct TitlebarControlsView: View {
         var id: String { action.rawValue }
     }
 
-    /// c12: New Group and New Workspace follow Forward while the sidebar is
-    /// shown, at any column count.
+    /// c12: New Group and New Workspace follow Forward, and the row spans the
+    /// sidebar ending with the view toggle, only at two or more columns. The
+    /// one-column sidebar has neither (and no graph view).
     private var showsGroupControls: Bool {
-        sidebarState.isVisible
-    }
-
-    /// c12: at two or more columns the row spans the sidebar and ends with
-    /// the view toggle (the one-column sidebar has no graph view).
-    private var showsWideRow: Bool {
         sidebarState.isVisible && sidebarState.showsWideControls
     }
 
@@ -548,9 +543,9 @@ struct TitlebarControlsView: View {
             historyControl(back: true, config: config)
             historyControl(back: false, config: config)
 
-            // c12: New Group and New Workspace sit here whenever the sidebar
-            // is shown, so the sidebar itself has no button row above its
-            // content.
+            // c12: New Group and New Workspace sit here at two or three
+            // columns. The one-column layout has no New Group or New
+            // Workspace button anywhere (the sidebar has no button row).
             if showsGroupControls {
                 newGroupControl(config: config)
                 TitlebarControlButton(config: config, action: onNewTab) {
@@ -565,7 +560,7 @@ struct TitlebarControlsView: View {
         }
 
         let content = Group {
-            if showsWideRow {
+            if showsGroupControls {
                 SidebarTitlebarControlRow(config: config,
                     sidebarWidth: sidebarState.controlRowWidth,
                     nativeAccessory: nativeAccessory,
@@ -697,7 +692,7 @@ struct TitlebarControlsView: View {
         let minimumSpacing: CGFloat = 6
         var items: [TitlebarHintLayoutItem] = []
         items.reserveCapacity(intervals.count)
-        for row in 0..<(wrapsRows && !showsWideRow ? 2 : 1) {
+        for row in 0..<(wrapsRows && !showsGroupControls ? 2 : 1) {
             let rowItems = intervals.filter { $0.row == row }
             let assignedRightEdges = ShortcutHintHorizontalPlanner.assignRightEdges(
                 for: rowItems.map { $0.interval }, minSpacing: minimumSpacing)
@@ -735,7 +730,7 @@ struct TitlebarControlsView: View {
                 + TitlebarControlsStyleConfig.hintRightSafetyShift
                 + titlebarHintBaseXShift
             let index = slot.rawValue
-            return (action, shortcut, width, (rightEdge - width)...rightEdge, wrapsRows && !showsWideRow ? index / 3 : 0)
+            return (action, shortcut, width, (rightEdge - width)...rightEdge, wrapsRows && !showsGroupControls ? index / 3 : 0)
         }
     }
 
@@ -747,9 +742,9 @@ struct TitlebarControlsView: View {
 
     private func titlebarButtonRightEdge(for slot: HintSlot, config: TitlebarControlsStyleConfig) -> CGFloat {
         let buttonIndex = slot.rawValue
-        let wrapped = wrapsRows && !showsWideRow
+        let wrapped = wrapsRows && !showsGroupControls
         let index = CGFloat(wrapped ? buttonIndex % 3 : buttonIndex)
-        let spacing = showsWideRow
+        let spacing = showsGroupControls
             ? SidebarTitlebarControlRowLayout(config: config, sidebarWidth: sidebarState.controlRowWidth,
                 nativeAccessory: nativeAccessory, toggleWidth: viewToggleWidth).spacing
             : (wrapped ? config.sidebarRowSpacing : config.spacing)

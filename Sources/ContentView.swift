@@ -2453,7 +2453,7 @@ struct ContentView: View {
         let config = (TitlebarControlsStyle(rawValue: titlebarControlsStyleRaw) ?? .classic).config
         return config.titleLeadingPadding(sidebarWidth: sidebarWidth,
             sidebarVisible: sidebarState.isVisible, isFullScreen: isFullScreen,
-            wideControls: sidebarState.isVisible,
+            wideControls: sidebarState.isVisible && sidebarState.showsWideControls,
             extra: CGFloat(debugTitlebarLeadingExtra), hintXOffset: titlebarHintXOffset)
     }
 
