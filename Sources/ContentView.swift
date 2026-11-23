@@ -2284,6 +2284,7 @@ struct ContentView: View {
                             isWorkspaceVisible: presentation.isPanelVisible,
                             isWorkspaceInputActive: isInputActive,
                             workspacePortalPriority: portalPriority,
+                            sidebarVisible: sidebarState.isVisible,
                             onThemeRefreshRequest: { reason, eventId, source, payloadHex in
                                 scheduleTitlebarThemeRefreshFromWorkspace(
                                     workspaceId: workspace.id,
@@ -8552,7 +8553,7 @@ struct WorkspaceSidebar: View {
 
     /// Space at top of sidebar for traffic light buttons
     private let trafficLightPadding: CGFloat = 28
-    private let tabRowSpacing: CGFloat = 4
+    private let tabRowSpacing: CGFloat = WorkspacePaneSpacing.gap
     /// Extra clearance between the traffic-light strip and the first
     /// workspace row so the row's selection highlight clears the
     /// `SidebarTopScrim` gradient. The scrim is `trafficLightPadding + 20`
@@ -8720,6 +8721,9 @@ struct WorkspaceSidebar: View {
                                                             Color.clear.frame(maxWidth: .infinity).frame(height: 0)
                                                         }
                                                     }
+                                                    // Each tile carries half a gap per side; the row adds
+                                                    // the other half, so edges and columns both get one gap.
+                                                    .padding(.horizontal, WorkspacePaneSpacing.gap / 2)
                                                     .fixedSize(horizontal: false, vertical: true)
                                                 }
                                             }
@@ -8741,7 +8745,7 @@ struct WorkspaceSidebar: View {
                                         if let ws = workspacesById[item.workspaceId] {
                                             workspaceRow(ws, item: item, chromeTokens: chromeTokens)
                                                 .anchorPreference(key: SidebarWorkspaceRowAnchorKey.self, value: .bounds) { [ws.id: $0] }
-                                                .padding(.leading, item.groupId == nil ? 0 : 12)
+                                                .padding(.leading, item.groupId == nil ? 0 : WorkspacePaneSpacing.gap)
                                                 .overlay(alignment: .topLeading) {
                                                     groupColorBar(
                                                         groupId: item.groupId,
@@ -8752,7 +8756,7 @@ struct WorkspaceSidebar: View {
                                                     if item.isLastGroupMember, draggedGroupId != nil,
                                                        dropIndicator?.groupId == item.groupId,
                                                        dropIndicator?.isGroupBody == false, dropIndicator?.edge == .bottom {
-                                                        Rectangle().fill(cmuxAccentColor()).frame(height: 2).padding(.horizontal, 6)
+                                                        Rectangle().fill(cmuxAccentColor()).frame(height: 2).padding(.horizontal, WorkspacePaneSpacing.gap)
                                                     }
                                                 }
                                         }
@@ -9129,7 +9133,7 @@ struct WorkspaceSidebar: View {
             }
         )
         .frame(height: height)
-        .padding(.horizontal, 6)
+        .padding(.horizontal, WorkspacePaneSpacing.gap)
     }
 
     /// Thin bar in the group's color down the leading edge of the group's block
@@ -9209,7 +9213,7 @@ struct WorkspaceSidebar: View {
                     targetRowHeight: WorkspaceGroupHeaderView.height(scale: chromeTokens.multiplier),
                     dragAutoScrollController: dragAutoScrollController, dropIndicator: $dropIndicator
                 ))
-        .padding(.horizontal, 6)
+        .padding(.horizontal, WorkspacePaneSpacing.gap)
     }
 
     /// Drop target for a panel dragged out of a panel strip: the card under
@@ -9222,8 +9226,9 @@ struct WorkspaceSidebar: View {
             ZStack {
                 if let targetId = panelDropTargetWorkspaceId,
                    let row = rows.first(where: { $0.workspaceId == targetId }) {
-                    // The card sits inside the row's 6pt horizontal inset.
-                    let card = row.frame.insetBy(dx: 6, dy: 0)
+                    // The card sits inside the row's horizontal inset: a full
+                    // gap in the list, half a gap per side in the tile grid.
+                    let card = row.frame.insetBy(dx: compact ? WorkspacePaneSpacing.gap / 2 : WorkspacePaneSpacing.gap, dy: 0)
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(BrandColors.goldSwiftUI.opacity(0.16))
                         .overlay(
@@ -9415,7 +9420,7 @@ struct WorkspaceSidebar: View {
                     if let ws = workspacesById[item.workspaceId] {
                         workspaceRow(ws, item: item, chromeTokens: chromeTokens)
                             .anchorPreference(key: SidebarWorkspaceRowAnchorKey.self, value: .bounds) { [ws.id: $0] }
-                            .padding(.leading, item.groupId == nil ? 0 : 12)
+                            .padding(.leading, item.groupId == nil ? 0 : WorkspacePaneSpacing.gap)
                             .overlay(alignment: .topLeading) {
                                 groupColorBar(
                                     groupId: item.groupId,
@@ -9426,7 +9431,7 @@ struct WorkspaceSidebar: View {
                                 if item.isLastGroupMember, draggedGroupId != nil,
                                    dropIndicator?.groupId == item.groupId,
                                    dropIndicator?.isGroupBody == false, dropIndicator?.edge == .bottom {
-                                    Rectangle().fill(cmuxAccentColor()).frame(height: 2).padding(.horizontal, 6)
+                                    Rectangle().fill(cmuxAccentColor()).frame(height: 2).padding(.horizontal, WorkspacePaneSpacing.gap)
                                 }
                             }
                     }
@@ -10348,7 +10353,7 @@ private struct SidebarFooter: View {
         SidebarDevFooter(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns)
 #else
         SidebarFooterButtons(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, WorkspacePaneSpacing.gap)
             .padding(.top, 4)
             .padding(.bottom, 6)
 #endif
@@ -11359,16 +11364,16 @@ private struct SidebarFlaggedAgentCluster: View {
     var body: some View {
         if attentionIndex.flaggedCount > 0 {
             if columns >= 2 {
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: WorkspacePaneSpacing.gap) {
                     FlaggedAgentsRow(count: attentionIndex.flaggedCount, onJump: jump)
                         .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
                     ForEach(1..<columns, id: \.self) { _ in
                         Color.clear.frame(minWidth: 0, maxWidth: .infinity, maxHeight: 0)
                     }
                 }
+                // The footer's inset and the tile grid's both equal the gap,
+                // so this row lines up with the tile columns as is.
                 .fixedSize(horizontal: false, vertical: true)
-                // The footer insets 10 pt; tile cards sit 6 pt from the edge.
-                .padding(.horizontal, -4)
             } else {
                 FlaggedAgentsRow(count: attentionIndex.flaggedCount, onJump: jump)
                     .fixedSize(horizontal: false, vertical: true)
@@ -11644,7 +11649,7 @@ private struct SidebarDevFooter: View {
                     .foregroundColor(.red)
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, WorkspacePaneSpacing.gap)
         .padding(.top, 4)
         .padding(.bottom, 6)
     }
@@ -13390,7 +13395,7 @@ private struct WorkspaceRowView: View, Equatable {
         let moveDownActionText = String(localized: "sidebar.workspace.moveDownAction", defaultValue: "Move Down")
         cardContents
         // Accept the sidebar's width even when a metadata row has a wider
-        // intrinsic size, so the card's trailing 6pt inset stays visible.
+        // intrinsic size, so the card's trailing inset stays visible.
         .frame(minWidth: 0, maxWidth: .infinity, maxHeight: tiled ? .infinity : nil, alignment: .topLeading)
         .clipped()
         .background(workspacePulseCardBackground())
@@ -13403,7 +13408,7 @@ private struct WorkspaceRowView: View, Equatable {
             }
         }
         .onDisappear { activeSidebarFlash = nil }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, tiled ? WorkspacePaneSpacing.gap / 2 : WorkspacePaneSpacing.gap)
         .background {
             GeometryReader { proxy in
                 Color.clear

@@ -1,17 +1,23 @@
 import SwiftUI
 
-/// One logical-point value for the workspace's outer inset and split gutters.
+/// One logical-point value for every layout gap: the workspace's outer inset
+/// and split gutters, and the sidebar's card insets, card spacing and group
+/// indent.
 enum WorkspacePaneSpacing {
     static let gap: CGFloat = 8
 }
 
 /// Inset the complete pane layout, including its tabs and focus borders.
+/// `leading` is zero beside the sidebar, whose cards already stop one gap
+/// short of its edge.
 struct WorkspacePaneInsets: ViewModifier {
     var background: Color = .clear
+    var leading: CGFloat = WorkspacePaneSpacing.gap
 
     func body(content: Content) -> some View {
+        let gap = WorkspacePaneSpacing.gap
         content
-            .padding(WorkspacePaneSpacing.gap)
+            .padding(EdgeInsets(top: gap, leading: leading, bottom: gap, trailing: gap))
             .background {
                 // Paint only the gap, so translucent pane backgrounds do not
                 // acquire a second layer beneath their existing content.
@@ -19,9 +25,11 @@ struct WorkspacePaneInsets: ViewModifier {
                     let bounds = CGRect(origin: .zero, size: geometry.size)
                     Path { path in
                         path.addRect(bounds)
-                        path.addRect(bounds.insetBy(
-                            dx: WorkspacePaneSpacing.gap,
-                            dy: WorkspacePaneSpacing.gap
+                        path.addRect(CGRect(
+                            x: leading,
+                            y: gap,
+                            width: max(0, bounds.width - leading - gap),
+                            height: max(0, bounds.height - 2 * gap)
                         ))
                     }
                     .fill(background, style: FillStyle(eoFill: true))

@@ -10,6 +10,9 @@ struct WorkspaceContentView: View {
     let isWorkspaceVisible: Bool
     let isWorkspaceInputActive: Bool
     let workspacePortalPriority: Int
+    /// The sidebar's cards already end one gap short of its edge, so the
+    /// panes drop their own leading inset beside it.
+    var sidebarVisible: Bool = false
     let onThemeRefreshRequest: ((
         _ reason: String,
         _ backgroundEventId: UInt64?,
@@ -234,7 +237,7 @@ struct WorkspaceContentView: View {
         // area keeps AppKit from adding another inset above that gap.
         let content = Group {
             bonsplitView
-                .modifier(WorkspacePaneInsets(background: paneGapBackground))
+                .modifier(WorkspacePaneInsets(background: paneGapBackground, leading: sidebarVisible ? 0 : WorkspacePaneSpacing.gap))
         }
         // c11 owns mark policy. Bonsplit receives only the resolved generic
         // permission to subscribe: no user-default, accessibility, or
