@@ -36,7 +36,7 @@ enum TitlebarControlsStyle: Int, CaseIterable, Identifiable {
         case .classic:
             return TitlebarControlsStyleConfig(
                 spacing: 10,
-                iconSize: 15,
+                iconSize: TitlebarControlsStyleConfig.sidebarIconSize,
                 buttonSize: 24,
                 badgeSize: 14,
                 badgeOffset: CGSize(width: 2, height: -2),
@@ -48,7 +48,7 @@ enum TitlebarControlsStyle: Int, CaseIterable, Identifiable {
         case .compact:
             return TitlebarControlsStyleConfig(
                 spacing: 6,
-                iconSize: 13,
+                iconSize: TitlebarControlsStyleConfig.sidebarIconSize,
                 buttonSize: 20,
                 badgeSize: 12,
                 badgeOffset: CGSize(width: 1, height: -1),
@@ -60,7 +60,7 @@ enum TitlebarControlsStyle: Int, CaseIterable, Identifiable {
         case .roomy:
             return TitlebarControlsStyleConfig(
                 spacing: 14,
-                iconSize: 16,
+                iconSize: TitlebarControlsStyleConfig.sidebarIconSize,
                 buttonSize: 28,
                 badgeSize: 16,
                 badgeOffset: CGSize(width: 3, height: -3),
@@ -72,7 +72,7 @@ enum TitlebarControlsStyle: Int, CaseIterable, Identifiable {
         case .pillGroup:
             return TitlebarControlsStyleConfig(
                 spacing: 8,
-                iconSize: 14,
+                iconSize: TitlebarControlsStyleConfig.sidebarIconSize,
                 buttonSize: 24,
                 badgeSize: 14,
                 badgeOffset: CGSize(width: 2, height: -2),
@@ -84,7 +84,7 @@ enum TitlebarControlsStyle: Int, CaseIterable, Identifiable {
         case .softButtons:
             return TitlebarControlsStyleConfig(
                 spacing: 8,
-                iconSize: 15,
+                iconSize: TitlebarControlsStyleConfig.sidebarIconSize,
                 buttonSize: 26,
                 badgeSize: 14,
                 badgeOffset: CGSize(width: 2, height: -2),
@@ -110,6 +110,8 @@ struct TitlebarControlsStyleConfig {
     let hoverBackground: Bool
 
     static let trafficLightInset: CGFloat = 78
+    /// Shared by the sidebar's top controls and footer info/bell buttons.
+    static let sidebarIconSize: CGFloat = 12
     static let leadingPadding: CGFloat = 4
     static let sidebarInset: CGFloat = WorkspacePaneSpacing.gap
     /// The controls already include leadingPadding; sidebar hosts add only
