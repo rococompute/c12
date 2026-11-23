@@ -12721,25 +12721,11 @@ private struct WorkspaceRowView: View, Equatable {
     }
 
     private var workspacePulseFooter: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 6) {
-                // Three or four kinds on a ~160pt card outruns the line.
-                // Shrinking the census is a better trade than cutting the
-                // last kind off it: the counts stay readable, and a card
-                // that lists browsers is exactly the card that needed the
-                // extra room.
-                Text(verbatim: workspacePulseCensusText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .truncationMode(.tail)
-                Spacer(minLength: 0)
-            }
-
-            workspacePulseMarkRow()
-        }
+        workspacePulseMarkRow()
         .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata - 0.5, design: .monospaced))
         .foregroundColor(.secondary.opacity(0.68))
-        // c12: no divider above the census; it sits one layout gap under the title.
+        // c12: the agent marks sit one layout gap under the title; the census
+        // moved to the card's bottom edge.
         .padding(.top, WorkspacePaneSpacing.gap)
     }
 
@@ -13170,6 +13156,23 @@ private struct WorkspaceRowView: View, Equatable {
             // card to its taller neighbour; zero otherwise. (c12: no
             // composition rail under it.)
             Spacer(minLength: 0)
+
+            // c12: the census sits on the card's bottom edge, right-aligned.
+            HStack(spacing: 6) {
+                Spacer(minLength: 0)
+                // Three or four kinds on a ~160pt card outruns the line.
+                // Shrinking the census is a better trade than cutting the
+                // last kind off it: the counts stay readable, and a card
+                // that lists browsers is exactly the card that needed the
+                // extra room.
+                Text(verbatim: workspacePulseCensusText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .truncationMode(.tail)
+            }
+            .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata - 0.5, design: .monospaced))
+            .foregroundColor(.secondary.opacity(0.68))
+            .padding(.top, WorkspacePaneSpacing.gap)
         }
         .animation(.easeInOut(duration: 0.2), value: workspace.logEntries.count)
         .animation(.easeInOut(duration: 0.2), value: workspace.progress != nil)
