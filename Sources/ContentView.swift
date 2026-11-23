@@ -12743,36 +12743,6 @@ private struct WorkspaceRowView: View, Equatable {
         .padding(.top, WorkspacePaneSpacing.gap)
     }
 
-    private func workspacePulseCompositionRail(scale: CGFloat = 1, topPadding: CGFloat = 9) -> some View {
-        GeometryReader { proxy in
-            let populatedStates = WorkspacePulseState.allCases.filter {
-                workspacePulse.agentCount(for: $0) > 0
-            }
-            let gap: CGFloat = 2 * scale
-            let totalGaps = gap * CGFloat(max(0, populatedStates.count - 1))
-            let availableWidth = max(0, proxy.size.width - totalGaps)
-            HStack(spacing: gap) {
-                ForEach(populatedStates, id: \.self) { state in
-                    Rectangle()
-                        .fill(workspacePulseColor(for: state))
-                        .frame(
-                            width: availableWidth
-                                * CGFloat(workspacePulse.agentCount(for: state))
-                                / CGFloat(max(1, workspacePulse.agents.count))
-                        )
-                }
-            }
-        }
-        .frame(height: 4 * scale)
-        .background(
-            Rectangle()
-                .fill(BrandColors.ruleSwiftUI.opacity(workspacePulse.agents.isEmpty ? 0.55 : 0.35))
-        )
-        .clipShape(Rectangle())
-        .padding(.top, topPadding)
-        .accessibilityHidden(true)
-    }
-
     private var workspacePulseIdentityColor: Color {
         if let themedRailColor {
             return Color(nsColor: themedRailColor)
@@ -13196,10 +13166,10 @@ private struct WorkspaceRowView: View, Equatable {
                     .truncationMode(.tail)
             }
 
-            // Holds the rail on the card's bottom edge when a Tiles row
-            // stretches this card to its taller neighbour; zero otherwise.
+            // Keeps the content top-aligned when a Tiles row stretches this
+            // card to its taller neighbour; zero otherwise. (c12: no
+            // composition rail under it.)
             Spacer(minLength: 0)
-            workspacePulseCompositionRail()
         }
         .animation(.easeInOut(duration: 0.2), value: workspace.logEntries.count)
         .animation(.easeInOut(duration: 0.2), value: workspace.progress != nil)
