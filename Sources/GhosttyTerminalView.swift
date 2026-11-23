@@ -1363,6 +1363,7 @@ class GhosttyApp {
     }
 
     private func loadDefaultConfigFilesWithLegacyFallback(_ config: ghostty_config_t) {
+        loadBundledDefaultPalette(config)
         ghostty_config_load_default_files(config)
         loadLegacyGhosttyConfigIfNeeded(config)
         ghostty_config_load_recursive_files(config)
@@ -1370,6 +1371,17 @@ class GhosttyApp {
         loadCJKFontFallbackIfNeeded(config)
         loadPanelLinkPreviewConfig(config)
         ghostty_config_finalize(config)
+    }
+
+    /// c12: the bundled default palette (`Resources/ghostty/c11-default.conf`,
+    /// Solarized Dark) goes in first, so every file the user's Ghostty config
+    /// loads afterwards overrides it. The chrome's colour reader
+    /// (`GhosttyConfig.loadFromDisk`) layers the same file the same way, so
+    /// the window background and the terminals agree.
+    private func loadBundledDefaultPalette(_ config: ghostty_config_t) {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("ghostty/c11-default.conf"),
+              FileManager.default.fileExists(atPath: url.path) else { return }
+        url.path.withCString { ghostty_config_load_file(config, $0) }
     }
 
     private func loadPanelLinkPreviewConfig(_ config: ghostty_config_t) {

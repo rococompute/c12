@@ -206,6 +206,19 @@ struct GhosttyConfig {
         if let bundleDefaults = readBundledC11muxDefaults() {
             config.parse(bundleDefaults)
         }
+        // c12: the bundled defaults name a theme (Solarized Dark). Apply it
+        // now, before the user's files, so their explicit colours override
+        // it as they do in the terminals; a user `theme` loads again below.
+        let bundledTheme = config.theme
+        if let bundledTheme {
+            config.loadTheme(
+                bundledTheme,
+                environment: ProcessInfo.processInfo.environment,
+                bundleResourceURL: Bundle.main.resourceURL,
+                preferredColorScheme: preferredColorScheme
+            )
+            config.theme = nil
+        }
 
         // Match Ghostty's default load order on macOS.
         let configPaths = [
