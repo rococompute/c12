@@ -12734,13 +12734,8 @@ private struct WorkspaceRowView: View, Equatable {
         }
         .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata - 0.5, design: .monospaced))
         .foregroundColor(.secondary.opacity(0.68))
-        .padding(.top, 8)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(workspacePulseDividerColor.opacity(0.42))
-                .frame(height: 1)
-        }
-        .padding(.top, 10)
+        // c12: no divider above the census; it sits one layout gap under the title.
+        .padding(.top, WorkspacePaneSpacing.gap)
     }
 
     private func workspacePulseCompositionRail(scale: CGFloat = 1, topPadding: CGFloat = 9) -> some View {
@@ -12785,13 +12780,6 @@ private struct WorkspaceRowView: View, Equatable {
             green: 0.51,
             blue: 0.57,
             alpha: 1
-        ))
-    }
-
-    private var workspacePulseDividerColor: Color {
-        Color(nsColor: WorkspacePulseDividerColorResolver.resolve(
-            customHex: workspace.customColor,
-            colorScheme: colorScheme
         ))
     }
 
