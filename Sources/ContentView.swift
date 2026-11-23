@@ -2453,7 +2453,7 @@ struct ContentView: View {
         let config = (TitlebarControlsStyle(rawValue: titlebarControlsStyleRaw) ?? .classic).config
         return config.titleLeadingPadding(sidebarWidth: sidebarWidth,
             sidebarVisible: sidebarState.isVisible, isFullScreen: isFullScreen,
-            wideControls: sidebarState.isVisible && sidebarState.showsWideControls,
+            wideControls: sidebarState.isVisible,
             extra: CGFloat(debugTitlebarLeadingExtra), hintXOffset: titlebarHintXOffset)
     }
 
@@ -8515,9 +8515,6 @@ struct WorkspaceSidebar: View {
     /// c12: the sidebar shows the group and workspace graph instead of the list.
     @AppStorage(SidebarGraphSettings.showGraphKey) private var showsSidebarGraph = false
     @State private var draggedGroupId: UUID?
-    /// c12: New Group's name editor, opened from the button beside Toggle view.
-    @State private var showingNewGroup = false
-    @State private var newGroupFocusTarget: WorkspaceGroupEditorFocusTarget?
     @State private var draggedWorkspaceId: UUID?
     @State private var dropIndicator: SidebarDropIndicator?
     @State private var panelDropTargetWorkspaceId: UUID?
@@ -8683,7 +8680,7 @@ struct WorkspaceSidebar: View {
                             Spacer()
                                 .frame(height: sidebarTopReservedHeight + firstRowTopInset)
 
-                            if !compact || draggedWorkspaceId != nil {
+                            if draggedWorkspaceId != nil {
                                 viewControls
                             }
 
@@ -8969,32 +8966,14 @@ struct WorkspaceSidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// One column keeps its New Group/New Workspace row. Wider layouts put
-    /// those actions and the view toggle in the titlebar controls row instead.
-    /// During a drag, retain the Move to Ungrouped target here in every layout.
+    /// New Group, New Workspace and the view toggle live in the titlebar
+    /// controls row in every layout, so this row appears only during a drag,
+    /// as the Move to Ungrouped target.
     private var viewControls: some View {
-        GeometryReader { geometry in
-            let spacing = TitlebarControlsStyleConfig.sidebarInset
-            if compact {
-                toggleViewButton
-                    .frame(width: geometry.size.width)
-            } else {
-                let showsToggle = draggedWorkspaceId != nil
-                let available = max(0, geometry.size.width - (showsToggle ? 2 : 1) * spacing)
-                HStack(spacing: spacing) {
-                    if showsToggle {
-                        toggleViewButton
-                            .frame(width: available * 0.5)
-                    }
-                    newGroupButton
-                        .frame(width: available * (showsToggle ? 0.25 : 0.5))
-                    newWorkspaceButton
-                        .frame(width: available * (showsToggle ? 0.25 : 0.5))
-                }
-            }
-        }
-        .frame(height: Self.viewControlsHeight)
-        .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
+        toggleViewButton
+            .frame(maxWidth: .infinity)
+            .frame(height: Self.viewControlsHeight)
+            .padding(.horizontal, TitlebarControlsStyleConfig.sidebarInset)
     }
 
     private static let viewControlsHeight: CGFloat = 30
@@ -9039,56 +9018,6 @@ struct WorkspaceSidebar: View {
             selectedWorkspaceIds: $selectedWorkspaceIds, lastSidebarSelectionIndex: $lastSidebarSelectionIndex,
             targetRowHeight: nil, dragAutoScrollController: dragAutoScrollController, dropIndicator: $dropIndicator
         ))
-    }
-
-    /// An icon-only button with Toggle view's background and height, its
-    /// icon centred in whatever width the row gives it.
-    private func sidebarIconButton(systemName: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 12))
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.viewControlsHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: SidebarCornerRadius.value))
-    }
-
-    private var newGroupButton: some View {
-        sidebarIconButton(systemName: "folder.badge.plus") {
-            newGroupFocusTarget = WorkspaceGroupEditorFocusTarget.capture()
-            showingNewGroup = true
-        }
-        .accessibilityIdentifier("SidebarNewGroup")
-        .accessibilityLabel(String(localized: "titlebar.newGroup.accessibilityLabel", defaultValue: "New Group"))
-        .help(String(localized: "workspaceGroup.new", defaultValue: "New Group"))
-        .popover(isPresented: $showingNewGroup, arrowEdge: .bottom) {
-            WorkspaceGroupNameEditor(
-                initialName: "",
-                title: String(localized: "workspaceGroup.new", defaultValue: "New Group"),
-                submitTitle: String(localized: "workspaceGroup.create", defaultValue: "Create"),
-                focusTarget: newGroupFocusTarget,
-                onSubmit: { name in
-                    _ = try workspaceManager.createWorkspaceGroup(name: name)
-                },
-                onDismiss: { showingNewGroup = false }
-            )
-        }
-    }
-
-    private var newWorkspaceButton: some View {
-        sidebarIconButton(systemName: "plus") {
-            if let appDelegate = AppDelegate.shared {
-                appDelegate.presentCreateWorkspaceSheet()
-            } else {
-                _ = workspaceManager.addTab()
-            }
-        }
-        .accessibilityIdentifier("SidebarNewWorkspace")
-        .accessibilityLabel(String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace"))
-        .help(KeyboardShortcutSettings.Action.newWorkspace.tooltip(
-            String(localized: "titlebar.newWorkspace.accessibilityLabel", defaultValue: "New Workspace")))
     }
 
     /// c12: the graph in the list's place. A workspace click selects it as a
