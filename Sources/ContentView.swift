@@ -12693,9 +12693,9 @@ private struct WorkspaceRowView: View, Equatable {
         GeometryReader { proxy in
             let layout = WorkspacePulseMarkRowMetrics.layout(count: agents.count, availableWidth: proxy.size.width)
             let visible = Array(agents.suffix(layout.visibleCount))
-            // Trailing alignment comes from the outer frame rather than a
-            // leading Spacer: a Spacer would add one more `layout.spacing`
-            // gap on top of the width the metrics just fitted.
+            // c12: leading-aligned (c11: trailing). Alignment comes from the
+            // outer frame rather than a Spacer: a Spacer would add one more
+            // `layout.spacing` gap on top of the width the metrics just fitted.
             HStack(spacing: layout.spacing) {
                 if layout.hiddenCount > 0 {
                     Text(verbatim: "+\(layout.hiddenCount)")
@@ -12715,7 +12715,7 @@ private struct WorkspaceRowView: View, Equatable {
                     )
                 }
             }
-            .frame(width: proxy.size.width, height: 14, alignment: .trailing)
+            .frame(width: proxy.size.width, height: 14, alignment: .leading)
         }
         .frame(height: 14)
     }
