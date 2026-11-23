@@ -56,12 +56,12 @@
     "version" : "0.01.001"
   },
   "palette" : {
-    "fog" : "#2A2F36",
-    "gold" : "#C4A561",
-    "surface" : "#121519",
-    "text" : "#E9EAEB",
-    "textDim" : "#8A8F96",
-    "void" : "#0A0C0F"
+    "fog" : "#073642",
+    "gold" : "#B58900",
+    "surface" : "#073642",
+    "text" : "#93A1A1",
+    "textDim" : "#586E75",
+    "void" : "#002B36"
   },
   "variables" : {
     "accent" : "$palette.gold",

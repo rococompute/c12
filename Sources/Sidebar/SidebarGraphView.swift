@@ -126,11 +126,12 @@ struct SidebarGraphPayload: Encodable, Equatable {
         }
         let dark = colorScheme == .dark
         let theme = Theme(
-            ink: dark ? "#E6E6E6" : "#1F1F1F",
-            muted: dark ? "#8C8C8C" : "#6E6E6E",
-            edge: dark ? "#4A4A4A" : "#C4C4C4",
+            // c12: Solarized Dark tones (base1, base00, base01, base02).
+            ink: dark ? "#93A1A1" : "#1F1F1F",
+            muted: dark ? "#657B83" : "#6E6E6E",
+            edge: dark ? "#586E75" : "#C4C4C4",
             accent: cmuxAccentNSColor(for: colorScheme).hexString(),
-            surface: dark ? "#262626" : "#FFFFFF",
+            surface: dark ? "#073642" : "#FFFFFF",
             waiting: BrandColors.accentHex,
             fontSize: Double(GhosttyApp.shared.configuredFontSizePoints() ?? Float(GhosttyConfig.load().fontSize)),
             fontFamilies: GhosttyConfig.load().fontFamilies

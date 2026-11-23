@@ -1,6 +1,6 @@
 {
   "colorScheme": "dark",
   "systemAppearance": "aqua",
-  "expectedBackgroundHex": "#121519FF",
-  "expectedOmnibarHex": "#121519FF"
+  "expectedBackgroundHex": "#073642FF",
+  "expectedOmnibarHex": "#073642FF"
 }
