@@ -38,7 +38,7 @@ final class SidebarHelpMenuUITests: XCTestCase {
         helpButton.click()
 
         let keyboardShortcutsItem = requireElement(
-            candidates: helpMenuItemCandidates(in: app, identifier: "SidebarHelpMenuOptionKeyboardShortcuts", title: "Keyboard Shortcuts"),
+            candidates: helpMenuItemCandidates(in: app, identifier: "SidebarHelpMenuOptionKeyboardShortcuts", title: "Keyboard shortcuts"),
             timeout: 3.0,
             description: "Keyboard Shortcuts help menu item"
         )
