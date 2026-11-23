@@ -285,6 +285,7 @@ struct BrowserPanelView: View {
     let onRequestPanelFocus: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.paneDropZone) private var paneDropZone
+    @Environment(\.bonsplitPaneTopCorners) private var paneTopCorners
     @AppStorage(ThemeAppStorage.Keys.m1bBrowserChromeMigrated, store: ThemeAppStorage.defaults)
     private var m1bBrowserChromeMigrated = false
     @AppStorage(ThemeAppStorage.Keys.workspaceFrameEnabled, store: ThemeAppStorage.defaults)
@@ -458,7 +459,8 @@ struct BrowserPanelView: View {
             return PanelFocusBorder.style(
                 workspace: owningWorkspace,
                 areaId: paneId.id,
-                edges: PortalWorkspaceFrameEdges(top: false)
+                edges: PortalWorkspaceFrameEdges(top: false),
+                topCorners: paneTopCorners
             )
         }
         guard workspaceFrameEnabled, themeManager.isEnabled else { return nil }

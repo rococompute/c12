@@ -3016,8 +3016,17 @@ final class WindowBrowserPortal: NSObject {
             // A flash playing on this border tints it toward the flash colour.
             PanelBorderFlash.apply(key: webViewId, now: now, style: &style, color: &color)
 
+            // c12: the border also runs beside the address bar above the web
+            // view, so it closes on the pane rule (and its top corners round
+            // there).
+            let borderFrame = NSRect(
+                x: containerView.frame.minX,
+                y: containerView.frame.minY,
+                width: containerView.frame.width,
+                height: containerView.frame.height + max(0, entry.paneTopChromeHeight)
+            )
             PortalWorkspaceFrameOverlay.appendWorkspaceFrameSegments(
-                for: containerView.frame,
+                for: borderFrame,
                 hostBounds: hostBounds,
                 style: style,
                 color: color,
@@ -3561,6 +3570,7 @@ final class WindowBrowserPortal: NSObject {
         guard entry.workspaceFrameStyle != style else { return }
         entry.workspaceFrameStyle = style
         entriesByWebViewId[webViewId] = entry
+        PanelFocusBorder.applyCornerMask(to: entry.containerView, style: style, includesTop: entry.paneTopChromeHeight <= 0.5)
         chromeOverlayView.needsDisplay = true
     }
 
@@ -3655,6 +3665,9 @@ final class WindowBrowserPortal: NSObject {
         entry.paneTopChromeHeight = resolvedHeight
         entriesByWebViewId[webViewId] = entry
         entry.containerView?.setPaneTopChromeHeight(resolvedHeight)
+        PanelFocusBorder.applyCornerMask(to: entry.containerView, style: entry.workspaceFrameStyle, includesTop: resolvedHeight <= 0.5)
+        // The border runs beside the address bar, so it moves with its height.
+        chromeOverlayView.needsDisplay = true
     }
 
     func forceRefreshWebView(withId webViewId: ObjectIdentifier, reason: String) {
@@ -3746,6 +3759,11 @@ final class WindowBrowserPortal: NSObject {
             paneTopChromeHeight: previousEntry?.paneTopChromeHeight ?? 0,
             transientRecoveryReason: previousEntry?.transientRecoveryReason,
             transientRecoveryRetriesRemaining: previousEntry?.transientRecoveryRetriesRemaining ?? 0
+        )
+        PanelFocusBorder.applyCornerMask(
+            to: containerView,
+            style: previousEntry?.workspaceFrameStyle,
+            includesTop: (previousEntry?.paneTopChromeHeight ?? 0) <= 0.5
         )
 
         let didChangeAnchor: Bool = {

@@ -606,13 +606,20 @@ struct PortalWorkspaceFrameEdges: Equatable {
 
 struct PortalWorkspaceFrameStyle: Equatable {
     let colorHex: String
-    let thicknessPt: CGFloat
+    var thicknessPt: CGFloat
     let opacity: Double
     let edges: PortalWorkspaceFrameEdges
     /// A workspace frame leaves an edge that meets a split divider to the
     /// divider. A panel's own border (`PanelFocusBorder`) draws it too, so
     /// each panel is wrapped on its own.
     let drawsDividerEdges: Bool
+    /// c12: rounds the bottom corners, and the top corners named below, to
+    /// this radius (zero keeps them square).
+    var cornerRadius: CGFloat = 0
+    /// c12: top corners where Bonsplit's pane rule reaches the side
+    /// (`PaneTopCorners`); their arcs rise onto the rule.
+    var roundsTopLeading = false
+    var roundsTopTrailing = false
 
     init(
         colorHex: String,
@@ -681,44 +688,64 @@ enum PortalWorkspaceFrameOverlay {
         // Where the frame meets a rounded window corner, straight strips run
         // into the window's corner mask and get shaved away at the diagonal.
         // Draw that corner as an arc concentric with the window instead.
-        let radius = windowCorners.map { min($0.radius, edgeFrame.width / 2, edgeFrame.height / 2) } ?? 0
-        func roundsCorner(_ corner: Corner, _ firstEdge: Bool, _ secondEdge: Bool) -> Bool {
-            guard let windowCorners, radius > thickness, firstEdge, secondEdge else { return false }
-            return cornerMatchesWindow(corner, frame: edgeFrame, windowBounds: windowCorners.bounds)
+        // c12: a panel border with its own `cornerRadius` rounds its bottom
+        // corners, and the top corners Bonsplit's pane rule reaches
+        // (`roundsTopLeading` / `roundsTopTrailing`). Those top arcs rise one
+        // thickness above the frame, onto the rule under the tab bar, which
+        // stops `cornerRadius` short of the side.
+        let windowRadius = windowCorners.map { min($0.radius, edgeFrame.width / 2, edgeFrame.height / 2) } ?? 0
+        let ownRadius = min(style.cornerRadius, edgeFrame.width / 2, edgeFrame.height / 2)
+        func cornerRadius(_ corner: Corner, _ firstEdge: Bool, _ secondEdge: Bool) -> CGFloat {
+            guard firstEdge, secondEdge else { return 0 }
+            var radius: CGFloat = 0
+            if ownRadius > thickness { radius = ownRadius }
+            if let windowCorners, windowRadius > thickness,
+               cornerMatchesWindow(corner, frame: edgeFrame, windowBounds: windowCorners.bounds) {
+                radius = max(radius, windowRadius)
+            }
+            return radius
         }
-        let roundsMinXMinY = roundsCorner(.minXMinY, drawsLeading, drawsBottom)
-        let roundsMaxXMinY = roundsCorner(.maxXMinY, drawsTrailing, drawsBottom)
-        let roundsMinXMaxY = roundsCorner(.minXMaxY, drawsLeading, drawsTop)
-        let roundsMaxXMaxY = roundsCorner(.maxXMaxY, drawsTrailing, drawsTop)
+        let raisedFrame = NSRect(
+            x: edgeFrame.minX,
+            y: edgeFrame.minY,
+            width: edgeFrame.width,
+            height: edgeFrame.height + thickness
+        )
+        let raisesMinXMaxY = !drawsTop && style.roundsTopLeading && drawsLeading && ownRadius > thickness
+        let raisesMaxXMaxY = !drawsTop && style.roundsTopTrailing && drawsTrailing && ownRadius > thickness
+        let rMinXMinY = cornerRadius(.minXMinY, drawsLeading, drawsBottom)
+        let rMaxXMinY = cornerRadius(.maxXMinY, drawsTrailing, drawsBottom)
+        let rMinXMaxY = raisesMinXMaxY ? ownRadius : cornerRadius(.minXMaxY, drawsLeading, drawsTop)
+        let rMaxXMaxY = raisesMaxXMaxY ? ownRadius : cornerRadius(.maxXMaxY, drawsTrailing, drawsTop)
 
         if drawsLeading {
-            let minY = edgeFrame.minY + (roundsMinXMinY ? radius : 0)
-            let maxY = edgeFrame.maxY - (roundsMinXMaxY ? radius : 0)
+            let minY = edgeFrame.minY + rMinXMinY
+            let maxY = raisesMinXMaxY ? raisedFrame.maxY - rMinXMaxY : edgeFrame.maxY - rMinXMaxY
             appendClipped(NSRect(x: edgeFrame.minX, y: minY, width: thickness, height: maxY - minY))
         }
         if drawsTrailing {
-            let minY = edgeFrame.minY + (roundsMaxXMinY ? radius : 0)
-            let maxY = edgeFrame.maxY - (roundsMaxXMaxY ? radius : 0)
+            let minY = edgeFrame.minY + rMaxXMinY
+            let maxY = raisesMaxXMaxY ? raisedFrame.maxY - rMaxXMaxY : edgeFrame.maxY - rMaxXMaxY
             appendClipped(NSRect(x: edgeFrame.maxX - thickness, y: minY, width: thickness, height: maxY - minY))
         }
         if drawsBottom {
-            let minX = edgeFrame.minX + (roundsMinXMinY ? radius : 0)
-            let maxX = edgeFrame.maxX - (roundsMaxXMinY ? radius : 0)
+            let minX = edgeFrame.minX + rMinXMinY
+            let maxX = edgeFrame.maxX - rMaxXMinY
             appendClipped(NSRect(x: minX, y: edgeFrame.minY, width: maxX - minX, height: thickness))
         }
         if drawsTop {
-            let minX = edgeFrame.minX + (roundsMinXMaxY ? radius : 0)
-            let maxX = edgeFrame.maxX - (roundsMaxXMaxY ? radius : 0)
+            let minX = edgeFrame.minX + rMinXMaxY
+            let maxX = edgeFrame.maxX - rMaxXMaxY
             appendClipped(NSRect(x: minX, y: edgeFrame.maxY - thickness, width: maxX - minX, height: thickness))
         }
 
-        for (corner, rounds) in [
-            (Corner.minXMinY, roundsMinXMinY),
-            (.maxXMinY, roundsMaxXMinY),
-            (.minXMaxY, roundsMinXMaxY),
-            (.maxXMaxY, roundsMaxXMaxY),
-        ] where rounds {
-            let segment = cornerArcSegment(corner, frame: edgeFrame, radius: radius, thickness: thickness, color: color)
+        for (corner, radius, cornerFrame) in [
+            (Corner.minXMinY, rMinXMinY, edgeFrame),
+            (.maxXMinY, rMaxXMinY, edgeFrame),
+            (.minXMaxY, rMinXMaxY, raisesMinXMaxY ? raisedFrame : edgeFrame),
+            (.maxXMaxY, rMaxXMaxY, raisesMaxXMaxY ? raisedFrame : edgeFrame),
+        ] where radius > 0 {
+            let segment = cornerArcSegment(corner, frame: cornerFrame, radius: radius, thickness: thickness, color: color)
             if segment.rect.intersects(hostBounds) {
                 segments.append(segment)
             }
@@ -1731,6 +1758,7 @@ final class WindowTerminalPortal: NSObject {
             workspaceFrameStyle: workspaceFrameStyle,
             transientRecoveryRetriesRemaining: 0
         )
+        PanelFocusBorder.applyCornerMask(to: hostedView, style: workspaceFrameStyle)
 
         let didChangeAnchor: Bool = {
             guard let previousAnchor = previousEntry?.anchorView else { return true }
@@ -1864,6 +1892,7 @@ final class WindowTerminalPortal: NSObject {
         guard entry.workspaceFrameStyle != style else { return }
         entry.workspaceFrameStyle = style
         entriesByHostedId[hostedId] = entry
+        PanelFocusBorder.applyCornerMask(to: entry.hostedView, style: style)
         dividerOverlayView.needsDisplay = true
     }
 

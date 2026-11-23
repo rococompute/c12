@@ -5,6 +5,7 @@ import Bonsplit
 /// View that renders the appropriate panel view based on panel type
 struct PanelContentView: View {
     @ObservedObject var workspace: Workspace
+    @Environment(\.bonsplitPaneTopCorners) private var paneTopCorners
     let panel: any Panel
     let paneId: PaneID
     let isFocused: Bool
@@ -70,6 +71,14 @@ struct PanelContentView: View {
                     onRequestPanelFocus: onRequestPanelFocus,
                     paneInteractionRuntime: workspace.paneInteractionRuntime
                 )
+                // Content stays inside the border's rounded corners.
+                .clipShape(UnevenRoundedRectangle(
+                    topLeadingRadius: paneTopCorners.leading ? WorkspacePaneSpacing.cornerRadius : 0,
+                    bottomLeadingRadius: WorkspacePaneSpacing.cornerRadius,
+                    bottomTrailingRadius: WorkspacePaneSpacing.cornerRadius,
+                    topTrailingRadius: paneTopCorners.trailing ? WorkspacePaneSpacing.cornerRadius : 0,
+                    style: .circular
+                ))
                 .overlay {
                     if !WorkspaceFrame.isDrawn {
                         MarkdownPanelFocusBorder(panel: markdownPanel, workspace: workspace, areaId: paneId.id)

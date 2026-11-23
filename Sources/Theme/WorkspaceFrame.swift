@@ -1,4 +1,5 @@
 import AppKit
+import Bonsplit
 import Foundation
 import SwiftUI
 
@@ -353,22 +354,58 @@ enum PanelFocusBorder {
 
     /// `highlight` (an unread notification's accent) replaces the focus colour
     /// at the focused thickness: the border is the one highlight, with no
-    /// ring drawn inside it.
+    /// ring drawn inside it. Corners are rounded to the pane radius: the
+    /// bottom ones whenever the bottom edge is drawn, the top ones where
+    /// Bonsplit's pane rule reaches the side (`topCorners`).
     static func style(
         workspace: Workspace?,
         areaId: UUID,
         edges: PortalWorkspaceFrameEdges,
-        highlight: NSColor? = nil
+        highlight: NSColor? = nil,
+        topCorners: PaneTopCorners = .square
     ) -> PortalWorkspaceFrameStyle {
         let focused = isFocused(workspace: workspace, areaId: areaId)
         let color = highlight ?? color(workspace: workspace, focused: focused)
-        return PortalWorkspaceFrameStyle(
+        var style = PortalWorkspaceFrameStyle(
             colorHex: color.hexString(includeAlpha: color.alphaComponent < 0.999),
             thicknessPt: focused || highlight != nil ? focusedThicknessPt : unfocusedThicknessPt,
             opacity: 1,
             edges: edges,
             drawsDividerEdges: true
         )
+        style.cornerRadius = WorkspacePaneSpacing.cornerRadius
+        style.roundsTopLeading = topCorners.leading
+        style.roundsTopTrailing = topCorners.trailing
+        return style
+    }
+
+    /// The corners a panel's content is clipped to, matching its border:
+    /// layer `maskedCorners` in AppKit's unflipped coordinates (MinY is the
+    /// bottom).
+    static func maskedCorners(for style: PortalWorkspaceFrameStyle?, includesTop: Bool = true) -> CACornerMask {
+        guard let style, style.cornerRadius > 0 else { return [] }
+        var corners: CACornerMask = []
+        if style.edges.bottom {
+            corners.insert(.layerMinXMinYCorner)
+            corners.insert(.layerMaxXMinYCorner)
+        }
+        if includesTop, style.roundsTopLeading { corners.insert(.layerMinXMaxYCorner) }
+        if includesTop, style.roundsTopTrailing { corners.insert(.layerMaxXMaxYCorner) }
+        return corners
+    }
+
+    /// Clips a portal-hosted panel view (which already masks to its bounds)
+    /// to its border's rounded corners, so content never shows outside the
+    /// curve. `includesTop` is false when other chrome (the browser's address
+    /// bar) sits between the view and the pane rule.
+    static func applyCornerMask(to view: NSView?, style: PortalWorkspaceFrameStyle?, includesTop: Bool = true) {
+        guard let view else { return }
+        view.wantsLayer = true
+        guard let layer = view.layer else { return }
+        let corners = maskedCorners(for: style, includesTop: includesTop)
+        let radius = corners.isEmpty ? 0 : style?.cornerRadius ?? 0
+        if layer.maskedCorners != corners { layer.maskedCorners = corners }
+        if layer.cornerRadius != radius { layer.cornerRadius = radius }
     }
 }
 
@@ -383,13 +420,14 @@ struct PanelFocusBorderOverlay: View {
 
     @State private var flashOpacity: Double = 0
     @State private var flashGeneration = 0
+    @Environment(\.bonsplitPaneTopCorners) private var topCorners
 
     var body: some View {
         let focused = PanelFocusBorder.isFocused(workspace: workspace, areaId: areaId)
         let thickness = focused ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt
         ZStack {
-            Self.edges(Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: focused)), thickness: thickness)
-            Self.edges(Color(nsColor: FlashAppearance.current(envelope: .paneRing).color), thickness: PanelFocusBorder.focusedThicknessPt)
+            edges(Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: focused)), thickness: thickness)
+            edges(Color(nsColor: FlashAppearance.current(envelope: .paneRing).color), thickness: PanelFocusBorder.focusedThicknessPt)
                 .opacity(flashOpacity)
         }
         .allowsHitTesting(false)
@@ -397,18 +435,9 @@ struct PanelFocusBorderOverlay: View {
         .onChange(of: flashToken) { _, _ in playFlash() }
     }
 
-    private static func edges(_ color: Color, thickness: CGFloat) -> some View {
-        ZStack {
-            HStack(spacing: 0) {
-                color.frame(width: thickness)
-                Spacer(minLength: 0)
-                color.frame(width: thickness)
-            }
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                color.frame(height: thickness)
-            }
-        }
+    private func edges(_ color: Color, thickness: CGFloat) -> some View {
+        PanelBorderPath(radius: WorkspacePaneSpacing.cornerRadius, thickness: thickness, topCorners: topCorners)
+            .stroke(color, style: StrokeStyle(lineWidth: thickness, lineCap: .butt, lineJoin: .miter))
     }
 
     private func playFlash() {
@@ -424,6 +453,42 @@ struct PanelFocusBorderOverlay: View {
                 withAnimation(animation) { flashOpacity = segment.targetOpacity }
             }
         }
+    }
+}
+
+/// A panel border's centre line, open at the top: down the leading side,
+/// along the bottom and up the trailing side, with `radius` corners at the
+/// bottom. A top corner Bonsplit's pane rule reaches (`topCorners`) curves
+/// onto the rule, which sits one thickness above the panel; elsewhere the
+/// side stops square at the panel's top, under the selected tab's own side.
+/// Stroked at `thickness`, its outer edge has radius `radius`.
+struct PanelBorderPath: Shape {
+    var radius: CGFloat
+    var thickness: CGFloat
+    var topCorners: PaneTopCorners
+
+    func path(in rect: CGRect) -> Path {
+        let half = thickness / 2
+        let left = rect.minX + half
+        let right = rect.maxX - half
+        let bottom = rect.maxY - half
+        let ruleY = rect.minY - half
+        let r = max(0, min(radius, rect.width / 2, rect.height / 2) - half)
+        var path = Path()
+        if topCorners.leading, r > 0 {
+            path.move(to: CGPoint(x: left + r, y: ruleY))
+            path.addArc(tangent1End: CGPoint(x: left, y: ruleY), tangent2End: CGPoint(x: left, y: bottom), radius: r)
+        } else {
+            path.move(to: CGPoint(x: left, y: rect.minY))
+        }
+        path.addArc(tangent1End: CGPoint(x: left, y: bottom), tangent2End: CGPoint(x: right, y: bottom), radius: r)
+        path.addArc(tangent1End: CGPoint(x: right, y: bottom), tangent2End: CGPoint(x: right, y: rect.minY), radius: r)
+        if topCorners.trailing, r > 0 {
+            path.addArc(tangent1End: CGPoint(x: right, y: ruleY), tangent2End: CGPoint(x: right - r, y: ruleY), radius: r)
+        } else {
+            path.addLine(to: CGPoint(x: right, y: rect.minY))
+        }
+        return path
     }
 }
 
@@ -475,13 +540,7 @@ enum PanelBorderFlash {
         let intensity = PanelFocusBorder.flashIntensity(progress: (now - flash.start) / flash.duration)
         guard intensity > 0 else { return }
         color = color.blended(withFraction: CGFloat(intensity), of: flash.color) ?? color
-        style = PortalWorkspaceFrameStyle(
-            colorHex: style.colorHex,
-            thicknessPt: max(style.thicknessPt, PanelFocusBorder.focusedThicknessPt),
-            opacity: style.opacity,
-            edges: style.edges,
-            drawsDividerEdges: style.drawsDividerEdges
-        )
+        style.thicknessPt = max(style.thicknessPt, PanelFocusBorder.focusedThicknessPt)
     }
 
     private static func advance() {

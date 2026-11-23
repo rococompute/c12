@@ -2150,6 +2150,45 @@ final class PortalWorkspaceFrameOverlayTests: XCTestCase {
         XCTAssertEqual(bottom.rect.minX, 200, "The corner beside the sidebar stays square.")
     }
 
+    func testPanelBorderRoundsBottomCornersAndRaisesTopArcsOntoThePaneRule() throws {
+        var style = PortalWorkspaceFrameStyle(
+            colorHex: "#00ff00",
+            thicknessPt: 2,
+            opacity: 1,
+            edges: PortalWorkspaceFrameEdges(top: false),
+            drawsDividerEdges: true
+        )
+        style.cornerRadius = 8
+        style.roundsTopTrailing = true
+        let host = NSRect(x: 0, y: 0, width: 800, height: 600)
+        var segments: [PortalChromeOverlaySegment] = []
+
+        // Away from the window's corners: only the border's own radius applies.
+        PortalWorkspaceFrameOverlay.appendWorkspaceFrameSegments(
+            for: NSRect(x: 100, y: 100, width: 400, height: 300),
+            hostBounds: host,
+            style: style,
+            color: .green,
+            dividerSegments: [],
+            into: &segments
+        )
+
+        let arcs = segments.filter { $0.path != nil }.map(\.rect)
+        XCTAssertEqual(arcs.count, 3, "Both bottom corners and the trailing top corner round; the leading top stays square.")
+        XCTAssertTrue(arcs.contains(NSRect(x: 100, y: 100, width: 8, height: 8)))
+        XCTAssertTrue(arcs.contains(NSRect(x: 492, y: 100, width: 8, height: 8)))
+        // The top arc rises one thickness above the panel, onto the rule.
+        XCTAssertTrue(arcs.contains(NSRect(x: 492, y: 394, width: 8, height: 8)))
+
+        let leading = try XCTUnwrap(segments.first { $0.path == nil && $0.rect.minX == 100 && $0.rect.width == 2 })
+        XCTAssertEqual(leading.rect.minY, 108)
+        XCTAssertEqual(leading.rect.maxY, 400, "The square top corner stops at the panel's top, under the tab's side.")
+        let trailing = try XCTUnwrap(segments.first { $0.path == nil && $0.rect.minX == 498 && $0.rect.width == 2 })
+        XCTAssertEqual(trailing.rect.maxY, 394, "The trailing side stops where its raised arc begins.")
+        XCTAssertFalse(segments.contains { $0.path == nil && $0.rect.height == 2 && $0.rect.minY >= 398 },
+                       "The border draws no top edge; the pane rule is Bonsplit's.")
+    }
+
     func testWorkspaceFrameLeavesCornerSquareWhenAnAdjacentEdgeIsHidden() {
         let style = PortalWorkspaceFrameStyle(
             colorHex: "#00ff00",

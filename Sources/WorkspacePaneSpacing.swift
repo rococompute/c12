@@ -5,6 +5,9 @@ import SwiftUI
 /// indent.
 enum WorkspacePaneSpacing {
     static let gap: CGFloat = 8
+    /// Corner radius of each pane's outline (Bonsplit's `paneCornerRadius`),
+    /// and of the terminal, browser and markdown content inside it.
+    static let cornerRadius: CGFloat = 8
 }
 
 /// Inset the complete pane layout, including its tabs and focus borders.

@@ -5656,6 +5656,7 @@ final class Workspace: Identifiable, ObservableObject {
             dividerStyle: .init(thicknessPt: divider.thicknessPt)
         )
         appearance.tabCountFontName = SidebarGraphFont.nativeFontName(families: GhosttyConfig.load().fontFamilies)
+        appearance.paneCornerRadius = WorkspacePaneSpacing.cornerRadius
         Self.applyChromeScale(tokens, to: &appearance)
         return appearance
     }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Bonsplit
 import Foundation
 import AppKit
 
@@ -12,6 +13,7 @@ struct TerminalPanelView: View {
     @AppStorage(ThemeAppStorage.Keys.workspaceFrameEnabled, store: ThemeAppStorage.defaults)
     private var workspaceFrameEnabled = true
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.bonsplitPaneTopCorners) private var paneTopCorners
     // [TextBox] TextBox Input settings (plan §4.3)
     @AppStorage(TextBoxInputSettings.enterToSendKey)
     private var textBoxEnterToSend = TextBoxInputSettings.defaultEnterToSend
@@ -53,7 +55,8 @@ struct TerminalPanelView: View {
                 edges: PortalWorkspaceFrameEdges(bottom: !showTextBox, top: false),
                 highlight: hasUnreadNotification && notificationPaneRingEnabled
                     ? FlashAppearance.current(envelope: .paneRing).color
-                    : nil
+                    : nil,
+                topCorners: paneTopCorners
             )
         }
         guard workspaceFrameEnabled, themeManager.isEnabled else { return nil }
