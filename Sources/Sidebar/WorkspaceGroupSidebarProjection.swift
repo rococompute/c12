@@ -46,6 +46,9 @@ struct WorkspaceGroupMemberAttention: Equatable {
         self.lifecycleByPanel = lifecycleByPanel
     }
 
+    /// c12: panels asking for something, flagged plus waiting.
+    var badgeCount: Int { flaggedCount + waitingCount }
+
     static let zero = Self()
 }
 
@@ -128,6 +131,10 @@ struct WorkspaceGroupSidebarProjection: Equatable {
     /// Bumped when any member's agent lifecycle changes, so the sidebar
     /// rebuilds row pulses even when no header count moved.
     var pulseRevision = 0
+    /// c12: per-workspace title badge, flagged plus waiting panels (the same
+    /// rule as a group header's badge, so a group equals the sum of its
+    /// members). Only nonzero workspaces have an entry.
+    var attentionCountByWorkspace: [UUID: Int] = [:]
 
     static let empty = Self(rows: [], visibleWorkspaceIds: [], headersById: [:])
 
@@ -153,10 +160,14 @@ struct WorkspaceGroupSidebarProjection: Equatable {
         var activeGroups = Set<UUID>()
         var pinnedUngrouped: [WorkspaceGroupSidebarWorkspaceRow] = []
         var unpinnedUngrouped: [WorkspaceGroupSidebarWorkspaceRow] = []
+        var attentionCounts: [UUID: Int] = [:]
         for (index, workspace) in workspaces.enumerated() {
             // A transient orphan remains reachable as an ungrouped row.
             let groupId = workspace.groupId.flatMap { seenGroups.contains($0) ? $0 : nil }
             let row = WorkspaceGroupSidebarWorkspaceRow(workspaceId: workspace.id, groupId: groupId, canonicalIndex: index, isPinned: workspace.isPinned)
+            if let attention = attentionByWorkspace[workspace.id], attention.badgeCount > 0 {
+                attentionCounts[workspace.id] = attention.badgeCount
+            }
             if let groupId {
                 members[groupId, default: []].append(row)
                 let attention = attentionByWorkspace[workspace.id] ?? .zero
@@ -198,7 +209,8 @@ struct WorkspaceGroupSidebarProjection: Equatable {
             }
             appendWorkspaces(pinned ? pinnedUngrouped : unpinnedUngrouped)
         }
-        return Self(rows: rows, visibleWorkspaceIds: visibleWorkspaceIds, headersById: headersById)
+        return Self(rows: rows, visibleWorkspaceIds: visibleWorkspaceIds, headersById: headersById,
+                    attentionCountByWorkspace: attentionCounts)
     }
 }
 
@@ -428,6 +440,10 @@ final class WorkspaceGroupSidebarCoordinator: ObservableObject {
             summary.unreadCount += change.new.unreadCount - change.old.unreadCount
             headers[groupId] = WorkspaceGroupSidebarHeader(group: header.group, summary: summary, isActive: header.isActive)
         }
+        var attentionCounts = projection.attentionCountByWorkspace
+        for (id, change) in attentionChanges {
+            attentionCounts[id] = change.new.badgeCount > 0 ? change.new.badgeCount : nil
+        }
         let selectedGroupId = selected.flatMap { orderEntries[$0]?.groupId }
         if selected != projectedSelection {
             for (id, header) in headers {
@@ -438,12 +454,14 @@ final class WorkspaceGroupSidebarCoordinator: ObservableObject {
             }
             projectedSelection = selected
         }
-        guard headers != projection.headersById || pulseChanged else { return }
+        guard headers != projection.headersById || pulseChanged
+                || attentionCounts != projection.attentionCountByWorkspace else { return }
         let rows = projection.rows.map { row -> WorkspaceGroupSidebarRow in
             if case .group(let header) = row, let updated = headers[header.group.id] { return .group(updated) }
             return row
         }
         projection = WorkspaceGroupSidebarProjection(rows: rows, visibleWorkspaceIds: projection.visibleWorkspaceIds,
-                                                     headersById: headers, pulseRevision: pulseRevision)
+                                                     headersById: headers, pulseRevision: pulseRevision,
+                                                     attentionCountByWorkspace: attentionCounts)
     }
 }

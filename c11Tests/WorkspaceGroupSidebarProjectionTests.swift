@@ -124,6 +124,24 @@ final class WorkspaceGroupSidebarProjectionTests: XCTestCase {
         XCTAssertTrue(projection.visibleWorkspaceIds.isEmpty)
     }
 
+    func testWorkspaceBadgeCountsFlaggedPlusWaitingForGroupedAndUngroupedWorkspaces() {
+        let group = WorkspaceGroup(name: "Group")
+        let grouped = UUID(), ungrouped = UUID(), quiet = UUID()
+        let projection = WorkspaceGroupSidebarProjection.make(groups: [group], workspaces: [
+            WorkspaceOrderEntry(id: grouped, isPinned: false, groupId: group.id),
+            WorkspaceOrderEntry(id: ungrouped, isPinned: false, groupId: nil),
+            WorkspaceOrderEntry(id: quiet, isPinned: false, groupId: nil)
+        ], attentionByWorkspace: [
+            grouped: .init(panels: [.init(isFlagged: true, isWaiting: true, isSuppressed: false),
+                                    .init(isFlagged: false, isWaiting: true, isSuppressed: true)]),
+            ungrouped: .init(panels: [.init(isFlagged: false, isWaiting: true, isSuppressed: false)]),
+            quiet: .init(unreadCount: 4)
+        ])
+        XCTAssertEqual(projection.attentionCountByWorkspace, [grouped: 2, ungrouped: 1])
+        let summary = projection.headersById[group.id]?.summary
+        XCTAssertEqual((summary?.flaggedCount ?? 0) + (summary?.waitingCount ?? 0), 2)
+    }
+
     func testMembershipTransferSubtractsOldHeaderAndAddsNewHeaderWithoutChangingRowIdentity() {
         let a = WorkspaceGroup(name: "A"), b = WorkspaceGroup(name: "B")
         let id = UUID()

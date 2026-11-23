@@ -9309,6 +9309,7 @@ struct WorkspaceSidebar: View {
             canCloseWorkspace: canCloseWorkspace,
             accessibilityWorkspaceCount: workspaceCount,
             unreadCount: unreadCount,
+            attentionCount: groupCoordinator.projection.attentionCountByWorkspace[ws.id] ?? 0,
             workspacePulse: workspacePulse,
             rowSpacing: tabRowSpacing,
             setSelectionToTabs: { selection = .tabs },
@@ -12325,6 +12326,7 @@ private struct WorkspaceRowView: View, Equatable {
         lhs.canCloseWorkspace == rhs.canCloseWorkspace &&
         lhs.accessibilityWorkspaceCount == rhs.accessibilityWorkspaceCount &&
         lhs.unreadCount == rhs.unreadCount &&
+        lhs.attentionCount == rhs.attentionCount &&
         lhs.workspacePulse == rhs.workspacePulse &&
         lhs.rowSpacing == rhs.rowSpacing &&
         lhs.showsWorkspaceId == rhs.showsWorkspaceId &&
@@ -12360,6 +12362,9 @@ private struct WorkspaceRowView: View, Equatable {
     let canCloseWorkspace: Bool
     let accessibilityWorkspaceCount: Int
     let unreadCount: Int
+    /// c12: flagged plus waiting panels, the title badge (same rule as the
+    /// group header's badge). Precomputed by the group projection.
+    let attentionCount: Int
     /// Cheap, value-typed rollup of the workspace's existing notification and
     /// agent-liveness truth. Precomputed by VerticalTabsSidebar.
     let workspacePulse: WorkspacePulseSummary
@@ -13008,6 +13013,12 @@ private struct WorkspaceRowView: View, Equatable {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .layoutPriority(1)
+
+                // c12: blue badge of this workspace's panels asking for
+                // something (flagged plus waiting); nothing at zero.
+                C12AttentionBadge(count: attentionCount,
+                                  fontSize: chromeTokens.sidebarWorkspaceDetail,
+                                  height: 16 * chromeTokens.multiplier)
 
                 Spacer(minLength: 2)
 

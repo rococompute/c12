@@ -80,19 +80,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                             .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
                             .lineLimit(1)
                             .truncationMode(.tail)
-                        if attentionCount > 0 {
-                            Text(verbatim: attentionCount > 99
-                                 ? String(localized: "workspaceGroup.countOverflow", defaultValue: "99+")
-                                 : String(attentionCount))
-                                .font(.c12(size: 10 * scale, weight: .semibold))
-                                .monospacedDigit()
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 5 * scale)
-                                .frame(minWidth: 16 * scale, minHeight: 16 * scale)
-                                .background(Capsule().fill(BrandColors.accentSwiftUI))
-                                .fixedSize()
-                                .accessibilityHidden(true)
-                        }
+                        C12AttentionBadge(count: attentionCount, fontSize: 10 * scale, height: 16 * scale)
                         Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -402,4 +390,30 @@ private func workspaceGroupSymbolName(_ raw: String?) -> String {
     guard let raw, !raw.isEmpty,
           NSImage(systemSymbolName: raw, accessibilityDescription: nil) != nil else { return "folder.fill" }
     return raw
+}
+
+/// c12: the blue pill after a workspace group's or a workspace card's title,
+/// counting panels asking for something (flagged plus waiting). Draws nothing
+/// at zero; above 99 reads "99+". Decorative: the counts are in the owner's
+/// accessibility summary.
+struct C12AttentionBadge: View {
+    let count: Int
+    let fontSize: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        if count > 0 {
+            Text(verbatim: count > 99
+                 ? String(localized: "workspaceGroup.countOverflow", defaultValue: "99+")
+                 : String(count))
+                .font(.c12(size: fontSize, weight: .semibold))
+                .monospacedDigit()
+                .foregroundColor(.white)
+                .padding(.horizontal, height * 0.3)
+                .frame(minWidth: height, minHeight: height)
+                .background(Capsule().fill(BrandColors.accentSwiftUI))
+                .fixedSize()
+                .accessibilityHidden(true)
+        }
+    }
 }
