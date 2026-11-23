@@ -72,11 +72,11 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .help(collapseLabel)
 
                 Button { onFocus(group.id) } label: {
-                    // c12: "(N) name [K]", N the group's workspace count and K
-                    // a blue badge of panels asking for something (flagged
-                    // plus waiting), hidden at zero. The name truncates first.
+                    // c12: "name [K]", K a blue badge of panels asking for
+                    // something (flagged plus waiting), hidden at zero. The
+                    // name truncates first.
                     HStack(spacing: 5 * scale) {
-                        Text(verbatim: "(\(summary.memberCount)) \(group.name)")
+                        Text(verbatim: group.name)
                             .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
                             .lineLimit(1)
                             .truncationMode(.tail)
