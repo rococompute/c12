@@ -71,6 +71,13 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .accessibilityValue(Text(verbatim: group.name))
                 .help(collapseLabel)
 
+                // c12: the group icon in outline (folder by default), uncoloured.
+                Image(systemName: workspaceGroupOutlinedSymbolName(group.icon))
+                    .font(.c12(size: 13 * scale))
+                    .foregroundColor(.secondary)
+                    .frame(width: 18 * scale, height: 24 * scale)
+                    .accessibilityHidden(true)
+
                 Button { onFocus(group.id) } label: {
                     // c12: "name [K]", K a blue badge of panels asking for
                     // something (flagged plus waiting), hidden at zero. The
@@ -390,6 +397,15 @@ private func workspaceGroupSymbolName(_ raw: String?) -> String {
     guard let raw, !raw.isEmpty,
           NSImage(systemSymbolName: raw, accessibilityDescription: nil) != nil else { return "folder.fill" }
     return raw
+}
+
+/// c12: the outline variant of a group's symbol, `folder` for the default
+/// `folder.fill`; a symbol with no outline variant is drawn as it is.
+private func workspaceGroupOutlinedSymbolName(_ raw: String?) -> String {
+    let name = workspaceGroupSymbolName(raw)
+    guard name.hasSuffix(".fill") else { return name }
+    let outlined = String(name.dropLast(".fill".count))
+    return NSImage(systemSymbolName: outlined, accessibilityDescription: nil) != nil ? outlined : name
 }
 
 /// c12: the blue pill after a workspace group's or a workspace card's title,
