@@ -124,13 +124,12 @@ struct MailboxDrawerTheme {
 }
 
 /// The envelope among a pane's tab controls, for the pane's selected panel,
-/// in the same icon colour as the terminal and globe buttons. While mail
-/// waits it shows the unread count, and the envelope fills only while its
-/// pane is focused (outlined otherwise, as an empty inbox is). Highlighted
-/// while the drawer is open. A panel that shows no mailbox draws nothing.
+/// always filled and in the same icon colour as the terminal and globe
+/// buttons, whatever the pane's focus. While mail waits it shows the unread
+/// count in that colour. Highlighted while the drawer is open. A panel that
+/// shows no mailbox draws nothing.
 struct PaneMailboxButton: View {
     let workspace: Workspace
-    let paneId: PaneID
     let panelId: UUID
     let appearance: BonsplitConfiguration.Appearance
 
@@ -144,9 +143,7 @@ struct PaneMailboxButton: View {
                 panelId: panelId,
                 model: MailboxBadgeStore.shared.model(workspace: workspace, panelId: panelId),
                 drawer: MailboxDrawerController.forPanel(panelId),
-                appearance: appearance,
-                // Read here so focus changes re-evaluate this view.
-                isPaneFocused: workspace.bonsplitController.focusedPaneId == paneId
+                appearance: appearance
             )
             .id(panelId)
         }
@@ -159,7 +156,6 @@ private struct PaneMailboxButtonBody: View {
     @ObservedObject var model: MailboxBadgeModel
     @ObservedObject var drawer: MailboxDrawerController
     let appearance: BonsplitConfiguration.Appearance
-    let isPaneFocused: Bool
 
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.colorScheme) private var colorScheme
@@ -171,7 +167,7 @@ private struct PaneMailboxButtonBody: View {
 
     var body: some View {
         SplitToolbarButton(
-            systemImage: unread > 0 && isPaneFocused ? "envelope.fill" : "envelope",
+            systemImage: "envelope.fill",
             tooltip: helpText,
             appearance: appearance,
             badge: unread > 0 ? MailboxPanelMail.countText(unread) : nil,
