@@ -9028,11 +9028,11 @@ struct WorkspaceSidebar: View {
         .accessibilityLabel(graphShown
             ? String(localized: "sidebar.toggleView.showList", defaultValue: "Show Workspace List")
             : String(localized: "sidebar.toggleView.showGraph", defaultValue: "Show Workspace Graph"))
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: SidebarCornerRadius.value))
         .overlay {
             if draggedWorkspaceId != nil, let indicator = dropIndicator,
                indicator.workspaceId == nil && indicator.groupId == nil {
-                RoundedRectangle(cornerRadius: 5).stroke(cmuxAccentColor(), lineWidth: 2)
+                RoundedRectangle(cornerRadius: SidebarCornerRadius.value).stroke(cmuxAccentColor(), lineWidth: 2)
             }
         }
         .onDrop(of: SidebarWorkspaceDragPayload.dropContentTypes, delegate: SidebarWorkspaceDropDelegate(
@@ -9054,7 +9054,7 @@ struct WorkspaceSidebar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: SidebarCornerRadius.value))
     }
 
     private var newGroupButton: some View {
@@ -9184,7 +9184,7 @@ struct WorkspaceSidebar: View {
         .opacity(draggedGroupId == header.group.id ? 0.6 : 1)
         .overlay {
             if dropIndicator?.groupId == header.group.id && dropIndicator?.isGroupBody == true {
-                RoundedRectangle(cornerRadius: 6).stroke(cmuxAccentColor(), lineWidth: 2)
+                RoundedRectangle(cornerRadius: SidebarCornerRadius.value).stroke(cmuxAccentColor(), lineWidth: 2)
             }
         }
         .overlay(alignment: .top) {
@@ -9229,10 +9229,10 @@ struct WorkspaceSidebar: View {
                     // The card sits inside the row's horizontal inset: a full
                     // gap in the list, half a gap per side in the tile grid.
                     let card = row.frame.insetBy(dx: compact ? WorkspacePaneSpacing.gap / 2 : WorkspacePaneSpacing.gap, dy: 0)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                         .fill(BrandColors.goldSwiftUI.opacity(0.16))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                                 .strokeBorder(BrandColors.goldSwiftUI, lineWidth: 2)
                         )
                         .frame(width: card.width, height: card.height)
@@ -10743,7 +10743,7 @@ private struct SidebarFeedbackComposerSheet: View {
                     }
                     .padding(10)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                             .fill(Color.primary.opacity(0.04))
                     )
                 }
@@ -11428,15 +11428,15 @@ private struct FlaggedAgentsRow: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                     .fill(violet)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                     .stroke(violet, lineWidth: 0.75)
             )
             .foregroundColor(BrandColors.blackSwiftUI)
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("SidebarFlaggedAgentsButton")
@@ -11621,7 +11621,7 @@ private struct SidebarFooterIconButtonStyleBody: View {
     var body: some View {
         configuration.label
             .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                     .fill(Color.primary.opacity(backgroundOpacity))
             )
             .onHover { hovering in
@@ -13054,7 +13054,7 @@ private struct WorkspaceRowView: View, Equatable {
 
     @ViewBuilder
     private func workspacePulseCardBackground() -> some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
             .fill(workspacePulseBaseColor)
             .overlay {
                 RadialGradient(
@@ -13066,7 +13066,7 @@ private struct WorkspaceRowView: View, Equatable {
                     startRadius: 0,
                     endRadius: 180
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous))
             }
             .overlay {
                 LinearGradient(
@@ -13077,10 +13077,10 @@ private struct WorkspaceRowView: View, Equatable {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous))
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                     .strokeBorder(
                         workspacePulseBorderColor,
                         lineWidth: workspacePulseBorderLineWidth
@@ -13089,7 +13089,7 @@ private struct WorkspaceRowView: View, Equatable {
             .overlay {
                 if let workspacePulseInnerRingColor {
                     let inset = workspacePulseInnerRingInset
-                    RoundedRectangle(cornerRadius: 12 - inset, style: .continuous)
+                    RoundedRectangle(cornerRadius: max(0, SidebarCornerRadius.value - inset), style: .continuous)
                         .strokeBorder(workspacePulseInnerRingColor, lineWidth: 2)
                         .padding(inset)
                         .allowsHitTesting(false)

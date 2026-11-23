@@ -86,7 +86,7 @@ final class SidebarFlashDrawingView: NSView {
         request.appearance.color.withAlphaComponent(
             request.appearance.color.alphaComponent * FlashEnvelope.sidebarFill.peakScale
         ).setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: 12, yRadius: 12).fill()
+        NSBezierPath(roundedRect: bounds, xRadius: SidebarCornerRadius.value, yRadius: SidebarCornerRadius.value).fill()
         // This is the real, nontransparent pulse paint, not receipt, onChange,
         // an animation completion or a layout callback. Scanout is measured
         // independently by the guest recording.

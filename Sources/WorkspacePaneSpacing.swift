@@ -39,3 +39,9 @@ struct WorkspacePaneInsets: ViewModifier {
             .ignoresSafeArea(.container, edges: .top)
     }
 }
+
+/// One corner radius for the sidebar and its controls: cards, buttons, group
+/// headers, drop highlights and the footer. Capsule badges stay capsules.
+enum SidebarCornerRadius {
+    static let value: CGFloat = 8
+}
