@@ -280,10 +280,28 @@ struct WorkspaceContentView: View {
                 .compactMap { $0.surfaceId }
         )
         let manualUnread = workspace.manualUnreadPanelIds
+        // c12: terminal tabs whose panel border shows the unread highlight
+        // (TerminalPanelView's rule); Bonsplit pulses their tab and pane rule
+        // with it, so the whole outline pulses.
+        let ringEnabled = UserDefaults.standard.object(forKey: NotificationAreaRingSettings.enabledKey) as? Bool
+            ?? NotificationAreaRingSettings.defaultEnabled
+        var unreadHighlightTabIds: Set<TabID> = []
+        defer {
+            if workspace.bonsplitController.unreadHighlightTabIds != unreadHighlightTabIds {
+                workspace.bonsplitController.unreadHighlightTabIds = unreadHighlightTabIds
+            }
+        }
 
         for paneId in workspace.bonsplitController.allPaneIds {
             for bonsplitTab in workspace.bonsplitController.tabs(inPane: paneId) {
                 let panelId = workspace.tabIdFromBonsplitTabId(bonsplitTab.id)
+                if ringEnabled, let panelId, workspace.panels[panelId] is TerminalPanel,
+                   Workspace.shouldShowUnreadIndicator(
+                       hasUnreadNotification: notificationStore.hasUnreadNotification(forWorkspaceId: workspace.id, surfaceId: panelId),
+                       isManuallyUnread: manualUnread.contains(panelId)
+                   ) {
+                    unreadHighlightTabIds.insert(bonsplitTab.id)
+                }
                 let expectedKind = panelId.flatMap { workspace.panelKind(panelId: $0) }
                 let expectedPinned = panelId.map { workspace.isPanelPinned($0) } ?? false
                 let expectedActivity = panelId.flatMap {

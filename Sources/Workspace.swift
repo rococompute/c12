@@ -5657,6 +5657,7 @@ final class Workspace: Identifiable, ObservableObject {
         )
         appearance.tabCountFontName = SidebarGraphFont.nativeFontName(families: GhosttyConfig.load().fontFamilies)
         appearance.paneCornerRadius = WorkspacePaneSpacing.cornerRadius
+        appearance.unreadHighlightHex = FlashAppearance.current(envelope: .paneRing).color.hexString()
         Self.applyChromeScale(tokens, to: &appearance)
         return appearance
     }

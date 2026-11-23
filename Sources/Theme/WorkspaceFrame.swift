@@ -376,6 +376,9 @@ enum PanelFocusBorder {
         style.cornerRadius = WorkspacePaneSpacing.cornerRadius
         style.roundsTopLeading = topCorners.leading
         style.roundsTopTrailing = topCorners.trailing
+        // An unseen update pulses the whole outline, Bonsplit's tab and rule
+        // included (`PaneUnreadPulse`).
+        style.pulses = highlight != nil
         return style
     }
 

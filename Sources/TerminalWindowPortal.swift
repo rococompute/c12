@@ -556,6 +556,9 @@ struct PortalChromeOverlaySegment {
     /// A rounded frame corner. When set, the overlay fills this path instead
     /// of `rect`, which then only bounds it for dirty-rect checks.
     var path: NSBezierPath? = nil
+    /// c12: part of an unread border; the overlay draws it in its pulse
+    /// layer (`PaneUnreadPulse`) instead of filling it.
+    var pulses = false
 }
 
 /// The rounded corners of the window that hosts a portal, in the portal
@@ -620,6 +623,8 @@ struct PortalWorkspaceFrameStyle: Equatable {
     /// (`PaneTopCorners`); their arcs rise onto the rule.
     var roundsTopLeading = false
     var roundsTopTrailing = false
+    /// c12: an unseen update; the border pulses (`PaneUnreadPulse`).
+    var pulses = false
 
     init(
         colorHex: String,
@@ -652,6 +657,7 @@ enum PortalWorkspaceFrameOverlay {
         windowCorners: PortalWindowCorners? = nil,
         into segments: inout [PortalChromeOverlaySegment]
     ) {
+        let firstSegmentIndex = segments.count
         let visibleFrame = frame.intersection(hostBounds)
         guard !visibleFrame.isNull,
               visibleFrame.width > 1,
@@ -748,6 +754,11 @@ enum PortalWorkspaceFrameOverlay {
             let segment = cornerArcSegment(corner, frame: cornerFrame, radius: radius, thickness: thickness, color: color)
             if segment.rect.intersects(hostBounds) {
                 segments.append(segment)
+            }
+        }
+        if style.pulses {
+            for index in firstSegmentIndex..<segments.count {
+                segments[index].pulses = true
             }
         }
     }
@@ -911,6 +922,7 @@ final class PortalSplitDividerOverlayView: NSView {
         let chromeSegments = superview.map {
             chromeSegmentProvider?($0, chromeDividerSegments) ?? []
         } ?? []
+        updatePulseLayer(with: chromeSegments.filter(\.pulses))
         let visibleSegments: [DividerSegment]
         if dividerSegments.isEmpty {
             visibleSegments = []
@@ -930,7 +942,7 @@ final class PortalSplitDividerOverlayView: NSView {
             NSBezierPath(rect: Self.pixelAligned(segment.rect)).fill()
         }
 
-        for segment in chromeSegments where segment.rect.intersects(dirtyRect) {
+        for segment in chromeSegments where !segment.pulses && segment.rect.intersects(dirtyRect) {
             segment.color.setFill()
             if let path = segment.path {
                 path.fill()
@@ -938,6 +950,68 @@ final class PortalSplitDividerOverlayView: NSView {
                 NSBezierPath(rect: Self.pixelAligned(segment.rect)).fill()
             }
         }
+    }
+
+    /// c12: unread borders pulse in a shape layer driven by Core Animation,
+    /// so the pulse costs no redraws; this view redraws only when the
+    /// borders change. Its keyframes sample `PaneUnreadPulse` over one
+    /// period, phased to `CACurrentMediaTime()` like Bonsplit's half of the
+    /// outline.
+    private var pulseLayer: CAShapeLayer?
+    private static let pulseAnimationKey = "c12.unreadPulse"
+
+    private func updatePulseLayer(with segments: [PortalChromeOverlaySegment]) {
+        guard !segments.isEmpty else {
+            if let pulseLayer, pulseLayer.path != nil {
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                pulseLayer.path = nil
+                pulseLayer.removeAnimation(forKey: Self.pulseAnimationKey)
+                CATransaction.commit()
+            }
+            return
+        }
+        wantsLayer = true
+        guard let hostLayer = layer else { return }
+        let shape: CAShapeLayer
+        if let pulseLayer {
+            shape = pulseLayer
+        } else {
+            shape = CAShapeLayer()
+            shape.actions = ["path": NSNull(), "fillColor": NSNull(), "frame": NSNull(), "bounds": NSNull(), "position": NSNull()]
+            hostLayer.addSublayer(shape)
+            pulseLayer = shape
+        }
+        let path = CGMutablePath()
+        for segment in segments {
+            if let bezier = segment.path {
+                path.addPath(bezier.cgPath)
+            } else {
+                path.addRect(Self.pixelAligned(segment.rect))
+            }
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shape.frame = bounds
+        shape.path = path
+        shape.fillColor = segments[0].color.cgColor
+        CATransaction.commit()
+
+        guard shape.animation(forKey: Self.pulseAnimationKey) == nil else { return }
+        let period = PaneUnreadPulse.period
+        let steps = 24
+        let animation = CAKeyframeAnimation(keyPath: "opacity")
+        animation.values = (0...steps).map { step in
+            PaneUnreadPulse.opacity(at: period * Double(step) / Double(steps))
+        }
+        animation.keyTimes = (0...steps).map { NSNumber(value: Double($0) / Double(steps)) }
+        animation.duration = period
+        animation.repeatCount = .infinity
+        animation.isRemovedOnCompletion = false
+        let now = CACurrentMediaTime()
+        animation.beginTime = shape.convertTime(now, from: nil) - now.truncatingRemainder(dividingBy: period)
+        shape.opacity = Float(PaneUnreadPulse.opacity(at: now))
+        shape.add(animation, forKey: Self.pulseAnimationKey)
     }
 
     private func collectDividerSegments(in view: NSView, into result: inout [DividerSegment]) {
