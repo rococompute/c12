@@ -418,7 +418,7 @@ struct cmuxApp: App {
             CommandGroup(replacing: .appSettings) { }
 
             CommandGroup(replacing: .appInfo) {
-                Button(String(localized: "menu.app.about", defaultValue: "About c11")) {
+                Button(String(localized: "menu.app.about", defaultValue: "About c12")) {
                     showAboutPanel()
                 }
                 Button(String(localized: "menu.app.settings", defaultValue: "c12 Settings…")) {
@@ -523,7 +523,7 @@ struct cmuxApp: App {
             // here so the menu earns its space. About c11 doubles as the app's
             // identity card and a useful answer to "what is this thing?"
             CommandGroup(replacing: .help) {
-                Button(String(localized: "menu.help.about", defaultValue: "About c11")) {
+                Button(String(localized: "menu.help.about", defaultValue: "About c12")) {
                     showAboutPanel()
                 }
             }
@@ -1730,7 +1730,7 @@ private enum SettingsAboutWindowKind: String, CaseIterable, Identifiable {
         case .settings:
             return String(localized: "settings.title", defaultValue: "c12 Settings")
         case .about:
-            return "About c11"
+            return "About c12"
         }
     }
 
@@ -1843,7 +1843,7 @@ private struct SettingsAboutTitlebarDebugOptions: Equatable {
         case .about:
             return SettingsAboutTitlebarDebugOptions(
                 overridesEnabled: false,
-                windowTitle: "About c11",
+                windowTitle: "About c12",
                 titleVisibility: .hidden,
                 titlebarAppearsTransparent: true,
                 movableByWindowBackground: false,
@@ -3204,13 +3204,10 @@ private final class SidebarDebugWindowController: NSWindowController, NSWindowDe
 }
 
 private struct AboutPanelView: View {
-    @Environment(\.openURL) private var openURL
+    /// c12: the commit links to this repo (C11Commit is stamped into Info.plist
+    /// at build time) and reads in GitHub's owner/repo@sha form.
+    private static let repo = "rococompute/c12"
 
-    private let forkURL = URL(string: "https://github.com/Stage-11-Agentics/c11")
-    private let docsURL = URL(string: "https://github.com/Stage-11-Agentics/c11")
-
-    private var version: String? { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String }
-    private var build: String? { Bundle.main.infoDictionary?["CFBundleVersion"] as? String }
     private var commit: String? {
         C11BuildIdentity.resolveCommit(
             info: Bundle.main.infoDictionary ?? [:],
@@ -3229,54 +3226,26 @@ private struct AboutPanelView: View {
 
             VStack(alignment: .center, spacing: 32) {
                 VStack(alignment: .center, spacing: 8) {
-                    Text(String(localized: "about.appName", defaultValue: "c11"))
+                    Text(String(localized: "about.appName", defaultValue: "c12"))
                         .bold()
                         .font(.c12(.title))
-                    Text(String(localized: "about.forkAttribution", defaultValue: "A Stage 11 Agentics fork of cmux by manaflow-ai"))
+                    Text(String(localized: "about.c12ForkAttribution", defaultValue: "A fork of c11 by Stage 11 Agentics"))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.c12(.caption))
                         .tint(.secondary)
                         .opacity(0.85)
-                    Text(String(localized: "about.description", defaultValue: "terminal command center for the operator:agent pair.\nmany panels. one workspace. one field of view."))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .font(.c12(.caption))
-                        .tint(.secondary)
-                        .opacity(0.8)
                 }
                 .textSelection(.enabled)
 
                 VStack(spacing: 2) {
-                    if let version {
-                        AboutPropertyRow(label: String(localized: "about.version", defaultValue: "Version"), text: version)
-                    }
-                    if let build {
-                        AboutPropertyRow(label: String(localized: "about.build", defaultValue: "Build"), text: build)
-                    }
-                    let commitText = commit ?? "—"
+                    let commitText = commit.map { "\(Self.repo)@\($0)" } ?? "—"
                     let commitURL = commit.flatMap { hash in
-                        URL(string: "https://github.com/Stage-11-Agentics/c11/commit/\(hash)")
+                        URL(string: "https://github.com/\(Self.repo)/commit/\(hash)")
                     }
                     AboutPropertyRow(label: String(localized: "about.commit", defaultValue: "Commit"), text: commitText, url: commitURL)
                 }
                 .frame(maxWidth: .infinity)
-
-                HStack(spacing: 8) {
-                    if let url = docsURL {
-                        Button(String(localized: "about.docs", defaultValue: "Docs")) {
-                            openURL(url)
-                        }
-                    }
-                    if let url = forkURL {
-                        Button(String(localized: "about.github", defaultValue: "GitHub")) {
-                            openURL(url)
-                        }
-                    }
-                    Button(String(localized: "about.licenses", defaultValue: "Licenses")) {
-                        AcknowledgmentsWindowController.shared.show()
-                    }
-                }
 
                 if let copy = copyright, !copy.isEmpty {
                     Text(copy)

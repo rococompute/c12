@@ -6212,43 +6212,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11"
+            "value": "c12"
           }
         }
       }
@@ -38878,43 +38878,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About c11"
+            "value": "About c12"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11について"
+            "value": "c12について"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 c11"
+            "value": "关于 c12"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關於 c11"
+            "value": "關於 c12"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11에 관하여"
+            "value": "c12에 관하여"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "О программе c11"
+            "value": "О программе c12"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Про c11"
+            "value": "Про c12"
           }
         }
       }
@@ -83372,43 +83372,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About c11"
+            "value": "About c12"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11について"
+            "value": "c12について"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11에 관하여"
+            "value": "c12에 관하여"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 c11"
+            "value": "关于 c12"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關於 c11"
+            "value": "關於 c12"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "О программе c11"
+            "value": "О программе c12"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Про c11"
+            "value": "Про c12"
           }
         }
       }
