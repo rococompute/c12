@@ -16,7 +16,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     let onFocus: (UUID) -> Void
     let onRename: (UUID, String) throws -> Void
     let onSetColor: (UUID, String?) throws -> Void
-    let onSetIcon: (UUID, String?) throws -> Void
     let onTogglePin: (UUID) -> Void
     let onUngroup: (UUID) -> Void
     let onDelete: (UUID) -> Void
@@ -26,7 +25,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     @State private var actionError: String?
 
     private enum Editor: String, Identifiable {
-        case name, icon, error
+        case name, error
         var id: String { rawValue }
     }
 
@@ -150,10 +149,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                     onSubmit: { try onRename(group.id, $0) },
                     onDismiss: { self.editor = nil }
                 )
-            case .icon:
-                WorkspaceGroupIconEditor(initialIcon: group.icon, focusTarget: editorFocusTarget,
-                                         onSubmit: { try onSetIcon(group.id, $0) },
-                                         onDismiss: { self.editor = nil })
             case .error:
                 VStack(alignment: .leading, spacing: 12) {
                     Text(verbatim: actionError ?? "")
@@ -187,7 +182,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 }
             }
         }
-        Button(String(localized: "workspaceGroup.icon", defaultValue: "Icon…")) { beginEditing(.icon) }
         Button(group.isPinned
                ? String(localized: "workspaceGroup.unpin", defaultValue: "Unpin Group")
                : String(localized: "workspaceGroup.pin", defaultValue: "Pin Group")) { onTogglePin(group.id) }
@@ -319,76 +313,6 @@ struct WorkspaceGroupNameEditor: View {
         guard !trimmed.isEmpty else { return }
         do {
             try onSubmit(trimmed)
-            onDismiss()
-        } catch { errorMessage = error.localizedDescription }
-    }
-}
-
-private struct WorkspaceGroupIconEditor: View {
-    let initialIcon: String?
-    let focusTarget: WorkspaceGroupEditorFocusTarget?
-    let onSubmit: (String?) throws -> Void
-    let onDismiss: () -> Void
-
-    @State private var draft = ""
-    @State private var errorMessage: String?
-    @FocusState private var fieldFocused: Bool
-
-    private var trimmed: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var valid: Bool {
-        trimmed.isEmpty || NSImage(systemSymbolName: trimmed, accessibilityDescription: nil) != nil
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(String(localized: "workspaceGroup.iconTitle", defaultValue: "Group Icon")).font(.c12(.headline))
-            HStack {
-                Image(c12Symbol: workspaceGroupSymbolName(trimmed)).frame(width: 24, height: 24)
-                    .accessibilityHidden(true)
-                TextField(String(localized: "workspaceGroup.iconName", defaultValue: "SF Symbol name"), text: $draft)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($fieldFocused)
-                    .onSubmit { submit() }
-            }
-            Text(verbatim: errorMessage ?? (valid ? " " : String(localized: "workspaceGroup.invalidIcon", defaultValue: "Enter a valid SF Symbol name.")))
-                .foregroundColor(.red)
-                .font(.c12(.caption))
-                .frame(height: 36, alignment: .topLeading)
-                .accessibilityHidden(errorMessage == nil && valid)
-            HStack {
-                Button(String(localized: "workspaceGroup.cancel", defaultValue: "Cancel"), action: onDismiss)
-                    .keyboardShortcut(.cancelAction)
-                Button(String(localized: "workspaceGroup.clearIcon", defaultValue: "Clear Icon")) {
-                    draft = ""
-                    submit()
-                }
-                Spacer()
-                Button(String(localized: "workspaceGroup.save", defaultValue: "Save")) { submit() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!valid)
-            }
-        }
-        .padding(16)
-        .frame(width: 320)
-        .onAppear { draft = initialIcon ?? ""; fieldFocused = false }
-        .task {
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                DispatchQueue.main.async { continuation.resume() }
-            }
-            guard !Task.isCancelled else { return }
-            fieldFocused = true
-        }
-        .onExitCommand(perform: onDismiss)
-        .onDisappear {
-            fieldFocused = false
-            focusTarget?.restore()
-        }
-    }
-
-    private func submit() {
-        guard valid else { return }
-        do {
-            try onSubmit(trimmed.isEmpty ? nil : trimmed)
             onDismiss()
         } catch { errorMessage = error.localizedDescription }
     }

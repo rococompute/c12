@@ -9103,7 +9103,6 @@ struct WorkspaceSidebar: View {
             },
             onRename: { try workspaceManager.renameWorkspaceGroup(id: $0, name: $1) },
             onSetColor: { try workspaceManager.setWorkspaceGroupColor(id: $0, color: $1) },
-            onSetIcon: { try workspaceManager.setWorkspaceGroupIcon(id: $0, icon: $1) },
             onTogglePin: { id in
                 guard let group = workspaceManager.workspaceGroups.first(where: { $0.id == id }) else { return }
                 try? workspaceManager.setWorkspaceGroupPinned(id: id, pinned: !group.isPinned)
