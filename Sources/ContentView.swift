@@ -13024,6 +13024,20 @@ private struct WorkspaceRowView: View, Equatable {
                 .frame(minWidth: 18, minHeight: 19, alignment: .trailing)
             }
 
+            // TEL-2/TEL-4: the status section owns the decay-clock observation
+            // and renders either the explicit status rows (with age decay) or,
+            // once they expire, the single derived-activity takeover pill.
+            // c12: directly under the title, above the agent marks.
+            if detailVisibility.showsMetadata {
+                SidebarStatusSection(
+                    workspace: workspace,
+                    isActive: usesInvertedActiveForeground,
+                    topPadding: WorkspacePaneSpacing.gap,
+                    onFocus: { updateSelection() }
+                )
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
             workspacePulseFooter
 
             // C11-25: preserve the focused surface's CPU/RSS reading without
@@ -13060,15 +13074,6 @@ private struct WorkspaceRowView: View, Equatable {
 
             if detailVisibility.showsMetadata {
                 let metadataBlocks = workspace.sidebarMetadataBlocksInDisplayOrder()
-                // TEL-2/TEL-4: the status section owns the decay-clock observation
-                // and renders either the explicit status rows (with age decay) or,
-                // once they expire, the single derived-activity takeover pill.
-                SidebarStatusSection(
-                    workspace: workspace,
-                    isActive: usesInvertedActiveForeground,
-                    onFocus: { updateSelection() }
-                )
-                .transition(.opacity.combined(with: .move(edge: .top)))
                 if !metadataBlocks.isEmpty {
                     SidebarMetadataMarkdownBlocks(
                         blocks: metadataBlocks,
@@ -14450,6 +14455,8 @@ private struct SidebarProgressIndicator: View {
 private struct SidebarStatusSection: View {
     @ObservedObject var workspace: Workspace
     let isActive: Bool
+    /// Gap above the rows, applied only when they render.
+    var topPadding: CGFloat = 0
     let onFocus: () -> Void
 
     @ObservedObject private var decayClock = SidebarDecayClock.shared
@@ -14488,6 +14495,7 @@ private struct SidebarStatusSection: View {
         VStack(alignment: .leading, spacing: 2) {
             if !takeoverActive, !entries.isEmpty {
                 SidebarMetadataRows(entries: entries, isActive: isActive, onFocus: onFocus)
+                    .padding(.top, topPadding)
             }
         }
     }
