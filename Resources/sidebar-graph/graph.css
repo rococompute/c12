@@ -1,8 +1,7 @@
-/* c12: Nordwand Mono (fonts/), the bundled terminal default, as fallback; Departure Mono (fonts/, SIL OFL 1.1) for the graph. */
+/* c12: Nordwand Mono (fonts/), the bundled terminal default. */
 @font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/nordwand-mono-regular.otf) format('opentype'); }
 @font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/nordwand-mono-medium.otf) format('opentype'); }
 @font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/nordwand-mono-bold.otf) format('opentype'); }
-@font-face { font-family: 'Departure Mono'; font-style: normal; font-weight: 400; font-display: block; src: url(fonts/departure-mono-regular.woff2) format('woff2'); }
 
 html, body {
   margin: 0;
@@ -11,9 +10,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font: 11px "Departure Mono", "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, monospace;
-  /* c12: Departure Mono has one weight; never fake bold on a pixel font. */
-  font-synthesis: none;
+  font: 12px "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, monospace;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -53,9 +50,10 @@ svg.graph:active {
   cursor: pointer;
 }
 
-/* c12: labels use Departure Mono (body), not the terminal's font. */
+/* The terminal's font: the page sets the user's Ghostty font-family first
+   (theme.fontFamilies); otherwise Ghostty's default, JetBrains Mono. */
 .node text {
-  font-family: "Departure Mono", "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+  font-family: var(--terminal-font, "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
   pointer-events: none;
 }
 
