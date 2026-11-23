@@ -61,7 +61,7 @@
     "surface" : "#073642",
     "text" : "#93A1A1",
     "textDim" : "#586E75",
-    "void" : "#19272E"
+    "void" : "#24272D"
   },
   "variables" : {
     "accent" : "$palette.gold",

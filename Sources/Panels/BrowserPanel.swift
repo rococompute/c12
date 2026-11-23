@@ -106,10 +106,6 @@ enum GhosttyBackgroundTheme {
             opacity: GhosttyApp.shared.defaultBackgroundOpacity
         )
     }
-
-    /// c12: the sidebar colour, RGB 36,39,45 (#24272D): the background a coding
-    /// agent paints in its panel while unfocused, so the sidebar matches it.
-    static let sidebarColor = NSColor(srgbRed: 36 / 255, green: 39 / 255, blue: 45 / 255, alpha: 1)
 }
 
 enum BrowserSearchEngine: String, CaseIterable, Identifiable {

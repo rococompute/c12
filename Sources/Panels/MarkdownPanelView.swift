@@ -651,8 +651,8 @@ private struct MarkdownReaderPalette {
     // c12: the dark shell matches the viewer's Solarized Dark theme (paper
     // and chrome base03, ink base1, secondary base00, rule base01, controls
     // base02, gold Solarized yellow; c11: neutral greys and brand gold).
-    var paper: Color { isDark ? Self.solarized(0x19272E) : Color(nsColor: NSColor(calibratedWhite: 0.985, alpha: 1)) }
-    var chrome: Color { isDark ? Self.solarized(0x19272E) : Color(nsColor: NSColor(calibratedWhite: 0.93, alpha: 1)) }
+    var paper: Color { isDark ? Self.solarized(0x24272D) : Color(nsColor: NSColor(calibratedWhite: 0.985, alpha: 1)) }
+    var chrome: Color { isDark ? Self.solarized(0x24272D) : Color(nsColor: NSColor(calibratedWhite: 0.93, alpha: 1)) }
     var ink: Color { isDark ? Self.solarized(0x93A1A1) : Color(nsColor: NSColor(calibratedWhite: 0.08, alpha: 1)) }
     var secondary: Color { isDark ? Self.solarized(0x657B83) : Color(nsColor: NSColor(calibratedWhite: 0.38, alpha: 1)) }
     var rule: Color { isDark ? Self.solarized(0x586E75) : Color(nsColor: NSColor(calibratedWhite: 0.7, alpha: 1)) }
