@@ -130,8 +130,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                       label: String(localized: "workspaceGroup.flaggedCount", defaultValue: "\(summary.flaggedCount) flagged panels"))
                 badge("hourglass", count: summary.waitingCount, color: BrandColors.accentSwiftUI,
                       label: String(localized: "workspaceGroup.waitingCount", defaultValue: "\(summary.waitingCount) waiting panels"))
-                badge("envelope.badge", count: summary.unreadCount, color: BrandColors.accentSwiftUI,
-                      label: String(localized: "workspaceGroup.unreadCount", defaultValue: "\(summary.unreadCount) unread notifications"))
                 Spacer(minLength: 0)
             }
             .padding(.leading, 25 * scale)
