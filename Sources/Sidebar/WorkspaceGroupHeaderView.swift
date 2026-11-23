@@ -81,12 +81,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .accessibilityValue(Text(verbatim: group.name))
                 .help(collapseLabel)
 
-                Image(systemName: workspaceGroupSymbolName(group.icon))
-                    .font(.c12(size: 13 * scale))
-                    .foregroundColor(tint)
-                    .frame(width: 18 * scale, height: 24 * scale)
-                    .accessibilityHidden(true)
-
                 Button { onFocus(group.id) } label: {
                     // c12: "(N) name", N the group's workspace count.
                     Text(verbatim: "(\(summary.memberCount)) \(group.name)")
