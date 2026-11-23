@@ -50,6 +50,9 @@ struct WorkspaceGroupHeaderView: View, Equatable {
         return .secondary
     }
 
+    /// Panels asking for something: flagged plus waiting (c12's title badge).
+    private var attentionCount: Int { summary.flaggedCount + summary.waitingCount }
+
     private var summaryLabel: String {
         String(localized: "workspaceGroup.accessibility.summary",
                defaultValue: "\(group.name): \(summary.memberCount) workspaces, \(summary.flaggedCount) flagged panels, \(summary.waitingCount) waiting panels, \(summary.unreadCount) unread notifications")
@@ -82,14 +85,32 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .help(collapseLabel)
 
                 Button { onFocus(group.id) } label: {
-                    // c12: "(N) name", N the group's workspace count.
-                    Text(verbatim: "(\(summary.memberCount)) \(group.name)")
-                        .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .frame(height: 24 * scale)
-                        .contentShape(Rectangle())
+                    // c12: "(N) name [K]", N the group's workspace count and K
+                    // a blue badge of panels asking for something (flagged
+                    // plus waiting), hidden at zero. The name truncates first.
+                    HStack(spacing: 5 * scale) {
+                        Text(verbatim: "(\(summary.memberCount)) \(group.name)")
+                            .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        if attentionCount > 0 {
+                            Text(verbatim: attentionCount > 99
+                                 ? String(localized: "workspaceGroup.countOverflow", defaultValue: "99+")
+                                 : String(attentionCount))
+                                .font(.c12(size: 10 * scale, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 5 * scale)
+                                .frame(minWidth: 16 * scale, minHeight: 16 * scale)
+                                .background(Capsule().fill(BrandColors.accentSwiftUI))
+                                .fixedSize()
+                                .accessibilityHidden(true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(height: 24 * scale)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(summaryLabel))
