@@ -14,8 +14,9 @@ enum BrandColors {
     static let ruleHex       = "#333333"
     static let dimHex        = "#555555"
     static let whiteHex      = "#e8e8e8"
-    static let goldHex       = "#c9a84c"
-    static let goldFaintHex  = "#c9a84c33"
+    /// c12: Solarized yellow (c11: #c9a84c brand gold).
+    static let goldHex       = "#b58900"
+    static let goldFaintHex  = "#b5890033"
     static let paperFillHex  = "#E8E2D0"
     /// c12's highlight colour (Solarized blue): unread, flash, waiting,
     /// mail and the default workspace colour.
@@ -27,8 +28,8 @@ enum BrandColors {
     static let rule: NSColor       = srgb(0x33, 0x33, 0x33)
     static let dim: NSColor        = srgb(0x55, 0x55, 0x55)
     static let white: NSColor      = srgb(0xe8, 0xe8, 0xe8)
-    static let gold: NSColor       = srgb(0xc9, 0xa8, 0x4c)
-    static let goldFaint: NSColor  = srgb(0xc9, 0xa8, 0x4c, alpha: 0x33)
+    static let gold: NSColor       = srgb(0xb5, 0x89, 0x00)
+    static let goldFaint: NSColor  = srgb(0xb5, 0x89, 0x00, alpha: 0x33)
     static let paperFill: NSColor  = srgb(0xE8, 0xE2, 0xD0)
     static let accent: NSColor      = srgb(0x26, 0x8b, 0xd2)
     static let accentFaint: NSColor = srgb(0x26, 0x8b, 0xd2, alpha: 0x33)
