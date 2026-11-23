@@ -5588,7 +5588,8 @@ final class Workspace: Identifiable, ObservableObject {
     /// color in the chrome: the brand's deliberate "needs you" signal. Two
     /// modifiers recolor a mark: a flag kind (or generic violet) wins, then blue on a cold mark
     /// whose prompt cache expired. Delegates keep these colors and draw a
-    /// lineage baseline instead.
+    /// lineage baseline instead. c12: the dark set is Solarized (running
+    /// base2, idle base1, cold base01, waiting blue on a base03 ink).
     nonisolated static func resolvedSurfaceTabActivityColors(
         from backgroundColor: NSColor
     ) -> BonsplitConfiguration.Appearance.TabActivityColors {
@@ -5602,11 +5603,11 @@ final class Workspace: Identifiable, ObservableObject {
             )
         }
         return .init(
-            runningHex: "#E8E8E8",
-            idleHex: "#9AA0A9",
-            coldHex: "#62676F",
-            waitingHex: "#699BBF",
-            waitingInkHex: "#08090B"
+            runningHex: "#EEE8D5",
+            idleHex: "#93A1A1",
+            coldHex: "#586E75",
+            waitingHex: "#268BD2",
+            waitingInkHex: "#002B36"
         )
     }
 

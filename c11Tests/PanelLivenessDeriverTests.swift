@@ -359,11 +359,11 @@ final class PanelLivenessDeriverTests: XCTestCase {
 
     func testPanelActivityColorsMatchDarkAndLightContract() {
         let dark = Workspace.resolvedSurfaceTabActivityColors(from: NSColor(hex: "#101114")!)
-        XCTAssertEqual(dark.runningHex, "#E8E8E8")
-        XCTAssertEqual(dark.idleHex, "#9AA0A9")
-        XCTAssertEqual(dark.coldHex, "#62676F")
-        XCTAssertEqual(dark.waitingHex, "#699BBF")
-        XCTAssertEqual(dark.waitingInkHex, "#08090B")
+        XCTAssertEqual(dark.runningHex, "#EEE8D5")
+        XCTAssertEqual(dark.idleHex, "#93A1A1")
+        XCTAssertEqual(dark.coldHex, "#586E75")
+        XCTAssertEqual(dark.waitingHex, "#268BD2")
+        XCTAssertEqual(dark.waitingInkHex, "#002B36")
 
         let light = Workspace.resolvedSurfaceTabActivityColors(from: NSColor(hex: "#F5F3EF")!)
         XCTAssertEqual(light.runningHex, "#1D2024")
