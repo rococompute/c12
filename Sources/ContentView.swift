@@ -8738,23 +8738,11 @@ struct WorkspaceSidebar: View {
                                     switch row {
                                     case .group(let header):
                                         groupHeader(header, chromeTokens: chromeTokens, palette: groupPalette)
-                                            .overlay(alignment: .topLeading) {
-                                                groupColorBar(
-                                                    groupId: header.group.id,
-                                                    continuesBelow: !header.group.isCollapsed && header.summary.memberCount > 0
-                                                )
-                                            }
                                     case .workspace(let item):
                                         if let ws = workspacesById[item.workspaceId] {
                                             workspaceRow(ws, item: item, chromeTokens: chromeTokens)
                                                 .anchorPreference(key: SidebarWorkspaceRowAnchorKey.self, value: .bounds) { [ws.id: $0] }
                                                 .padding(.leading, item.groupId == nil ? 0 : WorkspacePaneSpacing.gap)
-                                                .overlay(alignment: .topLeading) {
-                                                    groupColorBar(
-                                                        groupId: item.groupId,
-                                                        continuesBelow: !item.isLastGroupMember
-                                                    )
-                                                }
                                                 .overlay(alignment: .bottom) {
                                                     if item.isLastGroupMember, draggedGroupId != nil,
                                                        dropIndicator?.groupId == item.groupId,
@@ -9067,25 +9055,6 @@ struct WorkspaceSidebar: View {
         .padding(.horizontal, WorkspacePaneSpacing.gap)
     }
 
-    /// Thin bar in the group's color down the leading edge of the group's block
-    /// (header plus member rows). Drawn as an overlay so no row content moves;
-    /// `continuesBelow` extends it through the inter-row gap so the bar reads as
-    /// one stroke. Groups without a color draw nothing.
-    @ViewBuilder
-    private func groupColorBar(groupId: UUID?, continuesBelow: Bool) -> some View {
-        if let groupId,
-           let hex = groupCoordinator.projection.headersById[groupId]?.group.color,
-           let color = WorkspaceColorSettings.displayColor(hex: hex, colorScheme: colorScheme) {
-            Rectangle()
-                .fill(color)
-                .frame(width: 3)
-                .padding(.leading, 1)
-                .padding(.bottom, continuesBelow ? -tabRowSpacing : 0)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-    }
-
     private func groupHeader(_ header: WorkspaceGroupSidebarHeader, chromeTokens: ChromeScaleTokens,
                              palette: [WorkspaceColorEntry]) -> some View {
         WorkspaceGroupHeaderView(
@@ -9313,6 +9282,7 @@ struct WorkspaceSidebar: View {
             // c12: only grouped workspaces carry the badge.
             attentionCount: ws.groupId.flatMap { groupCoordinator.projection.headersById[$0] } == nil
                 ? 0 : groupCoordinator.projection.attentionCountByWorkspace[ws.id] ?? 0,
+            groupColorHex: ws.groupId.flatMap { groupCoordinator.projection.headersById[$0]?.group.color },
             workspacePulse: workspacePulse,
             rowSpacing: tabRowSpacing,
             setSelectionToTabs: { selection = .tabs },
@@ -9343,23 +9313,11 @@ struct WorkspaceSidebar: View {
                 switch row {
                 case .group(let header):
                     groupHeader(header, chromeTokens: chromeTokens, palette: palette)
-                        .overlay(alignment: .topLeading) {
-                            groupColorBar(
-                                groupId: header.group.id,
-                                continuesBelow: !header.group.isCollapsed && header.summary.memberCount > 0
-                            )
-                        }
                 case .workspace(let item):
                     if let ws = workspacesById[item.workspaceId] {
                         workspaceRow(ws, item: item, chromeTokens: chromeTokens)
                             .anchorPreference(key: SidebarWorkspaceRowAnchorKey.self, value: .bounds) { [ws.id: $0] }
                             .padding(.leading, item.groupId == nil ? 0 : WorkspacePaneSpacing.gap)
-                            .overlay(alignment: .topLeading) {
-                                groupColorBar(
-                                    groupId: item.groupId,
-                                    continuesBelow: !item.isLastGroupMember
-                                )
-                            }
                             .overlay(alignment: .bottom) {
                                 if item.isLastGroupMember, draggedGroupId != nil,
                                    dropIndicator?.groupId == item.groupId,
@@ -12265,6 +12223,7 @@ private struct WorkspaceRowView: View, Equatable {
         lhs.accessibilityWorkspaceCount == rhs.accessibilityWorkspaceCount &&
         lhs.unreadCount == rhs.unreadCount &&
         lhs.attentionCount == rhs.attentionCount &&
+        lhs.groupColorHex == rhs.groupColorHex &&
         lhs.workspacePulse == rhs.workspacePulse &&
         lhs.rowSpacing == rhs.rowSpacing &&
         lhs.showsWorkspaceId == rhs.showsWorkspaceId &&
@@ -12304,6 +12263,9 @@ private struct WorkspaceRowView: View, Equatable {
     /// group header's badge). Precomputed by the group projection; zero for a
     /// workspace outside a group, which shows no badge.
     let attentionCount: Int
+    /// c12: the group's color, drawn as the card border when the workspace
+    /// has no color of its own (replaces c11's bar down the group's left edge).
+    let groupColorHex: String?
     /// Cheap, value-typed rollup of the workspace's existing notification and
     /// agent-liveness truth. Precomputed by VerticalTabsSidebar.
     let workspacePulse: WorkspacePulseSummary
@@ -12714,7 +12676,7 @@ private struct WorkspaceRowView: View, Equatable {
         if let themedRailColor {
             return Color(nsColor: themedRailColor)
         }
-        guard let hex = workspace.customColor else { return nil }
+        guard let hex = workspace.customColor ?? groupColorHex else { return nil }
         return WorkspaceColorSettings.displayColor(hex: hex, colorScheme: colorScheme)
     }
 
