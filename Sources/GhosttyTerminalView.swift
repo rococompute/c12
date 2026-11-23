@@ -7261,8 +7261,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         )
         splitHorizontallyItem.target = self
         splitHorizontallyItem.keyEquivalentModifierMask = [.command, .shift]
-        splitHorizontallyItem.image = NSImage(
-            systemSymbolName: "rectangle.bottomhalf.inset.filled",
+        splitHorizontallyItem.image = NSImage.c12Symbol(
+            "rectangle.bottomhalf.inset.filled",
             accessibilityDescription: nil
         )
 
@@ -7273,8 +7273,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         )
         splitVerticallyItem.target = self
         splitVerticallyItem.keyEquivalentModifierMask = [.command]
-        splitVerticallyItem.image = NSImage(
-            systemSymbolName: "rectangle.righthalf.inset.filled",
+        splitVerticallyItem.image = NSImage.c12Symbol(
+            "rectangle.righthalf.inset.filled",
             accessibilityDescription: nil
         )
         if workspaceId != nil, terminalSurface?.id != nil {
@@ -7722,14 +7722,14 @@ private struct PanelFlagBanner: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "flag.fill")
+            Image(c12Symbol: "flag.fill")
                 .accessibilityHidden(true)
             Text(verbatim: displayText)
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
             Button(action: onDismiss) {
-                Image(systemName: "xmark")
+                Image(c12Symbol: "xmark")
                     .frame(width: 20, height: 20)
                     .background(
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
@@ -8111,8 +8111,8 @@ final class GhosttySurfaceScrollView: NSView {
             weight: .regular,
             scale: .medium
         )
-        keyboardCopyModeBadgeIconView.image = NSImage(
-            systemSymbolName: "keyboard.badge.ellipsis",
+        keyboardCopyModeBadgeIconView.image = NSImage.c12Symbol(
+            "keyboard.badge.ellipsis",
             accessibilityDescription: terminalKeyTableIndicatorAccessibilityLabel
         )
         keyboardCopyModeBadgeIconView.contentTintColor = NSColor.secondaryLabelColor

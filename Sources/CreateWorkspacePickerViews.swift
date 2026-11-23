@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
+import Bonsplit
 
 // Views behind the New Workspace picker (C11-240): search field, key monitor,
 // list row, pin tile. State and side effects live in CreateWorkspaceSheet.
@@ -407,7 +408,7 @@ struct RecentRowView: View {
             // A plain view with a high-priority tap, not a Button: inside a row
             // that also recognizes a double-tap, a Button's action can be held
             // back until the double-click window has passed.
-            Image(systemName: recent.pinned ? "star.fill" : "star")
+            Image(c12Symbol: recent.pinned ? "star.fill" : "star")
                 .font(.c12(size: 12))
                 .foregroundStyle(recent.pinned
                                  ? BrandColors.goldSwiftUI
@@ -611,7 +612,7 @@ struct PinTileView: View {
         .frame(width: Self.width, height: Self.height)
         .overlay(alignment: .topLeading) {
             HStack(spacing: 6) {
-                Image(systemName: "star.fill")
+                Image(c12Symbol: "star.fill")
                     .font(.c12(size: 10))
                     .foregroundStyle(BrandColors.goldSwiftUI)
                 if isOpen { OpenDot() }

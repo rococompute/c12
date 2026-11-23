@@ -1,4 +1,5 @@
 import SwiftUI
+import Bonsplit
 
 /// A badge view that displays the current state of an update operation.
 struct UpdateBadge: View {
@@ -13,7 +14,7 @@ struct UpdateBadge: View {
     private var badgeContent: some View {
         if model.showsDetectedBackgroundUpdate {
             if let iconName = model.iconName {
-                Image(systemName: iconName)
+                Image(c12Symbol: iconName)
             }
         } else {
             switch model.effectiveState {
@@ -22,7 +23,7 @@ struct UpdateBadge: View {
                     let progress = min(1, max(0, Double(download.progress) / Double(expectedLength)))
                     ProgressRingView(progress: progress)
                 } else {
-                    Image(systemName: "arrow.down.circle")
+                    Image(c12Symbol: "arrow.down.circle")
                 }
 
             case .extracting(let extracting):
@@ -33,7 +34,7 @@ struct UpdateBadge: View {
 
             default:
                 if let iconName = model.iconName {
-                    Image(systemName: iconName)
+                    Image(c12Symbol: iconName)
                 }
             }
         }

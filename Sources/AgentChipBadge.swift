@@ -1,4 +1,5 @@
 import SwiftUI
+import Bonsplit
 
 /// Module 3 — sidebar row chip.
 ///
@@ -48,7 +49,7 @@ struct AgentChipBadge: View {
                 .aspectRatio(contentMode: .fit)
                 .foregroundColor(foreground)
         } else {
-            Image(systemName: sfFallback)
+            Image(c12Symbol: sfFallback)
                 .font(.c12(size: chromeTokens.sidebarWorkspaceDetail * 1.2, weight: .medium))
                 .foregroundColor(foreground)
         }

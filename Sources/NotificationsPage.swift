@@ -89,7 +89,7 @@ struct NotificationsPage: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: "bell.slash")
+            Image(c12Symbol: "bell.slash")
                 .font(.c12(size: 32))
                 .foregroundColor(.secondary)
             Text(String(localized: "notifications.empty.title", defaultValue: "It's quiet."))
@@ -239,7 +239,7 @@ private struct NotificationRow: View {
             .modifier(DefaultActionModifier(isActive: focusedNotificationId.wrappedValue == notification.id))
 
             Button(action: onClear) {
-                Image(systemName: "xmark.circle.fill")
+                Image(c12Symbol: "xmark.circle.fill")
                     .foregroundColor(.secondary)
             }
             .buttonStyle(.plain)

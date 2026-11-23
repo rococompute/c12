@@ -537,7 +537,7 @@ struct EmptyPanelView: View {
         if let key = shortcut.keyEquivalent {
             Button(action: action) {
                 HStack(spacing: 10) {
-                    Label(title, systemImage: systemImage)
+                    Label(title, c12Symbol: systemImage)
                     ShortcutHint(text: shortcut.displayString)
                 }
             }
@@ -546,7 +546,7 @@ struct EmptyPanelView: View {
         } else {
             Button(action: action) {
                 HStack(spacing: 10) {
-                    Label(title, systemImage: systemImage)
+                    Label(title, c12Symbol: systemImage)
                     ShortcutHint(text: shortcut.displayString)
                 }
             }
@@ -556,7 +556,7 @@ struct EmptyPanelView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "terminal.fill")
+            Image(c12Symbol: "terminal.fill")
                 .font(.c12(size: 48))
                 .foregroundStyle(.tertiary)
 

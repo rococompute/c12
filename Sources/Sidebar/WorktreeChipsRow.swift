@@ -1,4 +1,5 @@
 import SwiftUI
+import Bonsplit
 
 /// C11-104 — renders the worktree+branch chips row(s) under a workspace's
 /// agent chip in the sidebar.
@@ -33,7 +34,7 @@ struct WorktreeChipsRow: View {
     private func rowView(for row: WorktreeChipRow) -> some View {
         HStack(spacing: 4) {
             if row.indent == .submodule {
-                Image(systemName: "arrow.turn.down.right")
+                Image(c12Symbol: "arrow.turn.down.right")
                     .font(.c12(size: chromeTokens.sidebarWorkspaceDetail))
                     .foregroundColor(secondary.opacity(0.7))
             }

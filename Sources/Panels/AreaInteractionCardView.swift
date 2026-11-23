@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Bonsplit
 
 /// Shared SwiftUI rendering for a pane-scoped interaction. Used by every mount layer —
 /// AppKit-hosted for terminals and WebView-backed browsers (via NSHostingView), and
@@ -81,7 +82,7 @@ private struct ConfirmCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isCritical {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(c12Symbol: "exclamationmark.triangle.fill")
                         .font(.c12(size: 18, weight: .bold))
                         .foregroundStyle(Color.red)
                         .accessibilityHidden(true)

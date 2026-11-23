@@ -915,7 +915,7 @@ struct BrowserPanelView: View {
                 #endif
                 panel.goBack()
             }) {
-                Image(systemName: "chevron.left")
+                Image(c12Symbol: "chevron.left")
                     .font(.c12(size: 12, weight: .medium))
                     .frame(width: addressBarButtonHitSize, height: addressBarButtonHitSize, alignment: .center)
                     .contentShape(Rectangle())
@@ -931,7 +931,7 @@ struct BrowserPanelView: View {
                 #endif
                 panel.goForward()
             }) {
-                Image(systemName: "chevron.right")
+                Image(c12Symbol: "chevron.right")
                     .font(.c12(size: 12, weight: .medium))
                     .frame(width: addressBarButtonHitSize, height: addressBarButtonHitSize, alignment: .center)
                     .contentShape(Rectangle())
@@ -954,7 +954,7 @@ struct BrowserPanelView: View {
                     panel.reload()
                 }
             }) {
-                Image(systemName: panel.isLoading ? "xmark" : "arrow.clockwise")
+                Image(c12Symbol: panel.isLoading ? "xmark" : "arrow.clockwise")
                     .font(.c12(size: 12, weight: .medium))
                     .frame(width: addressBarButtonHitSize, height: addressBarButtonHitSize, alignment: .center)
                     .contentShape(Rectangle())
@@ -980,7 +980,7 @@ struct BrowserPanelView: View {
         Button(action: {
             openDevTools()
         }) {
-            Image(systemName: devToolsIconOption.rawValue)
+            Image(c12Symbol: devToolsIconOption.rawValue)
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
                 .font(.c12(size: devToolsButtonIconSize, weight: .medium))
@@ -997,7 +997,7 @@ struct BrowserPanelView: View {
         Button(action: {
             isBrowserProfileMenuPresented.toggle()
         }) {
-            Image(systemName: "person.crop.circle")
+            Image(c12Symbol: "person.crop.circle")
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
                 .font(.c12(size: devToolsButtonIconSize, weight: .medium))
@@ -1033,7 +1033,7 @@ struct BrowserPanelView: View {
             guard let url = panel.currentURL, canPopOutCurrentURL else { return }
             NSWorkspace.shared.open(url)
         }) {
-            Image(systemName: "arrow.up.right.square")
+            Image(c12Symbol: "arrow.up.right.square")
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
                 .font(.c12(size: devToolsButtonIconSize, weight: .medium))
@@ -1053,7 +1053,7 @@ struct BrowserPanelView: View {
         Button(action: {
             isBrowserThemeMenuPresented.toggle()
         }) {
-            Image(systemName: browserThemeMode.iconName)
+            Image(c12Symbol: browserThemeMode.iconName)
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
                 .font(.c12(size: devToolsButtonIconSize, weight: .medium))
@@ -1082,7 +1082,7 @@ struct BrowserPanelView: View {
             isBrowserImportHintPopoverPresented.toggle()
         }) {
             HStack(spacing: 4) {
-                Image(systemName: "square.and.arrow.down.on.square")
+                Image(c12Symbol: "square.and.arrow.down.on.square")
                     .font(.c12(size: 10, weight: .medium))
                 Text(String(localized: "browser.import.hint.toolbar", defaultValue: "Import"))
                     .font(.c12(size: 11, weight: .medium))
@@ -1112,7 +1112,7 @@ struct BrowserPanelView: View {
                         applyBrowserProfileSelection(profile.id)
                     } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: profile.id == panel.profileID ? "checkmark" : "circle")
+                            Image(c12Symbol: profile.id == panel.profileID ? "checkmark" : "circle")
                                 .font(.c12(size: 10, weight: .semibold))
                                 .opacity(profile.id == panel.profileID ? 1.0 : 0.0)
                                 .frame(width: 12, alignment: .center)
@@ -1175,7 +1175,7 @@ struct BrowserPanelView: View {
                     isBrowserThemeMenuPresented = false
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: mode == browserThemeMode ? "checkmark" : "circle")
+                        Image(c12Symbol: mode == browserThemeMode ? "checkmark" : "circle")
                             .font(.c12(size: 10, weight: .semibold))
                             .opacity(mode == browserThemeMode ? 1.0 : 0.0)
                             .frame(width: 12, alignment: .center)
@@ -1208,7 +1208,7 @@ struct BrowserPanelView: View {
 
         return HStack(spacing: 4) {
             if showSecureBadge {
-                Image(systemName: "lock.fill")
+                Image(c12Symbol: "lock.fill")
                     .font(.c12(size: 10))
                     .foregroundColor(.secondary)
             }

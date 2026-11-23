@@ -120,7 +120,7 @@ struct BrowserSearchOverlay: View {
                     #endif
                     onNext()
                 }) {
-                    Image(systemName: "chevron.up")
+                    Image(c12Symbol: "chevron.up")
                 }
                 .buttonStyle(SearchButtonStyle())
                 .safeHelp("Next match (Return)")
@@ -131,7 +131,7 @@ struct BrowserSearchOverlay: View {
                     #endif
                     onPrevious()
                 }) {
-                    Image(systemName: "chevron.down")
+                    Image(c12Symbol: "chevron.down")
                 }
                 .buttonStyle(SearchButtonStyle())
                 .safeHelp("Previous match (Shift+Return)")
@@ -142,7 +142,7 @@ struct BrowserSearchOverlay: View {
                     #endif
                     onClose()
                 }) {
-                    Image(systemName: "xmark")
+                    Image(c12Symbol: "xmark")
                 }
                 .buttonStyle(SearchButtonStyle())
                 .safeHelp("Close (Esc)")

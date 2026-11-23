@@ -610,7 +610,7 @@ struct TitlebarControlsView: View {
             showsSidebarGraph.toggle()
         }) {
             HStack(spacing: 6) {
-                Image(systemName: showsSidebarGraph ? "point.3.connected.trianglepath.dotted" : "list.bullet")
+                Image(c12Symbol: showsSidebarGraph ? "point.3.connected.trianglepath.dotted" : "list.bullet")
                     .frame(width: 18)
                 Text(viewToggleLabel).lineLimit(1)
             }
@@ -829,7 +829,7 @@ struct TitlebarControlsView: View {
 
     @ViewBuilder
     private func iconLabel(systemName: String, config: TitlebarControlsStyleConfig) -> some View {
-        let icon = Image(systemName: systemName)
+        let icon = Image(c12Symbol: systemName)
             .font(.c12(size: config.iconSize, weight: .semibold))
             .frame(width: config.buttonSize, height: config.buttonSize)
 

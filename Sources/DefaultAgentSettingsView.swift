@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import Bonsplit
 
 /// View-model for the "default agent" Settings section.
 @MainActor
@@ -270,7 +271,7 @@ struct DefaultAgentSettingsSection: View {
                     openEditor(.new)
                 } label: {
                     Label(String(localized: "settings.savedConfigs.new", defaultValue: "New config"),
-                          systemImage: "plus")
+                          c12Symbol: "plus")
                 }
                 Button(String(localized: "settings.savedConfigs.editLaunchAgents", defaultValue: "Edit Launch Agents")) {
                     // Land on the pinned config, else the first — never a blank
@@ -300,11 +301,11 @@ struct DefaultAgentSettingsSection: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { openEditor(.config(config.id)) }
-            Image(systemName: "pencil").font(.c12(.caption)).foregroundStyle(.secondary)
+            Image(c12Symbol: "pencil").font(.c12(.caption)).foregroundStyle(.secondary)
             Button {
                 library.remove(id: config.id)
             } label: {
-                Image(systemName: "trash").font(.c12(.caption))
+                Image(c12Symbol: "trash").font(.c12(.caption))
             }
             .buttonStyle(.borderless)
             .help(String(localized: "settings.savedConfigs.delete", defaultValue: "Delete this config"))
@@ -383,7 +384,7 @@ struct DefaultAgentSettingsSection: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: showEnvOverrides ? "chevron.down" : "chevron.right")
+                    Image(c12Symbol: showEnvOverrides ? "chevron.down" : "chevron.right")
                         .font(.c12(.caption).weight(.semibold))
                         .frame(width: 10)
                     Text(String(localized: "settings.defaultAgent.env.disclosure",

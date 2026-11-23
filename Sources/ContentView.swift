@@ -8988,7 +8988,7 @@ struct WorkspaceSidebar: View {
             showsSidebarGraph = !graphShown
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: icon)
+                Image(c12Symbol: icon)
                     .frame(width: 18)
                 Text(dragging
                     ? String(localized: "workspaceGroup.drop.ungroup", defaultValue: "Move to Ungrouped")
@@ -10639,7 +10639,7 @@ private struct SidebarFeedbackComposerSheet: View {
                     } label: {
                         Label(
                             String(localized: "sidebar.help.feedback.attachImages", defaultValue: "Attach Images"),
-                            systemImage: "paperclip"
+                            c12Symbol: "paperclip"
                         )
                     }
                     .accessibilityIdentifier("SidebarFeedbackAttachButton")
@@ -10658,7 +10658,7 @@ private struct SidebarFeedbackComposerSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(attachments) { attachment in
                             HStack(spacing: 8) {
-                                Image(systemName: "photo")
+                                Image(c12Symbol: "photo")
                                     .foregroundStyle(.secondary)
                                 Text(attachment.fileName)
                                     .font(.c12(size: 12))
@@ -11024,7 +11024,7 @@ private struct SidebarNotificationsButton: View {
         Button {
             AppDelegate.shared?.toggleNotificationsPopover(animated: true, anchorView: anchor)
         } label: {
-            Image(systemName: "bell")
+            Image(c12Symbol: "bell")
                 .symbolRenderingMode(.monochrome)
                 .font(.c12(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
@@ -11075,7 +11075,7 @@ private struct SidebarHelpMenuButton: View {
         Button {
             isPopoverPresented.toggle()
         } label: {
-            Image(systemName: "questionmark.circle")
+            Image(c12Symbol: "questionmark.circle")
                 .symbolRenderingMode(.monochrome)
                 .font(.c12(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
@@ -11215,7 +11215,7 @@ private struct SidebarHelpMenuButton: View {
     }
 
     private func helpOptionTrailingIcon(systemName: String, size: CGFloat = 13) -> some View {
-        Image(systemName: systemName)
+        Image(c12Symbol: systemName)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
@@ -12914,7 +12914,7 @@ private struct WorkspaceRowView: View, Equatable {
                 Spacer(minLength: 2)
 
                 if workspace.isPinned {
-                    Image(systemName: "diamond.fill")
+                    Image(c12Symbol: "diamond.fill")
                         .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory + 1, weight: .semibold))
                         .foregroundColor(.secondary.opacity(0.7))
                 }
@@ -12946,7 +12946,7 @@ private struct WorkspaceRowView: View, Equatable {
                         #endif
                         workspaceManager.closeWorkspaceWithConfirmation(workspace)
                     }) {
-                        Image(systemName: "xmark")
+                        Image(c12Symbol: "xmark")
                             .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
                             .foregroundColor(activeSecondaryColor(0.7))
                     }
@@ -13005,7 +13005,7 @@ private struct WorkspaceRowView: View, Equatable {
             // Latest log entry
             if detailVisibility.showsLog, let latestLog = workspace.logEntries.last {
                 HStack(spacing: 4) {
-                    Image(systemName: logLevelIcon(latestLog.level))
+                    Image(c12Symbol: logLevelIcon(latestLog.level))
                         .font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon))
                         .foregroundColor(logLevelColor(latestLog.level, isActive: usesInvertedActiveForeground))
                     Text(latestLog.message)
@@ -13322,14 +13322,14 @@ private struct WorkspaceRowView: View, Equatable {
                 Button {
                     applyWorkspaceColor(nil, targetIds: targetIds)
                 } label: {
-                    Label(String(localized: "contextMenu.clearColor", defaultValue: "Clear Color"), systemImage: "xmark.circle")
+                    Label(String(localized: "contextMenu.clearColor", defaultValue: "Clear Color"), c12Symbol: "xmark.circle")
                 }
             }
 
             Button {
                 promptCustomColor(targetIds: targetIds)
             } label: {
-                Label(String(localized: "contextMenu.chooseCustomColor", defaultValue: "Choose Custom Color…"), systemImage: "paintpalette")
+                Label(String(localized: "contextMenu.chooseCustomColor", defaultValue: "Choose Custom Color…"), c12Symbol: "paintpalette")
             }
 
             if !tabColorPalette.isEmpty {
@@ -13798,7 +13798,7 @@ private struct WorkspaceRowView: View, Equatable {
             case .merged:
                 PullRequestMergedIcon(color: color)
             case .closed:
-                Image(systemName: "xmark.circle")
+                Image(c12Symbol: "xmark.circle")
                     .font(.c12(size: 7, weight: .regular))
                     .foregroundColor(color)
                     .frame(width: Self.frameSize, height: Self.frameSize)
@@ -14272,7 +14272,7 @@ private struct SidebarMetadataEntryRow: View {
             symbolName = iconRaw
         }
         guard !symbolName.isEmpty else { return nil }
-        return AnyView(Image(systemName: symbolName).font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon, weight: .medium)))
+        return AnyView(Image(c12Symbol: symbolName).font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon, weight: .medium)))
     }
 
     @ViewBuilder

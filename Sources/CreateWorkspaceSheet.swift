@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Foundation
 import UniformTypeIdentifiers
+import Bonsplit
 
 // Recents data model, ordering and search live in CreateWorkspaceRecents.swift
 // and CreateWorkspacePickerLogic.swift; row, tile and search-field views in
@@ -310,7 +311,7 @@ struct CreateWorkspaceSheet: View {
                         } label: {
                             Label(
                                 String(localized: "createWorkspace.browse", defaultValue: "Browse…"),
-                                systemImage: "folder"
+                                c12Symbol: "folder"
                             )
                             .labelStyle(.titleAndIcon)
                         }
@@ -423,7 +424,7 @@ struct CreateWorkspaceSheet: View {
 
             if pins.isEmpty {
                 HStack(spacing: 6) {
-                    Image(systemName: "star")
+                    Image(c12Symbol: "star")
                         .font(.c12(size: 11))
                     Text(String(
                         localized: "createWorkspace.pins.empty",
@@ -549,7 +550,7 @@ struct CreateWorkspaceSheet: View {
                     Text(recentsSort.label)
                         .font(.c12(size: 11))
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.down")
+                    Image(c12Symbol: "chevron.down")
                         .font(.c12(size: 9, weight: .semibold))
                 }
                 .padding(.horizontal, 8)
@@ -703,7 +704,7 @@ struct CreateWorkspaceSheet: View {
                         BrandColors.whiteSwiftUI.opacity(0.30),
                         style: StrokeStyle(lineWidth: 1, dash: [3, 2])
                     )
-                Image(systemName: "plus")
+                Image(c12Symbol: "plus")
                     .font(.c12(size: 16, weight: .semibold))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
             }
@@ -1098,7 +1099,7 @@ struct CreateWorkspaceSheet: View {
 
             HStack(spacing: 12) {
                 HStack(spacing: 5) {
-                    Image(systemName: "cursorarrow.click.2")
+                    Image(c12Symbol: "cursorarrow.click.2")
                         .font(.c12(size: 11, weight: .semibold))
                     Text(String(
                         localized: "createWorkspace.layouts.doubleClickHint",

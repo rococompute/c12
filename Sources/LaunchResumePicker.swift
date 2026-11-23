@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Bonsplit
 
 /// Per-workspace launch-time resume picker (C11-34 part A).
 ///
@@ -424,7 +425,7 @@ private struct LaunchResumePickerRow: View {
     var body: some View {
         Button(action: onToggle) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
+                Image(c12Symbol: isSelected ? "checkmark.square.fill" : "square")
                     .font(.c12(size: 15))
                     .foregroundColor(isSelected ? .accentColor : .secondary)
                     .frame(width: 18, alignment: .center)

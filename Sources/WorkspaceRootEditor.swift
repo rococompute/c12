@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
+import Bonsplit
 
 /// C11-238: the operator-facing edits of a workspace's root directory, shared
 /// by the title-bar info popover and the sidebar row's context menu. Every
@@ -180,7 +181,7 @@ struct WorkspaceRootInfoButton: View {
         Button {
             isPresented.toggle()
         } label: {
-            Image(systemName: "info.circle")
+            Image(c12Symbol: "info.circle")
                 .font(.c12(size: 13, weight: .regular))
                 .foregroundColor(foregroundColor)
                 .frame(width: 18, height: 18)

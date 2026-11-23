@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Bonsplit
 
 // C11-397: the subtitle bar's mailbox cell and the drawer it opens.
 //
@@ -85,7 +86,7 @@ struct MailboxCellView: View {
         Button(action: action) {
             HStack(spacing: 3) {
                 unreadSlot
-                Image(systemName: "envelope")
+                Image(c12Symbol: "envelope")
                     .font(.c12(size: fontSize + 1))
                     .foregroundColor(unread > 0 ? BrandColors.accentSwiftUI : secondary)
                     .frame(width: fontSize + 5)
@@ -686,7 +687,7 @@ private struct MailboxDrawerCloseButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark")
+            Image(c12Symbol: "xmark")
                 .font(.c12(size: 10 * style.scale, weight: .semibold))
                 .foregroundColor(hovering ? style.foreground : style.secondary)
                 .frame(width: 20 * style.scale, height: 20 * style.scale)
@@ -733,7 +734,7 @@ private struct MailboxGlobalViewButton: View {
     }
 
     private var icon: some View {
-        Image(systemName: "point.3.connected.trianglepath.dotted")
+        Image(c12Symbol: "point.3.connected.trianglepath.dotted")
             .font(.c12(size: 10 * style.scale, weight: .semibold))
             .frame(height: 20 * style.scale)
     }

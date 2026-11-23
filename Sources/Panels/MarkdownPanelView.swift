@@ -91,7 +91,7 @@ struct MarkdownPanelView: View {
 
     private var fileUnavailableView: some View {
         VStack(spacing: 12) {
-            Image(systemName: "doc.questionmark")
+            Image(c12Symbol: "doc.questionmark")
                 .font(.c12(size: 40))
                 .foregroundColor(.secondary)
             Text(String(localized: "markdown.fileUnavailable.title", defaultValue: "File unavailable"))
@@ -126,7 +126,7 @@ struct MarkdownPanelView: View {
         return VStack(spacing: 20) {
             Spacer(minLength: 0)
 
-            Image(systemName: "doc.richtext")
+            Image(c12Symbol: "doc.richtext")
                 .font(.c12(size: 44, weight: .light))
                 .foregroundColor(.secondary)
 
@@ -414,7 +414,7 @@ private struct MarkdownReaderToolbar: View {
     private func outlineButton(showLabel: Bool) -> some View {
         Button { panel.toggleOutline() } label: {
             HStack(spacing: 6) {
-                Image(systemName: "sidebar.left")
+                Image(c12Symbol: "sidebar.left")
                     .font(.c12(size: 13, weight: .medium))
                 if showLabel {
                     Text(String(localized: "markdown.reader.outline.title", defaultValue: "Outline"))
@@ -438,7 +438,7 @@ private struct MarkdownReaderToolbar: View {
     private var controls: some View {
         HStack(spacing: 3) {
             Button { Task { _ = await panel.navigateBack() } } label: {
-                Image(systemName: "chevron.backward")
+                Image(c12Symbol: "chevron.backward")
                     .font(.c12(size: 12, weight: .medium))
                     .frame(width: 22, height: 26)
             }
@@ -449,7 +449,7 @@ private struct MarkdownReaderToolbar: View {
             .accessibilityIdentifier("MarkdownHistoryBack")
 
             Button { Task { _ = await panel.navigateForward() } } label: {
-                Image(systemName: "chevron.forward")
+                Image(c12Symbol: "chevron.forward")
                     .font(.c12(size: 12, weight: .medium))
                     .frame(width: 22, height: 26)
             }
@@ -460,7 +460,7 @@ private struct MarkdownReaderToolbar: View {
             .accessibilityIdentifier("MarkdownHistoryForward")
 
             Button { panel.requestFind() } label: {
-                Image(systemName: "magnifyingglass")
+                Image(c12Symbol: "magnifyingglass")
                     .font(.c12(size: 13, weight: .medium))
                     .frame(width: 26, height: 26)
             }
@@ -472,7 +472,7 @@ private struct MarkdownReaderToolbar: View {
             Button {
                 renderer.call("setSourceMode", arguments: [!sourceMode])
             } label: {
-                Image(systemName: "chevron.left.forwardslash.chevron.right")
+                Image(c12Symbol: "chevron.left.forwardslash.chevron.right")
                     .font(.c12(size: 13, weight: .medium))
                     .frame(width: 26, height: 26)
             }
@@ -517,7 +517,7 @@ private struct MarkdownReaderToolbar: View {
             .background(palette.control.opacity(0.75), in: RoundedRectangle(cornerRadius: 5))
 
             Button { opensLinksInNewPanel.toggle() } label: {
-                Image(systemName: opensLinksInNewPanel ? "rectangle.on.rectangle" : "arrow.turn.down.right")
+                Image(c12Symbol: opensLinksInNewPanel ? "rectangle.on.rectangle" : "arrow.turn.down.right")
                     .font(.c12(size: 11, weight: .medium))
                     .frame(width: 24, height: 22)
             }
@@ -536,7 +536,7 @@ private struct MarkdownReaderToolbar: View {
             themeMenu
 
             Button { panel.openExternally() } label: {
-                Image(systemName: "arrow.up.right.square")
+                Image(c12Symbol: "arrow.up.right.square")
                     .font(.c12(size: 11, weight: .medium))
                     .frame(width: 22, height: 22)
             }
@@ -577,7 +577,7 @@ private struct MarkdownReaderToolbar: View {
                 }
             }
         } label: {
-            Image(systemName: themeIcon)
+            Image(c12Symbol: themeIcon)
                 .font(.c12(size: 11, weight: .medium))
                 .frame(width: 22, height: 22)
                 .contentShape(Rectangle())
@@ -604,7 +604,7 @@ private struct MarkdownReaderToolbar: View {
         Button {
             panel.setTheme(value)
         } label: {
-            if panel.theme == value { Label(label, systemImage: "checkmark") }
+            if panel.theme == value { Label(label, c12Symbol: "checkmark") }
             else { Text(label) }
         }
     }
@@ -617,7 +617,7 @@ private struct MarkdownReaderToolbar: View {
         Button {
             panel.setTypeface(value)
         } label: {
-            if panel.typeface == value { Label(label, systemImage: "checkmark") }
+            if panel.typeface == value { Label(label, c12Symbol: "checkmark") }
             else { Text(label) }
         }
     }

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Bonsplit
 
 final class PanelManifestViewerWindowController: NSWindowController, NSWindowDelegate {
     private static var openControllers: [UUID: PanelManifestViewerWindowController] = [:]
@@ -126,7 +127,7 @@ private struct CopyConfirmationHUDView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(c12Symbol: "checkmark.circle.fill")
                 .foregroundStyle(Color(red: 0.96, green: 0.77, blue: 0.09))
             Text(message)
                 .font(.c12(size: 12, weight: .medium, design: .monospaced))

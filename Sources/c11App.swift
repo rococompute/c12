@@ -588,7 +588,7 @@ struct cmuxApp: App {
                                 Label {
                                     Text(mode.displayName)
                                 } icon: {
-                                    Image(systemName: "checkmark")
+                                    Image(c12Symbol: "checkmark")
                                 }
                             } else {
                                 Text(mode.displayName)
@@ -874,7 +874,7 @@ struct cmuxApp: App {
                             Label {
                                 Text(verbatim: "\(spacing)")
                             } icon: {
-                                Image(systemName: "checkmark")
+                                Image(c12Symbol: "checkmark")
                             }
                         } else {
                             Text(verbatim: "\(spacing)")
@@ -1590,7 +1590,7 @@ struct cmuxApp: App {
             Label {
                 Text(title)
             } icon: {
-                Image(systemName: "checkmark")
+                Image(c12Symbol: "checkmark")
             }
         } else {
             Text(title)
@@ -2425,7 +2425,7 @@ private struct DebugWindowControlsView: View {
                         HStack(spacing: 8) {
                             Text("Preview")
                             Spacer()
-                            Image(systemName: selectedDevToolsIconOption.rawValue)
+                            Image(c12Symbol: selectedDevToolsIconOption.rawValue)
                                 .font(.c12(size: 12, weight: .medium))
                                 .foregroundStyle(selectedDevToolsColorOption.color)
                         }
@@ -2703,7 +2703,7 @@ private struct BrowserProfilePopoverDebugView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
-                    Image(systemName: "checkmark")
+                    Image(c12Symbol: "checkmark")
                         .font(.c12(size: 10, weight: .semibold))
                         .frame(width: 12, alignment: .center)
                     Text(String(localized: "browser.profile.default", defaultValue: "Default"))
@@ -6203,7 +6203,7 @@ struct SettingsView: View {
                         Button {
                             previewNotificationSound()
                         } label: {
-                            Image(systemName: "play.fill")
+                            Image(c12Symbol: "play.fill")
                                 .font(.c12(size: 9))
                         }
                         .buttonStyle(.bordered)
@@ -7314,7 +7314,7 @@ private struct SettingsSidebar: View {
                     onSelect(page)
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: page.iconName)
+                        Image(c12Symbol: page.iconName)
                             .font(.c12(size: 14, weight: .medium))
                             .frame(width: 20)
                         Text(page.title)
@@ -7399,7 +7399,7 @@ private struct ThemeWindowThumbnail: View {
                 // Menu bar
                 VStack(spacing: 0) {
                     HStack {
-                        Image(systemName: "applelogo")
+                        Image(c12Symbol: "applelogo")
                             .font(.c12(size: max(height * 0.08, 6)))
                             .foregroundColor(isDark ? .white : .black)
                             .opacity(0.8)
@@ -7530,7 +7530,7 @@ private struct ThemePickerRow: View {
                 Button {
                     openThemesFolder()
                 } label: {
-                    Image(systemName: "folder")
+                    Image(c12Symbol: "folder")
                 }
                 .buttonStyle(.borderless)
                 .help(String(localized: "settings.app.theme.openFolder", defaultValue: "Open themes folder"))
@@ -7538,7 +7538,7 @@ private struct ThemePickerRow: View {
                 Button {
                     themeManager.forceReloadUserThemes()
                 } label: {
-                    Image(systemName: "arrow.clockwise")
+                    Image(c12Symbol: "arrow.clockwise")
                 }
                 .buttonStyle(.borderless)
                 .help(String(localized: "settings.app.theme.reload", defaultValue: "Reload themes"))
@@ -7596,7 +7596,7 @@ private struct ThemePickerRow: View {
                 HStack(spacing: 6) {
                     Text(descriptor.identity.displayName)
                     if descriptor.warning != nil {
-                        Image(systemName: "exclamationmark.triangle.fill")
+                        Image(c12Symbol: "exclamationmark.triangle.fill")
                             .foregroundColor(.orange)
                     }
                 }

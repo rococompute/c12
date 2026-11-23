@@ -85,7 +85,7 @@ struct PanelSearchOverlay: View {
                     #endif
                     onNavigateSearch("navigate_search:next")
                 }) {
-                    Image(systemName: "chevron.up")
+                    Image(c12Symbol: "chevron.up")
                 }
                 .buttonStyle(SearchButtonStyle())
                 .safeHelp(String(localized: "search.nextMatch.help", defaultValue: "Next match (Return)"))
@@ -96,7 +96,7 @@ struct PanelSearchOverlay: View {
                     #endif
                     onNavigateSearch("navigate_search:previous")
                 }) {
-                    Image(systemName: "chevron.down")
+                    Image(c12Symbol: "chevron.down")
                 }
                 .buttonStyle(SearchButtonStyle())
                 .safeHelp(String(localized: "search.previousMatch.help", defaultValue: "Previous match (Shift+Return)"))
@@ -107,7 +107,7 @@ struct PanelSearchOverlay: View {
                     #endif
                     onClose()
                 }) {
-                    Image(systemName: "xmark")
+                    Image(c12Symbol: "xmark")
                 }
                 .buttonStyle(SearchButtonStyle())
                 .safeHelp(String(localized: "search.close.help", defaultValue: "Close (Esc)"))

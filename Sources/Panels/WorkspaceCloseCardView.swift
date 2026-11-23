@@ -47,7 +47,7 @@ struct WorkspaceCloseCardView: View {
     private func card(maxListHeight: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(c12Symbol: "exclamationmark.triangle.fill")
                     .font(.c12(size: 18, weight: .bold))
                     .foregroundStyle(Color.red)
                     .accessibilityHidden(true)

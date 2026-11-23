@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
+import Bonsplit
 
 struct FeedQuickViewSnapshot: Equatable {
     var projection: FeedProjectionSnapshot = .empty
@@ -213,7 +214,7 @@ struct FeedQuickViewRow: View {
 
     private var rowContent: some View {
         HStack(spacing: 8) {
-            Image(systemName: glyph)
+            Image(c12Symbol: glyph)
                 .foregroundColor(flagColor)
                 .frame(width: 16, height: 16)
             VStack(alignment: .leading, spacing: 2) {

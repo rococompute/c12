@@ -234,6 +234,7 @@ Run `grep -r '\[TextBox\]' Sources/` to list all locations.
 
 import AppKit
 import SwiftUI
+import Bonsplit
 
 // MARK: - Constants
 
@@ -818,7 +819,7 @@ struct TextBoxInputContainer: View {
             .frame(height: clampedHeight)
 
             Button(action: submit) {
-                Image(systemName: "paperplane.fill")
+                Image(c12Symbol: "paperplane.fill")
                     .font(.c12(size: TextBoxLayout.sendButtonSize))
             }
             .buttonStyle(TextBoxSendButtonStyle(foregroundColor: Color(nsColor: terminalForegroundColor)))

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Bonsplit
 
 /// Rendering depends only on immutable values. Callbacks must resolve the current
 /// group by ID when invoked; they must not capture member arrays or old pin state.
@@ -61,7 +62,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
         VStack(spacing: 0) {
             HStack(spacing: 5 * scale) {
                 Button { onToggleCollapse(group.id) } label: {
-                    Image(systemName: group.isCollapsed ? "chevron.right" : "chevron.down")
+                    Image(c12Symbol: group.isCollapsed ? "chevron.right" : "chevron.down")
                         .font(.c12(size: 10 * scale, weight: .semibold))
                         .frame(width: 20 * scale, height: 24 * scale)
                         .contentShape(Rectangle())
@@ -72,7 +73,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .help(collapseLabel)
 
                 // c12: the group icon in outline (folder by default), uncoloured.
-                Image(systemName: workspaceGroupOutlinedSymbolName(group.icon))
+                Image(c12Symbol: workspaceGroupOutlinedSymbolName(group.icon))
                     .font(.c12(size: 13 * scale))
                     .foregroundColor(.secondary)
                     .frame(width: 18 * scale, height: 24 * scale)
@@ -101,7 +102,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                     : String(localized: "workspaceGroup.accessibility.focus", defaultValue: "Focus a workspace in this group.")))
                 .help(group.name)
 
-                Image(systemName: "pin.fill")
+                Image(c12Symbol: "pin.fill")
                     .font(.c12(size: 9 * scale))
                     .foregroundColor(.secondary)
                     .opacity(group.isPinned ? 1 : 0)
@@ -110,7 +111,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                     .accessibilityLabel(Text(String(localized: "workspaceGroup.pinned", defaultValue: "Pinned group")))
 
                 Menu { menuContent } label: {
-                    Image(systemName: "ellipsis")
+                    Image(c12Symbol: "ellipsis")
                         .frame(width: 22 * scale, height: 24 * scale)
                 }
                 .menuStyle(.borderlessButton)
@@ -342,7 +343,7 @@ private struct WorkspaceGroupIconEditor: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(String(localized: "workspaceGroup.iconTitle", defaultValue: "Group Icon")).font(.c12(.headline))
             HStack {
-                Image(systemName: workspaceGroupSymbolName(trimmed)).frame(width: 24, height: 24)
+                Image(c12Symbol: workspaceGroupSymbolName(trimmed)).frame(width: 24, height: 24)
                     .accessibilityHidden(true)
                 TextField(String(localized: "workspaceGroup.iconName", defaultValue: "SF Symbol name"), text: $draft)
                     .textFieldStyle(.roundedBorder)

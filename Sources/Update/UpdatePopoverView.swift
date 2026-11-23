@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Sparkle
+import Bonsplit
 
 /// Popover view that displays detailed update information and actions.
 struct UpdatePopoverView: View {
@@ -187,12 +188,12 @@ fileprivate struct UpdateAvailableView: View {
 
                 Link(destination: notes.url) {
                     HStack {
-                        Image(systemName: "doc.text")
+                        Image(c12Symbol: "doc.text")
                             .font(.c12(size: 11))
                         Text(notes.label)
                             .font(.c12(size: 11, weight: .medium))
                         Spacer()
-                        Image(systemName: "arrow.up.right")
+                        Image(c12Symbol: "arrow.up.right")
                             .font(.c12(size: 10))
                     }
                     .foregroundColor(.primary)
@@ -355,7 +356,7 @@ fileprivate struct UpdateErrorView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(c12Symbol: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
                         .font(.c12(size: 13))
                     Text(title)
