@@ -13089,7 +13089,6 @@ private struct WorkspaceRowView: View, Equatable {
     }
 
     private var cardContents: some View {
-        let mission = workspace.mission
         let closeWorkspaceTooltip = String(localized: "sidebar.closeWorkspace.tooltip", defaultValue: "Close Workspace")
         let detailVisibility = visibleAuxiliaryDetails
         // C11-104 v2 — branch+directory text-line precomputes retired.
@@ -13166,16 +13165,6 @@ private struct WorkspaceRowView: View, Equatable {
                 .frame(minWidth: 18, minHeight: 19, alignment: .trailing)
             }
 
-            if !sidebarHideAllDetails, !isMinimalMode, let mission {
-                Text(verbatim: mission.summary)
-                    .font(.c12(size: chromeTokens.sidebarWorkspaceDetail))
-                    .foregroundColor(activeSecondaryColor())
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .safeHelp(mission.tooltip)
-                    .accessibilityLabel(String(localized: "sidebar.mission.label", defaultValue: "Mission"))
-                    .accessibilityValue(mission.paragraph)
-            }
             workspacePulseSummaries
 
             workspacePulseFooter
