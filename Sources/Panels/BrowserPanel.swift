@@ -107,20 +107,9 @@ enum GhosttyBackgroundTheme {
         )
     }
 
-    /// c12: `base` as an unfocused split terminal shows it: under the
-    /// unfocused overlay (`unfocused-split-fill` at `1 - unfocused-split-opacity`,
-    /// the same values `TerminalPanelView` draws), flattened so the result is
-    /// one colour. The sidebar uses it so it matches an unfocused agent panel.
-    static func unfocusedColor(over base: NSColor) -> NSColor {
-        let config = GhosttyConfig.load()
-        let fraction = CGFloat(config.unfocusedSplitOverlayOpacity)
-        let alpha = base.alphaComponent
-        guard fraction > 0,
-              let base = base.usingColorSpace(.sRGB)?.withAlphaComponent(1),
-              let fill = config.unfocusedSplitOverlayFill.usingColorSpace(.sRGB)?.withAlphaComponent(1),
-              let blended = base.blended(withFraction: fraction, of: fill) else { return base }
-        return blended.withAlphaComponent(alpha)
-    }
+    /// c12: the sidebar colour, RGB 36,39,45 (#24272D): the background a coding
+    /// agent paints in its panel while unfocused, so the sidebar matches it.
+    static let sidebarColor = NSColor(srgbRed: 36 / 255, green: 39 / 255, blue: 45 / 255, alpha: 1)
 }
 
 enum BrowserSearchEngine: String, CaseIterable, Identifiable {

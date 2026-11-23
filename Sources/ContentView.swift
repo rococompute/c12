@@ -15774,17 +15774,12 @@ private struct SidebarVisualEffectBackground: NSViewRepresentable {
 /// The window's own background (Ghostty's background colour and opacity),
 /// kept live, so the sidebar reads as part of the window rather than a
 /// separately tinted material.
-/// c12: the sidebar is the colour of an unfocused agent panel: the terminal
-/// background under the unfocused-split overlay
-/// (`GhosttyBackgroundTheme.unfocusedColor(over:)`).
+/// c12: the sidebar is a fixed RGB 36,39,45, the background a coding agent
+/// paints while unfocused (`GhosttyBackgroundTheme.sidebarColor`), rather
+/// than c11's terminal background.
 private struct SidebarWindowBackground: View {
-    @State private var color = GhosttyBackgroundTheme.unfocusedColor(over: GhosttyBackgroundTheme.currentColor())
-
     var body: some View {
-        Color(nsColor: color)
-            .onReceive(NotificationCenter.default.publisher(for: .ghosttyDefaultBackgroundDidChange)) { notification in
-                color = GhosttyBackgroundTheme.unfocusedColor(over: GhosttyBackgroundTheme.color(from: notification))
-            }
+        Color(nsColor: GhosttyBackgroundTheme.sidebarColor)
     }
 }
 
