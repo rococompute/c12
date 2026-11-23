@@ -203,7 +203,8 @@ struct GhosttyConfig {
         // Ghostty config can still override anything it wants. The fragment
         // only fills in defaults for keys the user has not set (background,
         // foreground, cursor, palette 0-15, selection).
-        if let bundleDefaults = readBundledC11muxDefaults() {
+        let bundleDefaults = readBundledC11muxDefaults()
+        if let bundleDefaults {
             config.parse(bundleDefaults)
         }
         // c12: the bundled defaults name a theme (Solarized Dark). Apply it
@@ -217,6 +218,11 @@ struct GhosttyConfig {
                 bundleResourceURL: Bundle.main.resourceURL,
                 preferredColorScheme: preferredColorScheme
             )
+            // Explicit keys beside the theme (the c12 background) beat the
+            // theme's values, as Ghostty orders them.
+            if let bundleDefaults {
+                config.parse(bundleDefaults)
+            }
             config.theme = nil
         }
 
