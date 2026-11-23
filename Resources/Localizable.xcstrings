@@ -82138,7 +82138,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename Group"
+            "value": "Rename group"
           }
         },
         "ja": {
@@ -82373,7 +82373,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear Color"
+            "value": "Clear color"
           }
         },
         "ja": {
@@ -82467,7 +82467,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unpin Group"
+            "value": "Unpin group"
           }
         },
         "ja": {
@@ -82514,7 +82514,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pin Group"
+            "value": "Pin group"
           }
         },
         "ja": {
@@ -82608,7 +82608,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete Group"
+            "value": "Delete group"
           }
         },
         "ja": {

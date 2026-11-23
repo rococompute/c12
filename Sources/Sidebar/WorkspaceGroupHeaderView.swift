@@ -143,7 +143,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             case .name:
                 WorkspaceGroupNameEditor(
                     initialName: group.name,
-                    title: String(localized: "workspaceGroup.rename", defaultValue: "Rename Group"),
+                    title: String(localized: "workspaceGroup.rename", defaultValue: "Rename group"),
                     submitTitle: String(localized: "workspaceGroup.save", defaultValue: "Save"),
                     focusTarget: editorFocusTarget,
                     onSubmit: { try onRename(group.id, $0) },
@@ -166,9 +166,9 @@ struct WorkspaceGroupHeaderView: View, Equatable {
 
     @ViewBuilder
     private var menuContent: some View {
-        Button(String(localized: "workspaceGroup.rename", defaultValue: "Rename Group")) { beginEditing(.name) }
+        Button(String(localized: "workspaceGroup.rename", defaultValue: "Rename group")) { beginEditing(.name) }
         Menu(String(localized: "workspaceGroup.color", defaultValue: "Color")) {
-            Button(String(localized: "workspaceGroup.clearColor", defaultValue: "Clear Color")) {
+            Button(String(localized: "workspaceGroup.clearColor", defaultValue: "Clear color")) {
                 applyColor(nil)
             }
             Divider()
@@ -183,13 +183,13 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             }
         }
         Button(group.isPinned
-               ? String(localized: "workspaceGroup.unpin", defaultValue: "Unpin Group")
-               : String(localized: "workspaceGroup.pin", defaultValue: "Pin Group")) { onTogglePin(group.id) }
+               ? String(localized: "workspaceGroup.unpin", defaultValue: "Unpin group")
+               : String(localized: "workspaceGroup.pin", defaultValue: "Pin group")) { onTogglePin(group.id) }
         Divider()
         Button(String(localized: "workspaceGroup.ungroup", defaultValue: "Ungroup")) { onUngroup(group.id) }
             .help(deletionHelp)
             .accessibilityHint(Text(deletionHelp))
-        Button(String(localized: "workspaceGroup.delete", defaultValue: "Delete Group")) { onDelete(group.id) }
+        Button(String(localized: "workspaceGroup.delete", defaultValue: "Delete group")) { onDelete(group.id) }
             .help(deletionHelp)
             .accessibilityHint(Text(deletionHelp))
     }
