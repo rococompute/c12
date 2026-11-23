@@ -150,6 +150,7 @@ struct WorkspaceContentView: View {
                let panelId = workspace.tabIdFromBonsplitTabId(tabId) {
                 PaneMailboxButton(
                     workspace: workspace,
+                    paneId: paneId,
                     panelId: panelId,
                     appearance: workspace.bonsplitController.configuration.appearance
                 )

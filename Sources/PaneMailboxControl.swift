@@ -123,11 +123,14 @@ struct MailboxDrawerTheme {
     }
 }
 
-/// The envelope among a pane's tab controls, for the pane's selected panel:
-/// accent blue with the unread count while mail waits, highlighted while the
-/// drawer is open. A panel that shows no mailbox draws nothing.
+/// The envelope among a pane's tab controls, for the pane's selected panel,
+/// in the same icon colour as the terminal and globe buttons. While mail
+/// waits it shows the unread count, and the envelope fills only while its
+/// pane is focused (outlined otherwise, as an empty inbox is). Highlighted
+/// while the drawer is open. A panel that shows no mailbox draws nothing.
 struct PaneMailboxButton: View {
     let workspace: Workspace
+    let paneId: PaneID
     let panelId: UUID
     let appearance: BonsplitConfiguration.Appearance
 
@@ -141,7 +144,9 @@ struct PaneMailboxButton: View {
                 panelId: panelId,
                 model: MailboxBadgeStore.shared.model(workspace: workspace, panelId: panelId),
                 drawer: MailboxDrawerController.forPanel(panelId),
-                appearance: appearance
+                appearance: appearance,
+                // Read here so focus changes re-evaluate this view.
+                isPaneFocused: workspace.bonsplitController.focusedPaneId == paneId
             )
             .id(panelId)
         }
@@ -154,6 +159,7 @@ private struct PaneMailboxButtonBody: View {
     @ObservedObject var model: MailboxBadgeModel
     @ObservedObject var drawer: MailboxDrawerController
     let appearance: BonsplitConfiguration.Appearance
+    let isPaneFocused: Bool
 
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.colorScheme) private var colorScheme
@@ -165,10 +171,9 @@ private struct PaneMailboxButtonBody: View {
 
     var body: some View {
         SplitToolbarButton(
-            systemImage: unread > 0 ? "envelope.fill" : "envelope",
+            systemImage: unread > 0 && isPaneFocused ? "envelope.fill" : "envelope",
             tooltip: helpText,
             appearance: appearance,
-            tint: unread > 0 ? BrandColors.accentSwiftUI : nil,
             badge: unread > 0 ? MailboxPanelMail.countText(unread) : nil,
             isActive: drawer.isOpen
         ) {
