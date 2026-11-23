@@ -30,7 +30,7 @@ final class ChromeScaleTokensTests: XCTestCase {
         XCTAssertEqual(tokens.surfaceTabMinWidth,              112.0,  accuracy: 0.001)
         XCTAssertEqual(tokens.surfaceTabMaxWidth,              220.0,  accuracy: 0.001)
         XCTAssertEqual(tokens.surfaceTabCloseIconSize,           9.0,  accuracy: 0.001)
-        XCTAssertEqual(tokens.surfaceTabContentSpacing,          6.0,  accuracy: 0.001)
+        XCTAssertEqual(tokens.surfaceTabContentSpacing,          8.0,  accuracy: 0.001)
         XCTAssertEqual(tokens.surfaceTabDirtyIndicatorSize,      8.0,  accuracy: 0.001)
         XCTAssertEqual(tokens.surfaceTabNotificationBadgeSize,   6.0,  accuracy: 0.001)
         XCTAssertEqual(tokens.surfaceTabActiveIndicatorHeight,   3.0,  accuracy: 0.001)

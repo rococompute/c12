@@ -149,7 +149,7 @@ struct ChromeScaleTokens: Equatable {
     var surfaceTabMinWidth: CGFloat               { 112.0 * multiplier }
     var surfaceTabMaxWidth: CGFloat               { 220.0 * multiplier }
     var surfaceTabCloseIconSize: CGFloat          {  9.0 * multiplier }
-    var surfaceTabContentSpacing: CGFloat         {  6.0 * multiplier }
+    var surfaceTabContentSpacing: CGFloat         {  8.0 * multiplier }
     var surfaceTabDirtyIndicatorSize: CGFloat     {  8.0 * multiplier }
     var surfaceTabNotificationBadgeSize: CGFloat  {  6.0 * multiplier }
     /// Floor at 2pt so the selected-tab underbar stays visible at very small
