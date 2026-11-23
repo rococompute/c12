@@ -48,17 +48,17 @@ struct WorkspaceCloseCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.c12(size: 18, weight: .bold))
                     .foregroundStyle(Color.red)
                     .accessibilityHidden(true)
                 Text(content.title)
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.c12(size: 18, weight: .bold))
                     .foregroundStyle(BrandColors.whiteSwiftUI)
             }
 
             if let message = content.message, !message.isEmpty {
                 Text(message)
-                    .font(.system(size: 13))
+                    .font(.c12(size: 13))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -83,7 +83,7 @@ struct WorkspaceCloseCardView: View {
 
                 Button(role: .destructive, action: confirm) {
                     Text(content.confirmLabel)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.c12(size: 14, weight: .bold))
                         .foregroundColor(BrandColors.whiteSwiftUI)
                         .frame(minWidth: 96)
                 }
@@ -322,12 +322,12 @@ struct WorkspaceCloseInventoryView: View {
     private var summary: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(inventory.scaleSummary)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.c12(size: 13, weight: .semibold))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
             Spacer(minLength: 0)
             ForEach(inventory.liveStateCounts, id: \.kind) { entry in
                 Text(WorkspaceCloseInventory.stateCount(entry.kind, entry.count))
-                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .font(.c12(size: 12, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Self.statusColor(entry.kind))
             }
         }
@@ -368,12 +368,12 @@ struct WorkspaceCloseInventoryView: View {
     private func groupHeader(_ group: WorkspaceCloseInventory.Group, isFirst: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(group.title)
-                .font(.system(size: 11, weight: .bold))
+                .font(.c12(size: 11, weight: .bold))
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.9))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Text(verbatim: "\(group.rows.count)")
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(.c12(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Self.faint)
         }
         .padding(.horizontal, 10)
@@ -386,21 +386,21 @@ struct WorkspaceCloseInventoryView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if showsOrdinals {
                 Text(verbatim: row.ordinal.map(String.init) ?? "")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .font(.c12(size: 11, weight: .semibold, design: .monospaced))
                     .foregroundStyle(BrandColors.goldSwiftUI)
                     .frame(width: 30, alignment: .trailing)
             }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(row.title)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.c12(size: 12.5, weight: .semibold))
                         .foregroundStyle(BrandColors.whiteSwiftUI)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Spacer(minLength: 0)
                     if let status = row.status {
                         Text(WorkspaceCloseInventory.statusWord(status))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.c12(size: 11, weight: .medium))
                             .foregroundStyle(Self.statusColor(status, flagColorHex: row.flagColorHex))
                             .fixedSize()
                     }
@@ -415,7 +415,7 @@ struct WorkspaceCloseInventoryView: View {
                             .truncationMode(.tail)
                     }
                 }
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .lineLimit(1)
             }
         }

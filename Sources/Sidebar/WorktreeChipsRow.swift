@@ -34,7 +34,7 @@ struct WorktreeChipsRow: View {
         HStack(spacing: 4) {
             if row.indent == .submodule {
                 Image(systemName: "arrow.turn.down.right")
-                    .font(.system(size: chromeTokens.sidebarWorkspaceDetail))
+                    .font(.c12(size: chromeTokens.sidebarWorkspaceDetail))
                     .foregroundColor(secondary.opacity(0.7))
             }
 
@@ -58,7 +58,7 @@ struct WorktreeChipsRow: View {
                     .frame(width: 7, height: 7)
             }
             Text(chip.label)
-                .font(.system(size: chromeTokens.sidebarWorkspaceDetail, design: .monospaced))
+                .font(.c12(size: chromeTokens.sidebarWorkspaceDetail, design: .monospaced))
                 .foregroundColor(foreground)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -68,7 +68,7 @@ struct WorktreeChipsRow: View {
     @ViewBuilder
     private func branchChipView(_ chip: BranchChip) -> some View {
         Text(chip.label)
-            .font(.system(size: chromeTokens.sidebarWorkspaceDetail, design: .monospaced))
+            .font(.c12(size: chromeTokens.sidebarWorkspaceDetail, design: .monospaced))
             .foregroundColor(secondary)
             .opacity(chip.isDimmed ? 0.55 : 1.0)
             .lineLimit(1)

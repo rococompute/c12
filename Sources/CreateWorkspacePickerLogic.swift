@@ -167,7 +167,7 @@ struct PinTileNameLayout: Equatable {
     /// Widths as the tile draws it: semibold system font.
     static let defaultMeasure: Measure = { text, size in
         (text as NSString).size(withAttributes: [
-            .font: NSFont.systemFont(ofSize: size, weight: .semibold),
+            .font: NSFont.c12(ofSize: size, weight: .semibold),
         ]).width
     }
 
@@ -244,7 +244,7 @@ enum PinTileParentLine {
 
     static let defaultMeasure: Measure = { text, size in
         (text as NSString).size(withAttributes: [
-            .font: NSFont.monospacedSystemFont(ofSize: size, weight: .regular),
+            .font: NSFont.c12(ofSize: size, weight: .regular),
         ]).width
     }
 

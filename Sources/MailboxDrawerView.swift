@@ -86,11 +86,11 @@ struct MailboxCellView: View {
             HStack(spacing: 3) {
                 unreadSlot
                 Image(systemName: "envelope")
-                    .font(.system(size: fontSize + 1))
+                    .font(.c12(size: fontSize + 1))
                     .foregroundColor(unread > 0 ? BrandColors.accentSwiftUI : secondary)
                     .frame(width: fontSize + 5)
                 Text(MailboxPanelMail.countText(received))
-                    .font(.system(size: fontSize, design: .monospaced).monospacedDigit())
+                    .font(.c12(size: fontSize, design: .monospaced).monospacedDigit())
                     .foregroundColor(secondary.opacity(received == 0 ? 0.55 : 1))
                     .lineLimit(1)
                     .frame(width: slotWidth, alignment: .leading)
@@ -113,7 +113,7 @@ struct MailboxCellView: View {
     private var unreadSlot: some View {
         let fresh = model.isFresh && unread > 0
         return Text(unread > 0 ? MailboxPanelMail.countText(unread) : "")
-            .font(.system(size: fontSize, weight: fresh ? .semibold : .regular, design: .monospaced).monospacedDigit())
+            .font(.c12(size: fontSize, weight: fresh ? .semibold : .regular, design: .monospaced).monospacedDigit())
             .foregroundColor(fresh ? Color.black.opacity(0.85) : BrandColors.accentSwiftUI)
             .lineLimit(1)
             .padding(.horizontal, 3)
@@ -229,9 +229,9 @@ struct MailboxDrawerView: View {
     /// Kept by the drawer, so a look at another tab keeps the open thread.
     @StateObject private var conversations = MailboxConversationsModel()
 
-    private var bodyFont: Font { .system(size: 11.5 * style.scale, design: .monospaced) }
-    private var metaFont: Font { .system(size: 10.5 * style.scale, design: .monospaced) }
-    private var textFont: Font { .system(size: 12 * style.scale) }
+    private var bodyFont: Font { .c12(size: 11.5 * style.scale, design: .monospaced) }
+    private var metaFont: Font { .c12(size: 10.5 * style.scale, design: .monospaced) }
+    private var textFont: Font { .c12(size: 12 * style.scale) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -687,7 +687,7 @@ private struct MailboxDrawerCloseButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark")
-                .font(.system(size: 10 * style.scale, weight: .semibold))
+                .font(.c12(size: 10 * style.scale, weight: .semibold))
                 .foregroundColor(hovering ? style.foreground : style.secondary)
                 .frame(width: 20 * style.scale, height: 20 * style.scale)
                 .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(hovering ? 0.10 : 0)))
@@ -714,7 +714,7 @@ private struct MailboxGlobalViewButton: View {
             HStack(spacing: 4) {
                 icon
                 Text(String(localized: "mailbox.drawer.globalView", defaultValue: "Global Conversation View"))
-                    .font(.system(size: 11 * style.scale))
+                    .font(.c12(size: 11 * style.scale))
                     .underline(hovering)
                     .lineLimit(1)
                     .fixedSize()
@@ -734,7 +734,7 @@ private struct MailboxGlobalViewButton: View {
 
     private var icon: some View {
         Image(systemName: "point.3.connected.trianglepath.dotted")
-            .font(.system(size: 10 * style.scale, weight: .semibold))
+            .font(.c12(size: 10 * style.scale, weight: .semibold))
             .frame(height: 20 * style.scale)
     }
 }
@@ -865,7 +865,7 @@ private struct MailboxSentCard: View {
         }
         let unread = state == .unread
         return Text(label)
-            .font(.system(size: 9 * style.scale, weight: .semibold))
+            .font(.c12(size: 9 * style.scale, weight: .semibold))
             .foregroundColor(unread ? Color.black.opacity(0.85) : style.secondary)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -931,7 +931,7 @@ private struct MailboxMessageCard: View {
             ? String(localized: "mailbox.drawer.state.unread", defaultValue: "UNREAD")
             : String(localized: "mailbox.drawer.state.read", defaultValue: "READ")
         return Text(label)
-            .font(.system(size: 9 * style.scale, weight: .semibold))
+            .font(.c12(size: 9 * style.scale, weight: .semibold))
             .foregroundColor(message.isUnread ? Color.black.opacity(0.85) : style.secondary)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -1219,8 +1219,8 @@ private struct MailboxInsightsView: View {
     private var gold: Color { BrandColors.goldSwiftUI }
     private var barColor: Color { style.foreground.opacity(0.55) }
     private var trackColor: Color { style.border.opacity(0.6) }
-    private var numberFont: Font { .system(size: 17 * style.scale, weight: .semibold, design: .monospaced).monospacedDigit() }
-    private var labelFont: Font { .system(size: 9 * style.scale, weight: .semibold) }
+    private var numberFont: Font { .c12(size: 17 * style.scale, weight: .semibold, design: .monospaced).monospacedDigit() }
+    private var labelFont: Font { .c12(size: 9 * style.scale, weight: .semibold) }
     private var sectionFont: Font { metaFont.weight(.semibold) }
     private var countWidth: CGFloat { 62 * style.scale }
     private var unreadWidth: CGFloat { 72 * style.scale }
@@ -1864,7 +1864,7 @@ private struct MailboxInsightsView: View {
                 )
                 if record.header.urgent {
                     Text(String(localized: "mailbox.drawer.chip.urgent", defaultValue: "urgent"))
-                        .font(.system(size: 9 * style.scale, weight: .semibold))
+                        .font(.c12(size: 9 * style.scale, weight: .semibold))
                         .foregroundColor(mailAccent)
                 }
                 Text(verbatim: record.header.topic ?? String(localized: "mailbox.drawer.noTopic", defaultValue: "(no topic)"))
@@ -1911,7 +1911,7 @@ private struct MailboxInsightsView: View {
 
     private func stateChip(_ label: String, filled: Bool) -> some View {
         Text(label)
-            .font(.system(size: 9 * style.scale, weight: .semibold))
+            .font(.c12(size: 9 * style.scale, weight: .semibold))
             .foregroundColor(filled ? Color.black.opacity(0.85) : style.secondary)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -2265,7 +2265,7 @@ private struct MailboxLinkNoticeCard: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 13))
+            .font(.c12(size: 13))
             .foregroundColor(Color(nsColor: .labelColor))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
@@ -3238,7 +3238,7 @@ private struct MailboxConversationsView: View {
         HStack(spacing: 8 * scale) {
             Rectangle().fill(line).frame(height: 1)
             Text(verbatim: text)
-                .font(.system(size: 10 * scale, weight: weight, design: .monospaced))
+                .font(.c12(size: 10 * scale, weight: weight, design: .monospaced))
                 .foregroundColor(color)
                 .lineLimit(1)
                 .fixedSize()
@@ -3273,7 +3273,7 @@ private struct MailboxConversationRow: View {
     @State private var hovering = false
 
     private var scale: CGFloat { style.scale }
-    private var monoFont: Font { .system(size: 11 * scale, design: .monospaced) }
+    private var monoFont: Font { .c12(size: 11 * scale, design: .monospaced) }
     private var numberWidth: CGFloat { 22 * scale }
     private var faint: Color { style.secondary.opacity(0.6) }
     private var mailAccent: Color { BrandColors.accentSwiftUI }
@@ -3365,7 +3365,7 @@ private struct MailboxConversationChip: View {
 
     var body: some View {
         Text(label)
-            .font(.system(size: 9 * style.scale, weight: .semibold))
+            .font(.c12(size: 9 * style.scale, weight: .semibold))
             .foregroundColor(kind == .filled ? Color.black.opacity(0.85) : (kind == .waiting ? mailAccent : style.secondary))
             .lineLimit(1)
             .padding(.horizontal, 4)

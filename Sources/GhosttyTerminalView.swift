@@ -7749,7 +7749,7 @@ private struct PanelFlagBanner: View {
                 defaultValue: "Close"
             ))
         }
-        .font(.system(size: 12, weight: .semibold))
+        .font(.c12(size: 12, weight: .semibold))
         .padding(.horizontal, 10)
         .frame(height: 30)
         .foregroundColor(bannerForeground)
@@ -8118,7 +8118,7 @@ final class GhosttySurfaceScrollView: NSView {
         keyboardCopyModeBadgeIconView.contentTintColor = NSColor.secondaryLabelColor
         keyboardCopyModeBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
         keyboardCopyModeBadgeLabel.textColor = NSColor.labelColor
-        keyboardCopyModeBadgeLabel.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
+        keyboardCopyModeBadgeLabel.font = NSFont.c12(ofSize: 13, weight: .semibold)
         keyboardCopyModeBadgeLabel.lineBreakMode = .byTruncatingTail
         keyboardCopyModeBadgeLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         keyboardCopyModeBadgeLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)

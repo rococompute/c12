@@ -2042,7 +2042,7 @@ private struct SettingsAboutTitlebarDebugView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Settings/About Titlebar Debug")
-                    .font(.headline)
+                    .font(.c12(.headline))
 
                 editor(for: .settings)
                 editor(for: .about)
@@ -2080,7 +2080,7 @@ private struct SettingsAboutTitlebarDebugView: View {
                 Toggle("Enable Debug Overrides", isOn: overridesEnabled)
 
                 Text("When disabled, c11 uses normal default titlebar behavior for this window.")
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
 
                 Divider()
@@ -2111,7 +2111,7 @@ private struct SettingsAboutTitlebarDebugView: View {
                     Divider()
 
                     Text("Style Mask")
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundColor(.secondary)
 
                     Toggle("Titled", isOn: binding(for: kind, keyPath: \.titled))
@@ -2295,7 +2295,7 @@ private struct DebugWindowControlsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Debug Window Controls")
-                    .font(.headline)
+                    .font(.c12(.headline))
 
                 GroupBox("Open") {
                     VStack(alignment: .leading, spacing: 8) {
@@ -2385,7 +2385,7 @@ private struct DebugWindowControlsView: View {
                             Text("Leading extra")
                             Slider(value: $titlebarLeadingExtra, in: 0...40)
                             Text(String(format: "%.0f", titlebarLeadingExtra))
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .monospacedDigit()
                                 .frame(width: 30, alignment: .trailing)
                         }
@@ -2426,7 +2426,7 @@ private struct DebugWindowControlsView: View {
                             Text("Preview")
                             Spacer()
                             Image(systemName: selectedDevToolsIconOption.rawValue)
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.c12(size: 12, weight: .medium))
                                 .foregroundStyle(selectedDevToolsColorOption.color)
                         }
 
@@ -2448,7 +2448,7 @@ private struct DebugWindowControlsView: View {
                             DebugWindowConfigSnapshot.copyCombinedToPasteboard()
                         }
                         Text("Copies sidebar, background, menu bar, and browser devtools settings as one payload.")
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundColor(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -2466,7 +2466,7 @@ private struct DebugWindowControlsView: View {
     private func hintOffsetSection(_ title: String, x: Binding<Double>, y: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundColor(.secondary)
             sliderRow("X", value: x)
             sliderRow("Y", value: y)
@@ -2478,7 +2478,7 @@ private struct DebugWindowControlsView: View {
             Text(label)
             Slider(value: value, in: ShortcutHintDebugSettings.offsetRange)
             Text(String(format: "%.1f", ShortcutHintDebugSettings.clamped(value.wrappedValue)))
-                .font(.caption)
+                .font(.c12(.caption))
                 .monospacedDigit()
                 .frame(width: 44, alignment: .trailing)
         }
@@ -2618,7 +2618,7 @@ private struct BrowserProfilePopoverDebugView: View {
                         defaultValue: "Browser Profile Popover"
                     )
                 )
-                .font(.headline)
+                .font(.c12(.headline))
 
                 Text(
                     String(
@@ -2626,7 +2626,7 @@ private struct BrowserProfilePopoverDebugView: View {
                         defaultValue: "Tune the profile popover padding live while comparing it against the browser toolbar menu."
                     )
                 )
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundStyle(.secondary)
 
                 GroupBox(
@@ -2684,7 +2684,7 @@ private struct BrowserProfilePopoverDebugView: View {
                         defaultValue: "Changes apply live to the browser profile popover."
                     )
                 )
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundStyle(.secondary)
 
                 Spacer(minLength: 0)
@@ -2698,16 +2698,16 @@ private struct BrowserProfilePopoverDebugView: View {
     private var profilePopoverPreview: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "browser.profile.menu.title", defaultValue: "Profiles"))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.c12(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.c12(size: 10, weight: .semibold))
                         .frame(width: 12, alignment: .center)
                     Text(String(localized: "browser.profile.default", defaultValue: "Default"))
-                        .font(.system(size: 12))
+                        .font(.c12(size: 12))
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 8)
@@ -2721,10 +2721,10 @@ private struct BrowserProfilePopoverDebugView: View {
             Divider()
 
             Text(String(localized: "browser.profile.new", defaultValue: "New Profile..."))
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
 
             Text(String(localized: "menu.view.importFromBrowser", defaultValue: "Import Browser Data…"))
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
         }
         .padding(.horizontal, BrowserProfilePopoverDebugSettings.resolvedHorizontalPadding(horizontalPaddingRaw))
         .padding(.vertical, BrowserProfilePopoverDebugSettings.resolvedVerticalPadding(verticalPaddingRaw))
@@ -2744,7 +2744,7 @@ private struct BrowserProfilePopoverDebugView: View {
             Text(label)
             Slider(value: value, in: range, step: 1)
             Text(String(format: "%.0f", value.wrappedValue))
-                .font(.caption)
+                .font(.c12(.caption))
                 .monospacedDigit()
                 .frame(width: 32, alignment: .trailing)
         }
@@ -2794,10 +2794,10 @@ private struct BrowserImportHintDebugView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Browser Import Hint")
-                    .font(.headline)
+                    .font(.c12(.headline))
 
                 Text("Try lighter blank-tab import surfaces and dismissal states without touching the permanent Browser settings home.")
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
 
                 GroupBox("Variant") {
@@ -2810,7 +2810,7 @@ private struct BrowserImportHintDebugView: View {
                         .pickerStyle(.menu)
 
                         Text(description(for: selectedVariant))
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -2823,10 +2823,10 @@ private struct BrowserImportHintDebugView: View {
                         Toggle("Pretend the user dismissed it", isOn: $isDismissed)
 
                         Text("Current blank-tab placement: \(placementTitle(presentation.blankPanelPlacement))")
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.secondary)
                         Text("Settings status: \(settingsStatusTitle(presentation.settingsStatus))")
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.top, 2)
@@ -2859,7 +2859,7 @@ private struct BrowserImportHintDebugView: View {
                         Text("Toolbar chip: most subtle, best when the hint should stay out of the content area.")
                         Text("Settings only: no in-browser nudge, Browser settings becomes the only permanent home.")
                     }
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
                 }
@@ -2998,7 +2998,7 @@ private struct AcknowledgmentsView: View {
     var body: some View {
         ScrollView {
             Text(content)
-                .font(.system(.body, design: .monospaced))
+                .font(.c12(.body, design: .monospaced))
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -3231,17 +3231,17 @@ private struct AboutPanelView: View {
                 VStack(alignment: .center, spacing: 8) {
                     Text(String(localized: "about.appName", defaultValue: "c11"))
                         .bold()
-                        .font(.title)
+                        .font(.c12(.title))
                     Text(String(localized: "about.forkAttribution", defaultValue: "A Stage 11 Agentics fork of cmux by manaflow-ai"))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .tint(.secondary)
                         .opacity(0.85)
                     Text(String(localized: "about.description", defaultValue: "terminal command center for the operator:agent pair.\nmany panels. one workspace. one field of view."))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .tint(.secondary)
                         .opacity(0.8)
                 }
@@ -3280,7 +3280,7 @@ private struct AboutPanelView: View {
 
                 if let copy = copyright, !copy.isEmpty {
                     Text(copy)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .textSelection(.enabled)
                         .tint(.secondary)
                         .opacity(0.8)
@@ -3334,7 +3334,7 @@ private struct SidebarDebugView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Sidebar Appearance")
-                    .font(.headline)
+                    .font(.c12(.headline))
 
                 GroupBox("Presets") {
                     Picker("Preset", selection: $sidebarPreset) {
@@ -3372,7 +3372,7 @@ private struct SidebarDebugView: View {
                             Text("Strength")
                             Slider(value: $sidebarBlurOpacity, in: 0...1)
                             Text(String(format: "%.0f%%", sidebarBlurOpacity * 100))
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .frame(width: 44, alignment: .trailing)
                         }
                     }
@@ -3387,7 +3387,7 @@ private struct SidebarDebugView: View {
                             Text("Opacity")
                             Slider(value: $sidebarTintOpacity, in: 0...0.7)
                             Text(String(format: "%.0f%%", sidebarTintOpacity * 100))
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .frame(width: 44, alignment: .trailing)
                         }
                     }
@@ -3399,7 +3399,7 @@ private struct SidebarDebugView: View {
                         Text("Corner Radius")
                         Slider(value: $sidebarCornerRadius, in: 0...20)
                         Text(String(format: "%.0f", sidebarCornerRadius))
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .frame(width: 32, alignment: .trailing)
                     }
                     .padding(.top, 2)
@@ -3439,7 +3439,7 @@ private struct SidebarDebugView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Toggle("Render branch list vertically", isOn: $sidebarBranchVerticalLayout)
                         Text("When enabled, each branch appears on its own line in the sidebar.")
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundColor(.secondary)
                     }
                     .padding(.top, 2)
@@ -3495,7 +3495,7 @@ private struct SidebarDebugView: View {
     private func hintOffsetSection(_ title: String, x: Binding<Double>, y: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundColor(.secondary)
             sliderRow("X", value: x)
             sliderRow("Y", value: y)
@@ -3507,7 +3507,7 @@ private struct SidebarDebugView: View {
             Text(label)
             Slider(value: value, in: ShortcutHintDebugSettings.offsetRange)
             Text(String(format: "%.1f", ShortcutHintDebugSettings.clamped(value.wrappedValue)))
-                .font(.caption)
+                .font(.c12(.caption))
                 .monospacedDigit()
                 .frame(width: 44, alignment: .trailing)
         }
@@ -3616,7 +3616,7 @@ private struct MenuBarExtraDebugView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Menu Bar Extra Icon")
-                    .font(.headline)
+                    .font(.c12(.headline))
 
                 GroupBox("Preview Count") {
                     VStack(alignment: .leading, spacing: 8) {
@@ -3627,7 +3627,7 @@ private struct MenuBarExtraDebugView: View {
                                 Text("Unread Count")
                                 Spacer()
                                 Text("\(previewCount)")
-                                    .font(.caption)
+                                    .font(.c12(.caption))
                                     .monospacedDigit()
                             }
                         }
@@ -3686,7 +3686,7 @@ private struct MenuBarExtraDebugView: View {
                 }
 
                 Text("Tip: enable override count, then tune until the menu bar icon looks right.")
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
 
                 Spacer(minLength: 0)
@@ -3720,7 +3720,7 @@ private struct MenuBarExtraDebugView: View {
             Text(label)
             Slider(value: value, in: range)
             Text(String(format: format, value.wrappedValue))
-                .font(.caption)
+                .font(.c12(.caption))
                 .monospacedDigit()
                 .frame(width: 58, alignment: .trailing)
         }
@@ -3777,7 +3777,7 @@ private struct BackgroundDebugView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Window Background Glass")
-                    .font(.headline)
+                    .font(.c12(.headline))
 
                 GroupBox("Glass Effect") {
                     VStack(alignment: .leading, spacing: 8) {
@@ -3805,7 +3805,7 @@ private struct BackgroundDebugView: View {
                             Slider(value: $bgGlassTintOpacity, in: 0...0.8)
                                 .disabled(!bgGlassEnabled)
                             Text(String(format: "%.0f%%", bgGlassTintOpacity * 100))
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .frame(width: 44, alignment: .trailing)
                         }
                     }
@@ -3827,7 +3827,7 @@ private struct BackgroundDebugView: View {
                 }
 
                 Text("Tint changes apply live. Enable/disable requires reload.")
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
 
                 Spacer(minLength: 0)
@@ -3914,7 +3914,7 @@ private struct AboutPropertyRow: View {
                 textView
             }
         }
-        .font(.callout)
+        .font(.c12(.callout))
         .textSelection(.enabled)
         .frame(maxWidth: .infinity)
     }
@@ -4983,10 +4983,10 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(selectedPage.title)
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.c12(size: 18, weight: .semibold))
                                 .foregroundColor(.primary.opacity(0.94))
                             Text(selectedPage.helperText)
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .foregroundColor(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -5345,7 +5345,7 @@ struct SettingsView: View {
                             step: 0.05
                         )
                         Text(String(format: "%.2f×", chromeScaleCustomMultiplier))
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .monospacedDigit()
                             .frame(width: 56, alignment: .trailing)
                     }
@@ -5388,7 +5388,7 @@ struct SettingsView: View {
                         .frame(width: 38)
 
                         Text(entry.hex)
-                            .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            .font(.c12(size: 12, weight: .medium, design: .monospaced))
                             .foregroundStyle(.secondary)
                             .frame(width: 76, alignment: .trailing)
                     }
@@ -5402,7 +5402,7 @@ struct SettingsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(String(localized: "settings.workspaceColors.customColors", defaultValue: "Custom Colors"))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.c12(size: 13, weight: .semibold))
 
                     ForEach(workspaceCustomColors, id: \.self) { hex in
                         HStack(spacing: 8) {
@@ -5411,7 +5411,7 @@ struct SettingsView: View {
                                 .frame(width: 11, height: 11)
 
                             Text(hex)
-                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                                .font(.c12(size: 12, weight: .medium, design: .monospaced))
                                 .foregroundStyle(.secondary)
 
                             Spacer(minLength: 8)
@@ -5458,7 +5458,7 @@ struct SettingsView: View {
                     .frame(width: 38)
 
                     Text(sidebarTintHexLight ?? String(localized: "settings.sidebarAppearance.defaultLabel", defaultValue: "Default"))
-                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .font(.c12(size: 12, weight: .medium, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .frame(width: 76, alignment: .trailing)
                 }
@@ -5480,7 +5480,7 @@ struct SettingsView: View {
                     .frame(width: 38)
 
                     Text(sidebarTintHexDark ?? String(localized: "settings.sidebarAppearance.defaultLabel", defaultValue: "Default"))
-                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .font(.c12(size: 12, weight: .medium, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .frame(width: 76, alignment: .trailing)
                 }
@@ -5496,7 +5496,7 @@ struct SettingsView: View {
                     Slider(value: $sidebarTintOpacity, in: 0...1)
                         .frame(width: 140)
                     Text(String(format: "%.0f%%", sidebarTintOpacity * 100))
-                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .font(.c12(size: 12, weight: .medium, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .frame(width: 36, alignment: .trailing)
                 }
@@ -5771,7 +5771,7 @@ struct SettingsView: View {
                         )
                     )
                     Text(sidebarDecayThresholdLabel(sidebarAgentColdThresholdSeconds))
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .frame(minWidth: 56, alignment: .trailing)
@@ -5871,7 +5871,7 @@ struct SettingsView: View {
                     }
 
                     TextEditor(text: $browserHostWhitelist)
-                        .font(.system(.body, design: .monospaced))
+                        .font(.c12(.body, design: .monospaced))
                         .frame(minHeight: 60, maxHeight: 120)
                         .scrollContentBackground(.hidden)
                         .padding(6)
@@ -5896,7 +5896,7 @@ struct SettingsView: View {
                     }
 
                     TextEditor(text: $browserExternalOpenPatterns)
-                        .font(.system(.body, design: .monospaced))
+                        .font(.c12(.body, design: .monospaced))
                         .frame(minHeight: 60, maxHeight: 120)
                         .scrollContentBackground(.hidden)
                         .padding(6)
@@ -5922,7 +5922,7 @@ struct SettingsView: View {
                 }
 
                 TextEditor(text: $browserExternalSchemeAllowlistDraft.text)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.c12(.body, design: .monospaced))
                     .frame(minHeight: 60, maxHeight: 120)
                     .scrollContentBackground(.hidden)
                     .padding(6)
@@ -5939,7 +5939,7 @@ struct SettingsView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     if let invalid = browserExternalSchemeAllowlistDraft.invalidLine {
                         Text(String(localized: "settings.browser.externalSchemeAllowlist.invalidLine", defaultValue: "Line \(invalid.number) can never match: \(invalid.text). Write the site, then the link type (for example: https://zoom.us zoommtg)."))
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.red)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("SettingsBrowserExternalSchemeAllowlistInvalidLine")
@@ -5963,14 +5963,14 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(String(localized: "settings.browser.httpAllowlist", defaultValue: "HTTP Hosts Allowed in Embedded Browser"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.c12(size: 13, weight: .semibold))
 
                 Text(String(localized: "settings.browser.httpAllowlist.description", defaultValue: "Controls which HTTP (non-HTTPS) hosts can open in c11 without a warning prompt. Defaults include localhost, 127.0.0.1, ::1, 0.0.0.0, and *.localtest.me."))
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
 
                 TextEditor(text: $browserInsecureHTTPAllowlistDraft)
-                    .font(.system(size: 12, weight: .regular, design: .monospaced))
+                    .font(.c12(size: 12, weight: .regular, design: .monospaced))
                     .frame(minHeight: 86)
                     .padding(6)
                     .background(
@@ -5986,7 +5986,7 @@ struct SettingsView: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 10) {
                         Text(String(localized: "settings.browser.httpAllowlist.hint", defaultValue: "One host or wildcard per line (for example: localhost, 127.0.0.1, ::1, 0.0.0.0, *.localtest.me)."))
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -6003,7 +6003,7 @@ struct SettingsView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text(String(localized: "settings.browser.httpAllowlist.hint", defaultValue: "One host or wildcard per line (for example: localhost, 127.0.0.1, ::1, 0.0.0.0, *.localtest.me)."))
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.secondary)
 
                         HStack {
@@ -6028,19 +6028,19 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(String(localized: "settings.browser.import", defaultValue: "Import Browser Data"))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.c12(size: 13, weight: .semibold))
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(String(localized: "browser.import.hint.title", defaultValue: "Import browser data"))
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.c12(size: 12.5, weight: .semibold))
 
                         Text(browserImportSubtitle)
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
 
                         Text(String(localized: "browser.import.hint.settingsFootnote", defaultValue: "You can always find this in Settings > Browser."))
-                            .font(.system(size: 10.5))
+                            .font(.c12(size: 10.5))
                             .foregroundStyle(.tertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -6084,7 +6084,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("SettingsBrowserImportHintToggle")
 
                 Text(browserImportHintSettingsNote)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -6152,7 +6152,7 @@ struct SettingsView: View {
                         String(localized: "settings.notifications.flashDuration.title", defaultValue: "Flash Duration")
                     )
                     Text(String(format: String(localized: "settings.notifications.flashDuration.unit.ms", defaultValue: "%d ms"), notificationFlashDurationMs))
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .frame(minWidth: 56, alignment: .trailing)
@@ -6168,7 +6168,7 @@ struct SettingsView: View {
             ) {
                 HStack(spacing: 6) {
                     Text(notificationPermissionStatusText)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.c12(size: 11, weight: .semibold))
                         .foregroundStyle(notificationPermissionStatusColor)
                         .frame(width: 98, alignment: .trailing)
 
@@ -6204,7 +6204,7 @@ struct SettingsView: View {
                             previewNotificationSound()
                         } label: {
                             Image(systemName: "play.fill")
-                                .font(.system(size: 9))
+                                .font(.c12(size: 9))
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -6214,7 +6214,7 @@ struct SettingsView: View {
                     if notificationSound == NotificationSoundSettings.customFileValue {
                         HStack(spacing: 6) {
                             Text(notificationSoundCustomFileDisplayName)
-                                .font(.system(size: 11))
+                                .font(.c12(size: 11))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -6242,7 +6242,7 @@ struct SettingsView: View {
                         }
                         if let notificationCustomSoundStatusMessage {
                             Text(notificationCustomSoundStatusMessage)
-                                .font(.system(size: 11))
+                                .font(.c12(size: 11))
                                 .foregroundStyle(notificationCustomSoundStatusIsError ? Color.red : Color.secondary)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.trailing)
@@ -6374,7 +6374,7 @@ struct SettingsView: View {
                 }
 
                 Text(group.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.c12(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 14)
                     .padding(.top, 10)
@@ -6395,7 +6395,7 @@ struct SettingsView: View {
         .id(shortcutResetToken)
 
         Text(String(localized: "settings.shortcuts.recordHint", defaultValue: "Click a shortcut value to record a new shortcut."))
-            .font(.caption)
+            .font(.c12(.caption))
             .foregroundColor(.secondary)
             .padding(.leading, 2)
             .accessibilityIdentifier("ShortcutRecordingHint")
@@ -6517,7 +6517,7 @@ struct SettingsView: View {
                 }
                 if let message = socketPasswordStatusMessage {
                     Text(message)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundStyle(socketPasswordStatusIsError ? Color.red : Color.secondary)
                         .padding(.horizontal, 14)
                         .padding(.bottom, 8)
@@ -6526,7 +6526,7 @@ struct SettingsView: View {
             if selectedSocketControlMode == .allowAll {
                 SettingsCardDivider()
                 Text(String(localized: "settings.automation.openAccessWarning", defaultValue: "Warning: Full open access makes the control socket world-readable/writable on this Mac and disables auth checks. Use only for local debugging."))
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.red)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -6926,7 +6926,7 @@ private struct SettingsSectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 13, weight: .semibold))
+            .font(.c12(size: 13, weight: .semibold))
             .foregroundColor(.secondary)
             .padding(.leading, 2)
             .padding(.bottom, -2)
@@ -6977,10 +6977,10 @@ private struct SettingsCardRow<Trailing: View>: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: subtitle == nil ? 0 : 3) {
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.c12(size: 13, weight: .medium))
                 if let subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundColor(.secondary)
                         .lineLimit(2)
                 }
@@ -7094,11 +7094,11 @@ private struct PanelFlagKindSettingsSection: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(String(localized: "settings.flagKinds.addHeading", defaultValue: "Add a kind"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.c12(size: 12, weight: .semibold))
                 HStack(spacing: 7) {
                     TextField(String(localized: "settings.flagKinds.idPlaceholder", defaultValue: "slug"), text: $newID)
                         .textFieldStyle(.roundedBorder)
-                        .font(.system(.caption, design: .monospaced))
+                        .font(.c12(.caption, design: .monospaced))
                         .frame(width: 112)
                         .accessibilityIdentifier("SettingsFlagKindNewID")
                     TextField(String(localized: "settings.flagKinds.namePlaceholder", defaultValue: "Name"), text: $newName)
@@ -7117,14 +7117,14 @@ private struct PanelFlagKindSettingsSection: View {
                         .accessibilityIdentifier("SettingsFlagKindAdd")
                 }
                 Text(String(localized: "settings.flagKinds.slugHelp", defaultValue: "Use a lowercase slug with letters, numbers, and single hyphens."))
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
             }
             .padding(14)
 
             if let statusMessage {
                 Text(statusMessage)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(statusIsError ? Color.red : Color.secondary)
                     .padding(.horizontal, 14)
                     .padding(.bottom, 10)
@@ -7212,7 +7212,7 @@ private struct PanelFlagKindSettingsRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(kind.id)
-                .font(.system(.caption, design: .monospaced))
+                .font(.c12(.caption, design: .monospaced))
                 .foregroundStyle(.secondary)
             HStack(spacing: 7) {
                 TextField(String(localized: "settings.flagKinds.namePlaceholder", defaultValue: "Name"), text: $name)
@@ -7285,7 +7285,7 @@ private struct SettingsCardNote: View {
 
     var body: some View {
         Text(text)
-            .font(.caption)
+            .font(.c12(.caption))
             .foregroundColor(.secondary)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
@@ -7304,7 +7304,7 @@ private struct SettingsSidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(String(localized: "settings.title", defaultValue: "c11 Settings"))
-                .font(.system(size: 16, weight: .semibold))
+                .font(.c12(size: 16, weight: .semibold))
                 .foregroundStyle(.primary.opacity(0.92))
                 .padding(.horizontal, 8)
                 .padding(.bottom, 8)
@@ -7315,10 +7315,10 @@ private struct SettingsSidebar: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: page.iconName)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.c12(size: 14, weight: .medium))
                             .frame(width: 20)
                         Text(page.title)
-                            .font(.system(size: 14, weight: selectedPage == page ? .semibold : .regular))
+                            .font(.c12(size: 14, weight: selectedPage == page ? .semibold : .regular))
                             .lineLimit(1)
                         Spacer(minLength: 0)
                     }
@@ -7400,7 +7400,7 @@ private struct ThemeWindowThumbnail: View {
                 VStack(spacing: 0) {
                     HStack {
                         Image(systemName: "applelogo")
-                            .font(.system(size: max(height * 0.08, 6)))
+                            .font(.c12(size: max(height * 0.08, 6)))
                             .foregroundColor(isDark ? .white : .black)
                             .opacity(0.8)
                         Spacer()
@@ -7559,7 +7559,7 @@ private struct ThemePickerRow: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
@@ -7575,7 +7575,7 @@ private struct ThemePickerRow: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
 
@@ -7646,6 +7646,7 @@ private struct ShortcutSettingRow: View {
 private struct SettingsRootView: View {
     var body: some View {
         SettingsView()
+            .font(.c12(.body))
             .background(WindowAccessor { window in
                 configureSettingsWindow(window)
             })

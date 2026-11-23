@@ -121,7 +121,7 @@ struct DefaultAgentSettingsSection: View {
             HStack(spacing: 8) {
                 Text(String(localized: "settings.defaultAgent.picker.label",
                             defaultValue: "default agent"))
-                    .font(.callout)
+                    .font(.c12(.callout))
                 Picker("", selection: $vm.defaultAgent) {
                     ForEach(AgentType.allCases) { type in
                         Text(type.displayName).tag(type)
@@ -138,17 +138,17 @@ struct DefaultAgentSettingsSection: View {
 
             // Tier 2 — per-agent configuration.
             Text(perAgentHeading(for: vm.editingAgent))
-                .font(.headline)
+                .font(.c12(.headline))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(String(localized: "settings.defaultAgent.command.label", defaultValue: "command"))
-                    .font(.callout)
+                    .font(.c12(.callout))
                 TextField("", text: $vm.command)
                     .textFieldStyle(.roundedBorder)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.c12(.body, design: .monospaced))
                     .accessibilityIdentifier("DefaultAgentCommandField")
                 Text(commandHelp(for: vm.editingAgent))
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
             }
 
@@ -162,10 +162,10 @@ struct DefaultAgentSettingsSection: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(String(localized: "settings.defaultAgent.initialPrompt.label", defaultValue: "initial prompt"))
-                    .font(.callout)
+                    .font(.c12(.callout))
                 TextEditor(text: $vm.initialPrompt)
                     .frame(minHeight: 38, maxHeight: 90)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.c12(.body, design: .monospaced))
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
                             .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
@@ -173,7 +173,7 @@ struct DefaultAgentSettingsSection: View {
                     .accessibilityIdentifier("DefaultAgentInitialPromptField")
                 Text(String(localized: "settings.defaultAgent.initialPrompt.help",
                             defaultValue: "optional. given to the agent immediately after it boots."))
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
             }
 
@@ -237,10 +237,10 @@ struct DefaultAgentSettingsSection: View {
     private var savedConfigsSubsection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "settings.savedConfigs.heading", defaultValue: "Saved configs"))
-                .font(.headline)
+                .font(.c12(.headline))
             Text(String(localized: "settings.savedConfigs.note",
                         defaultValue: "each config is a full launch recipe layered over its harness's Settings. click one to edit; the A button launches the pinned default."))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.c12(.caption)).foregroundStyle(.secondary)
 
             VStack(spacing: 0) {
                 ForEach(library.configs, id: \.id) { config in
@@ -252,7 +252,7 @@ struct DefaultAgentSettingsSection: View {
 
             HStack(spacing: 12) {
                 Text(String(localized: "settings.savedConfigs.default", defaultValue: "Default:"))
-                    .font(.callout)
+                    .font(.c12(.callout))
                 Menu {
                     ForEach(library.configs, id: \.id) { config in
                         Button(config.name) { library.setDefault(id: config.id) }
@@ -291,20 +291,20 @@ struct DefaultAgentSettingsSection: View {
         HStack(spacing: 8) {
             Text(library.isPinnedDefault(config) ? "●" : "○")
                 .foregroundStyle(library.isPinnedDefault(config) ? Color.accentColor : Color.secondary)
-                .font(.caption)
+                .font(.c12(.caption))
             VStack(alignment: .leading, spacing: 1) {
-                Text(config.name).font(.callout)
+                Text(config.name).font(.c12(.callout))
                 Text(AgentConfigAxes.subline(config.config))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.c12(.caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { openEditor(.config(config.id)) }
-            Image(systemName: "pencil").font(.caption).foregroundStyle(.secondary)
+            Image(systemName: "pencil").font(.c12(.caption)).foregroundStyle(.secondary)
             Button {
                 library.remove(id: config.id)
             } label: {
-                Image(systemName: "trash").font(.caption)
+                Image(systemName: "trash").font(.c12(.caption))
             }
             .buttonStyle(.borderless)
             .help(String(localized: "settings.savedConfigs.delete", defaultValue: "Delete this config"))
@@ -324,7 +324,7 @@ struct DefaultAgentSettingsSection: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Text(String(localized: "settings.defaultAgent.model.label", defaultValue: "model"))
-                    .font(.callout)
+                    .font(.c12(.callout))
                 Picker("", selection: $vm.model) {
                     Text(String(localized: "settings.defaultAgent.model.inherit",
                                 defaultValue: "Inherit (agent default)"))
@@ -341,7 +341,7 @@ struct DefaultAgentSettingsSection: View {
             }
             Text(String(localized: "settings.defaultAgent.model.help",
                         defaultValue: "pins --model on launch, so agents launched here stay on this family even when your ambient Claude default changes. picks the family, not a version — new releases need no change. a model set in the command above wins."))
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundStyle(.secondary)
         }
     }
@@ -353,7 +353,7 @@ struct DefaultAgentSettingsSection: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Text(String(localized: "settings.defaultAgent.effort.label", defaultValue: "effort"))
-                    .font(.callout)
+                    .font(.c12(.callout))
                 Picker("", selection: $vm.effort) {
                     Text(String(localized: "settings.defaultAgent.effort.inherit",
                                 defaultValue: "Inherit (agent default)"))
@@ -370,7 +370,7 @@ struct DefaultAgentSettingsSection: View {
             }
             Text(String(localized: "settings.defaultAgent.effort.help",
                         defaultValue: "optional. pins --effort on launch so agents launched here run at this reasoning effort. leave on Inherit to keep the agent's ambient effort. higher levels may be limited by your plan."))
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundStyle(.secondary)
         }
     }
@@ -384,11 +384,11 @@ struct DefaultAgentSettingsSection: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: showEnvOverrides ? "chevron.down" : "chevron.right")
-                        .font(.caption.weight(.semibold))
+                        .font(.c12(.caption).weight(.semibold))
                         .frame(width: 10)
                     Text(String(localized: "settings.defaultAgent.env.disclosure",
                                 defaultValue: "environment overrides — advanced users only"))
-                        .font(.callout)
+                        .font(.c12(.callout))
                     Spacer()
                 }
                 .contentShape(Rectangle())
@@ -399,7 +399,7 @@ struct DefaultAgentSettingsSection: View {
             if showEnvOverrides {
                 TextEditor(text: $vm.envOverridesText)
                     .frame(minHeight: 60, maxHeight: 120)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.c12(.body, design: .monospaced))
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
                             .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
@@ -407,7 +407,7 @@ struct DefaultAgentSettingsSection: View {
                     .accessibilityIdentifier("DefaultAgentEnvField")
                 Text(String(localized: "settings.defaultAgent.env.help",
                             defaultValue: "one KEY=value per line. injected into the agent's process. leave empty unless you know why you want it."))
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundStyle(.secondary)
             }
         }

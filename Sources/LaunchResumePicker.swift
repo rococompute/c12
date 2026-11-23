@@ -304,12 +304,12 @@ struct LaunchResumePickerView: View {
                     localized: "launch.resume.heading",
                     defaultValue: "Resume previous session?"
                 ))
-                .font(.system(size: 15, weight: .semibold))
+                .font(.c12(size: 15, weight: .semibold))
                 Text(String(
                     localized: "launch.resume.subheading",
                     defaultValue: "Pick which workspaces to bring back. Unticked workspaces are not opened."
                 ))
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -330,7 +330,7 @@ struct LaunchResumePickerView: View {
                                 ),
                                 group.windowIndex + 1
                             ))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.c12(size: 11, weight: .medium))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 18)
                             .padding(.top, 10)
@@ -425,16 +425,16 @@ private struct LaunchResumePickerRow: View {
         Button(action: onToggle) {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 15))
+                    .font(.c12(size: 15))
                     .foregroundColor(isSelected ? .accentColor : .secondary)
                     .frame(width: 18, alignment: .center)
                     .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.c12(size: 13, weight: .medium))
                         .lineLimit(1)
                     Text(secondaryLine)
-                        .font(.system(size: 11))
+                        .font(.c12(size: 11))
                         .foregroundColor(.secondary)
                         .lineLimit(2)
                         .truncationMode(.tail)

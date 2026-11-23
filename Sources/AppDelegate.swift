@@ -14941,7 +14941,7 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
         let result = NSMutableAttributedString(
             string: MenuBarNotificationLineFormatter.flagMenuTitle(text),
             attributes: [
-                .font: NSFont.menuFont(ofSize: NSFont.systemFontSize),
+                .font: NSFont.c12(ofSize: NSFont.systemFontSize),
                 .foregroundColor: NSColor.labelColor,
                 .paragraphStyle: paragraph,
             ]
@@ -15215,7 +15215,7 @@ enum MenuBarNotificationLineFormatter {
         return NSAttributedString(
             string: menuTitle(notification: notification, tabTitle: tabTitle),
             attributes: [
-                .font: NSFont.menuFont(ofSize: NSFont.systemFontSize),
+                .font: NSFont.c12(ofSize: NSFont.systemFontSize),
                 .foregroundColor: NSColor.labelColor,
                 .paragraphStyle: paragraph,
             ]
@@ -15229,7 +15229,7 @@ enum MenuBarNotificationLineFormatter {
     private static func wrappedAndTruncated(_ text: String, maxWidth: CGFloat, maxLines: Int) -> String {
         let width = max(60, maxWidth)
         let lines = max(1, maxLines)
-        let font = NSFont.menuFont(ofSize: NSFont.systemFontSize)
+        let font = NSFont.c12(ofSize: NSFont.systemFontSize)
         let wrapped = wrappedLines(for: text, maxWidth: width, font: font)
         guard wrapped.count > lines else { return wrapped.joined(separator: "\n") }
 
@@ -15617,7 +15617,7 @@ enum MenuBarIconRenderer {
         paragraph.alignment = .center
         let fontSize: CGFloat = text.count > 1 ? config.multiDigitFontSize : config.singleDigitFontSize
         let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: fontSize, weight: .bold),
+            .font: NSFont.c12(ofSize: fontSize, weight: .bold),
             .foregroundColor: NSColor.systemBlue,
             .paragraphStyle: paragraph,
         ]

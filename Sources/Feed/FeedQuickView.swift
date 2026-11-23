@@ -106,7 +106,7 @@ struct FeedQuickView: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Text(String(localized: "feed.quick.title", defaultValue: "Feed"))
-                    .font(.headline).frame(width: 48, alignment: .leading).lineLimit(1)
+                    .font(.c12(.headline)).frame(width: 48, alignment: .leading).lineLimit(1)
                 HStack(spacing: 0) {
                     ForEach(Array(FeedQuickViewSelection.Filter.allCases.enumerated()), id: \.offset) { index, filter in
                         Button { model.switchFilter(filter) } label: {
@@ -129,14 +129,14 @@ struct FeedQuickView: View {
                 .background(Color(nsColor: .controlBackgroundColor)).clipShape(RoundedRectangle(cornerRadius: 5))
                 Text(NotificationMenuSnapshotBuilder.attentionCountTitle(
                     flags: model.snapshot.projection.flagCount, asks: model.snapshot.projection.openAskCount))
-                    .font(.caption).monospacedDigit().lineLimit(1).truncationMode(.tail)
+                    .font(.c12(.caption)).monospacedDigit().lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .accessibilityIdentifier("feed.quick.counts")
             }
             .padding(.horizontal, 12).frame(height: FeedQuickViewGeometry.header)
             .feedQuickMeasure("header", observer: onLayout)
             Text(model.status.isEmpty ? " " : model.status)
-                .font(.caption).foregroundColor(.secondary).lineLimit(1)
+                .font(.c12(.caption)).foregroundColor(.secondary).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12)
                 .frame(height: FeedQuickViewGeometry.status).accessibilityIdentifier("feed.quick.status")
                 .feedQuickMeasure("status", observer: onLayout)
@@ -157,7 +157,7 @@ struct FeedQuickView: View {
                         }
                     }
                     if model.snapshot.loading || model.rows.isEmpty {
-                        Text(emptyTitle).font(.headline).foregroundColor(.secondary).lineLimit(1)
+                        Text(emptyTitle).font(.c12(.headline)).foregroundColor(.secondary).lineLimit(1)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .accessibilityIdentifier("feed.quick.empty")
                     }
@@ -168,7 +168,7 @@ struct FeedQuickView: View {
             }
             .frame(height: FeedQuickViewGeometry.size.height - FeedQuickViewGeometry.header - FeedQuickViewGeometry.status - FeedQuickViewGeometry.hint - 1)
             Text(String(localized: "feed.quick.hint", defaultValue: "Arrows move. Return opens. Tab switches filter. Esc closes."))
-                .font(.caption).foregroundColor(.secondary).lineLimit(1).truncationMode(.tail)
+                .font(.c12(.caption)).foregroundColor(.secondary).lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity).frame(height: FeedQuickViewGeometry.hint)
                 .accessibilityIdentifier("feed.quick.hint")
                 .feedQuickMeasure("hint", observer: onLayout)
@@ -217,12 +217,12 @@ struct FeedQuickViewRow: View {
                 .foregroundColor(flagColor)
                 .frame(width: 16, height: 16)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline).lineLimit(1).truncationMode(.tail)
-                Text(evidence).font(.caption).foregroundColor(.secondary).lineLimit(1).truncationMode(.tail)
-                Text(prompt).font(.subheadline).lineLimit(1).truncationMode(.tail)
+                Text(title).font(.c12(.headline)).lineLimit(1).truncationMode(.tail)
+                Text(evidence).font(.c12(.caption)).foregroundColor(.secondary).lineLimit(1).truncationMode(.tail)
+                Text(prompt).font(.c12(.subheadline)).lineLimit(1).truncationMode(.tail)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Text(age).font(.caption).monospacedDigit().lineLimit(1).truncationMode(.tail)
+            Text(age).font(.c12(.caption)).monospacedDigit().lineLimit(1).truncationMode(.tail)
                 .frame(width: 48, alignment: .trailing)
         }
         .padding(.horizontal, 12).frame(height: FeedQuickViewGeometry.row)

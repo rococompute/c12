@@ -743,7 +743,7 @@ final class MarkdownWebRenderer: NSObject, ObservableObject, WKNavigationDelegat
                     id: id,
                     label: label,
                     scheme: entry["scheme"] as? String ?? "system",
-                    defaultTypeface: entry["defaultTypeface"] as? String ?? "serif"
+                    defaultTypeface: entry["defaultTypeface"] as? String ?? "mono"
                 )
             }
         }

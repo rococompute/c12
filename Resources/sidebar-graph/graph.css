@@ -1,3 +1,8 @@
+/* c12: Nordwand Mono (fonts/), the bundled terminal default. */
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/nordwand-mono-regular.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/nordwand-mono-medium.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/nordwand-mono-bold.otf) format('opentype'); }
+
 html, body {
   margin: 0;
   padding: 0;
@@ -5,7 +10,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font: 12px -apple-system, BlinkMacSystemFont, sans-serif;
+  font: 12px "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, monospace;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -48,7 +53,7 @@ svg.graph:active {
 /* The terminal's font: the page sets the user's Ghostty font-family first
    (theme.fontFamilies); otherwise Ghostty's default, JetBrains Mono. */
 .node text {
-  font-family: var(--terminal-font, "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
+  font-family: var(--terminal-font, "Nordwand Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
   pointer-events: none;
 }
 

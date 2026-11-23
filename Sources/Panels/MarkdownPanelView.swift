@@ -92,20 +92,20 @@ struct MarkdownPanelView: View {
     private var fileUnavailableView: some View {
         VStack(spacing: 12) {
             Image(systemName: "doc.questionmark")
-                .font(.system(size: 40))
+                .font(.c12(size: 40))
                 .foregroundColor(.secondary)
             Text(String(localized: "markdown.fileUnavailable.title", defaultValue: "File unavailable"))
-                .font(.headline)
+                .font(.c12(.headline))
                 .foregroundColor(.primary)
             Text(panel.filePath ?? "")
-                .font(.system(size: 12, design: .monospaced))
+                .font(.c12(size: 12, design: .monospaced))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
             Text(String(localized: "markdown.fileUnavailable.message", defaultValue: "The file may have been moved or deleted."))
-                .font(.caption)
+                .font(.c12(.caption))
                 .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -127,15 +127,15 @@ struct MarkdownPanelView: View {
             Spacer(minLength: 0)
 
             Image(systemName: "doc.richtext")
-                .font(.system(size: 44, weight: .light))
+                .font(.c12(size: 44, weight: .light))
                 .foregroundColor(.secondary)
 
             VStack(spacing: 6) {
                 Text(String(localized: "markdown.empty.title", defaultValue: "Open a markdown file"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.c12(size: 16, weight: .semibold))
                     .foregroundColor(.primary)
                 Text(String(localized: "markdown.empty.subtitle", defaultValue: "Drop a .md file here, or click Open."))
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -144,7 +144,7 @@ struct MarkdownPanelView: View {
                 presentOpenMarkdownPanel()
             } label: {
                 Text(String(localized: "markdown.empty.openButton", defaultValue: "Open Markdown File…"))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.c12(size: 13, weight: .medium))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 6)
             }
@@ -152,7 +152,7 @@ struct MarkdownPanelView: View {
             .tint(cmuxAccentColor())
 
             Text(String(localized: "markdown.empty.spikePropaganda", defaultValue: "Plans, docs, receipts — the Spike runs on markdown. Drop in, one workspace."))
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .italic()
                 .foregroundColor(.secondary.opacity(0.85))
                 .multilineTextAlignment(.center)
@@ -316,7 +316,7 @@ private struct MarkdownRendererContent: View {
                 if renderer.failure {
                     VStack(spacing: 12) {
                         Text(String(localized: "markdown.rendererUnavailable.title", defaultValue: "Renderer unavailable"))
-                            .font(.headline)
+                            .font(.c12(.headline))
                         Text(String(localized: "markdown.rendererUnavailable.message", defaultValue: "The bundled markdown renderer could not be loaded."))
                             .foregroundColor(.secondary)
                     }
@@ -373,7 +373,7 @@ private struct MarkdownReaderToolbar: View {
                 HStack(spacing: 8) {
                     outlineButton(showLabel: geometry.size.width >= 700)
                     Text(breadcrumb(for: geometry.size.width))
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.c12(size: 11, design: .monospaced))
                         .foregroundStyle(palette.ink)
                         .lineLimit(1)
                         .truncationMode(geometry.size.width < 600 ? .tail : .middle)
@@ -383,7 +383,7 @@ private struct MarkdownReaderToolbar: View {
 
                     if geometry.size.width >= 430 {
                         Text(progressLabel)
-                            .font(.system(size: 10, design: .monospaced).monospacedDigit())
+                            .font(.c12(size: 10, design: .monospaced).monospacedDigit())
                             .foregroundStyle(palette.secondary)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -415,10 +415,10 @@ private struct MarkdownReaderToolbar: View {
         Button { panel.toggleOutline() } label: {
             HStack(spacing: 6) {
                 Image(systemName: "sidebar.left")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.c12(size: 13, weight: .medium))
                 if showLabel {
                     Text(String(localized: "markdown.reader.outline.title", defaultValue: "Outline"))
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.c12(size: 11, design: .monospaced))
                 }
             }
             .frame(width: showLabel ? 92 : 30, height: 26)
@@ -439,7 +439,7 @@ private struct MarkdownReaderToolbar: View {
         HStack(spacing: 3) {
             Button { Task { _ = await panel.navigateBack() } } label: {
                 Image(systemName: "chevron.backward")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.c12(size: 12, weight: .medium))
                     .frame(width: 22, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -450,7 +450,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { Task { _ = await panel.navigateForward() } } label: {
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.c12(size: 12, weight: .medium))
                     .frame(width: 22, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -461,7 +461,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { panel.requestFind() } label: {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.c12(size: 13, weight: .medium))
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -473,7 +473,7 @@ private struct MarkdownReaderToolbar: View {
                 renderer.call("setSourceMode", arguments: [!sourceMode])
             } label: {
                 Image(systemName: "chevron.left.forwardslash.chevron.right")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.c12(size: 13, weight: .medium))
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette, active: sourceMode))
@@ -484,7 +484,7 @@ private struct MarkdownReaderToolbar: View {
 
             HStack(spacing: 2) {
                 Button { panel.zoomOut() } label: {
-                    Text("−").font(.system(size: 14, weight: .regular)).frame(width: 26, height: 26)
+                    Text("−").font(.c12(size: 14, weight: .regular)).frame(width: 26, height: 26)
                 }
                 .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
                 .disabled(scale <= MarkdownPanel.fontScaleRange.lowerBound)
@@ -493,7 +493,7 @@ private struct MarkdownReaderToolbar: View {
 
                 Button { panel.resetZoom() } label: {
                     Text("\(Int((scale * 100).rounded()))%")
-                        .font(.system(size: 10, design: .monospaced).monospacedDigit())
+                        .font(.c12(size: 10, design: .monospaced).monospacedDigit())
                         .foregroundStyle(palette.ink)
                         .frame(width: 42, height: 26)
                         .contentShape(Rectangle())
@@ -505,7 +505,7 @@ private struct MarkdownReaderToolbar: View {
                 .accessibilityIdentifier("MarkdownTextScale")
 
                 Button { panel.zoomIn() } label: {
-                    Text("+").font(.system(size: 14, weight: .regular)).frame(width: 26, height: 26)
+                    Text("+").font(.c12(size: 14, weight: .regular)).frame(width: 26, height: 26)
                 }
                 .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
                 .disabled(scale >= MarkdownPanel.fontScaleRange.upperBound)
@@ -518,7 +518,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { opensLinksInNewPanel.toggle() } label: {
                 Image(systemName: opensLinksInNewPanel ? "rectangle.on.rectangle" : "arrow.turn.down.right")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.c12(size: 11, weight: .medium))
                     .frame(width: 24, height: 22)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette, active: opensLinksInNewPanel))
@@ -537,7 +537,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { panel.openExternally() } label: {
                 Image(systemName: "arrow.up.right.square")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.c12(size: 11, weight: .medium))
                     .frame(width: 22, height: 22)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -578,7 +578,7 @@ private struct MarkdownReaderToolbar: View {
             }
         } label: {
             Image(systemName: themeIcon)
-                .font(.system(size: 11, weight: .medium))
+                .font(.c12(size: 11, weight: .medium))
                 .frame(width: 22, height: 22)
                 .contentShape(Rectangle())
         }

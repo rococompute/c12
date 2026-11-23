@@ -69,7 +69,7 @@ struct NotificationsPage: View {
     private var header: some View {
         HStack {
             Text(String(localized: "notifications.title", defaultValue: "Notifications"))
-                .font(.title2)
+                .font(.c12(.title2))
                 .fontWeight(.semibold)
 
             Spacer()
@@ -90,12 +90,12 @@ struct NotificationsPage: View {
     private var emptyState: some View {
         VStack(spacing: 8) {
             Image(systemName: "bell.slash")
-                .font(.system(size: 32))
+                .font(.c12(size: 32))
                 .foregroundColor(.secondary)
             Text(String(localized: "notifications.empty.title", defaultValue: "It's quiet."))
-                .font(.headline)
+                .font(.c12(.headline))
             Text(String(localized: "notifications.empty.description", defaultValue: "When an area needs you, it rings here. Tap one to jump to its area."))
-                .font(.subheadline)
+                .font(.c12(.subheadline))
                 .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -170,7 +170,7 @@ struct ShortcutAnnotation: View {
 
     private var badge: some View {
         Text(text)
-            .font(.system(size: 10, weight: .semibold, design: .rounded))
+            .font(.c12(size: 10, weight: .semibold, design: .rounded))
             .foregroundStyle(.primary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -204,24 +204,24 @@ private struct NotificationRow: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(notification.title)
-                                .font(.headline)
+                                .font(.c12(.headline))
                                 .foregroundColor(.primary)
                             Spacer()
                             Text(notification.createdAt.formatted(date: .omitted, time: .shortened))
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .foregroundColor(.secondary)
                         }
 
                         if !notification.body.isEmpty {
                             Text(notification.body)
-                                .font(.subheadline)
+                                .font(.c12(.subheadline))
                                 .foregroundColor(.secondary)
                                 .lineLimit(3)
                         }
 
                         if let tabTitle {
                             Text(tabTitle)
-                                .font(.caption)
+                                .font(.c12(.caption))
                                 .foregroundColor(.secondary)
                         }
                     }

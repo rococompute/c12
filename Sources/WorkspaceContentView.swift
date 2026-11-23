@@ -483,7 +483,7 @@ struct EmptyPanelView: View {
 
         var body: some View {
             Text(text)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.c12(size: 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.9))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
@@ -557,11 +557,11 @@ struct EmptyPanelView: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "terminal.fill")
-                .font(.system(size: 48))
+                .font(.c12(size: 48))
                 .foregroundStyle(.tertiary)
 
             Text(String(localized: "workspace.emptyPane.title", defaultValue: "Empty Area"))
-                .font(.headline)
+                .font(.c12(.headline))
                 .foregroundStyle(.secondary)
 
             HStack(spacing: 12) {

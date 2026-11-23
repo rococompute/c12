@@ -106,7 +106,7 @@ struct TerminalPanelView: View {
     /// Font to use for the TextBox. Matches the active Ghostty config
     /// size when available; falls back to the system monospaced default.
     private var terminalFont: NSFont {
-        NSFont.monospacedSystemFont(
+        NSFont.c12(
             ofSize: GhosttyConfig.load().fontSize,
             weight: .regular
         )

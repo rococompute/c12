@@ -72,7 +72,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             HStack(spacing: 5 * scale) {
                 Button { onToggleCollapse(group.id) } label: {
                     Image(systemName: group.isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 10 * scale, weight: .semibold))
+                        .font(.c12(size: 10 * scale, weight: .semibold))
                         .frame(width: 20 * scale, height: 24 * scale)
                         .contentShape(Rectangle())
                 }
@@ -82,14 +82,14 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .help(collapseLabel)
 
                 Image(systemName: workspaceGroupSymbolName(group.icon))
-                    .font(.system(size: 13 * scale))
+                    .font(.c12(size: 13 * scale))
                     .foregroundColor(tint)
                     .frame(width: 18 * scale, height: 24 * scale)
                     .accessibilityHidden(true)
 
                 Button { onFocus(group.id) } label: {
                     Text(verbatim: group.name)
-                        .font(.system(size: 13 * scale, weight: isActive ? .semibold : .medium))
+                        .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,7 +104,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .help(group.name)
 
                 Image(systemName: "pin.fill")
-                    .font(.system(size: 9 * scale))
+                    .font(.c12(size: 9 * scale))
                     .foregroundColor(.secondary)
                     .opacity(group.isPinned ? 1 : 0)
                     .frame(width: 12 * scale, height: 24 * scale)
@@ -187,11 +187,11 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     private func badge(_ symbol: String, count: Int, color: Color, label: String) -> some View {
         HStack(spacing: 3 * scale) {
             Image(systemName: symbol)
-                .font(.system(size: 9 * scale))
+                .font(.c12(size: 9 * scale))
                 .frame(width: 12 * scale)
             Text(verbatim: count > 99
                  ? String(localized: "workspaceGroup.countOverflow", defaultValue: "99+") : String(count))
-                .font(.system(size: 10 * scale, weight: .medium))
+                .font(.c12(size: 10 * scale, weight: .medium))
                 .monospacedDigit()
                 .frame(width: 22 * scale, alignment: .leading)
         }
@@ -303,14 +303,14 @@ struct WorkspaceGroupNameEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: title).font(.headline)
+            Text(verbatim: title).font(.c12(.headline))
             TextField(String(localized: "workspaceGroup.name", defaultValue: "Group name"), text: $draft)
                 .textFieldStyle(.roundedBorder)
                 .focused($fieldFocused)
                 .onSubmit { submit() }
             Text(verbatim: errorMessage ?? " ")
                 .foregroundColor(.red)
-                .font(.caption)
+                .font(.c12(.caption))
                 .frame(height: 36, alignment: .topLeading)
                 .accessibilityHidden(errorMessage == nil)
             HStack {
@@ -374,7 +374,7 @@ private struct WorkspaceGroupIconEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(String(localized: "workspaceGroup.iconTitle", defaultValue: "Group Icon")).font(.headline)
+            Text(String(localized: "workspaceGroup.iconTitle", defaultValue: "Group Icon")).font(.c12(.headline))
             HStack {
                 Image(systemName: workspaceGroupSymbolName(trimmed)).frame(width: 24, height: 24)
                     .accessibilityHidden(true)
@@ -385,7 +385,7 @@ private struct WorkspaceGroupIconEditor: View {
             }
             Text(verbatim: errorMessage ?? (valid ? " " : String(localized: "workspaceGroup.invalidIcon", defaultValue: "Enter a valid SF Symbol name.")))
                 .foregroundColor(.red)
-                .font(.caption)
+                .font(.c12(.caption))
                 .frame(height: 36, alignment: .topLeading)
                 .accessibilityHidden(errorMessage == nil && valid)
             HStack {

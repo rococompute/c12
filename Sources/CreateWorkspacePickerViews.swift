@@ -52,7 +52,7 @@ struct PickerSearchField: NSViewRepresentable {
         field.delegate = context.coordinator
         field.placeholderString = placeholder
         field.appearance = NSAppearance(named: .darkAqua)
-        field.font = .systemFont(ofSize: 12)
+        field.font = .c12(ofSize: 12)
         field.sendsSearchStringImmediately = true
         field.setAccessibilityLabel(placeholder)
         // The trailing "N of M" overlay owns that corner; Esc clears the query.
@@ -377,13 +377,13 @@ struct RecentRowView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(timeColumnText)
-                    .font(.system(size: 11).monospacedDigit())
+                    .font(.c12(size: 11).monospacedDigit())
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(isMissing ? 0.7 : 0.55))
                     .lineLimit(1)
                     .frame(width: 62, alignment: .trailing)
 
                 Text(showsHistory ? "×\(recent.openCount)" : "")
-                    .font(.system(size: 10.5).monospacedDigit())
+                    .font(.c12(size: 10.5).monospacedDigit())
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.35))
                     .lineLimit(1)
                     .frame(width: 38, alignment: .trailing)
@@ -408,7 +408,7 @@ struct RecentRowView: View {
             // that also recognizes a double-tap, a Button's action can be held
             // back until the double-click window has passed.
             Image(systemName: recent.pinned ? "star.fill" : "star")
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
                 .foregroundStyle(recent.pinned
                                  ? BrandColors.goldSwiftUI
                                  : BrandColors.whiteSwiftUI.opacity((hovering || isSelected) ? 0.55 : 0))
@@ -498,7 +498,7 @@ struct RecentRowView: View {
                 format: String(localized: "createWorkspace.path.createIn", defaultValue: "⏎ Create in %@"),
                 name
             ))
-            .font(.system(size: 13, weight: .medium))
+            .font(.c12(size: 13, weight: .medium))
             .foregroundColor(BrandColors.goldSwiftUI)
         }
         return PickerText.highlighted(
@@ -506,9 +506,9 @@ struct RecentRowView: View {
             indices: match?.indices ?? [],
             offset: max(0, displayPath.count - name.count),
             base: BrandColors.whiteSwiftUI,
-            emphasis: .system(size: 13, weight: .bold)
+            emphasis: .c12(size: 13, weight: .bold)
         )
-        .font(.system(size: 13, weight: .medium))
+        .font(.c12(size: 13, weight: .medium))
         .foregroundColor(BrandColors.whiteSwiftUI)
     }
 
@@ -522,7 +522,7 @@ struct RecentRowView: View {
                 name
             )
             : name
-        let font = NSFont.systemFont(ofSize: 13, weight: .bold)
+        let font = NSFont.c12(ofSize: 13, weight: .bold)
         let measured = ceil((text as NSString).size(withAttributes: [.font: font]).width) + 2
         return min(measured, Self.nameColumnMax)
     }
@@ -533,9 +533,9 @@ struct RecentRowView: View {
             indices: match?.indices ?? [],
             offset: 0,
             base: BrandColors.whiteSwiftUI.opacity(0.55),
-            emphasis: .system(size: 12, weight: .bold, design: .monospaced)
+            emphasis: .c12(size: 12, weight: .bold, design: .monospaced)
         )
-        .font(.system(size: 12, design: .monospaced))
+        .font(.c12(size: 12, design: .monospaced))
         .foregroundColor(BrandColors.whiteSwiftUI.opacity(0.55))
     }
 }
@@ -589,14 +589,14 @@ struct PinTileView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(nameLayout.lines.enumerated()), id: \.offset) { _, line in
                         Text(line)
-                            .font(.system(size: nameLayout.fontSize, weight: .semibold))
+                            .font(.c12(size: nameLayout.fontSize, weight: .semibold))
                             .foregroundStyle(BrandColors.whiteSwiftUI)
                             .lineLimit(1)
                             .fixedSize()
                     }
                 }
                 Text(parentLine)
-                    .font(.system(size: 10, design: .monospaced))
+                    .font(.c12(size: 10, design: .monospaced))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.6))
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -612,7 +612,7 @@ struct PinTileView: View {
         .overlay(alignment: .topLeading) {
             HStack(spacing: 6) {
                 Image(systemName: "star.fill")
-                    .font(.system(size: 10))
+                    .font(.c12(size: 10))
                     .foregroundStyle(BrandColors.goldSwiftUI)
                 if isOpen { OpenDot() }
             }
@@ -625,7 +625,7 @@ struct PinTileView: View {
             ZStack {
                 if hovering {
                     Text("×")
-                        .font(.system(size: 13))
+                        .font(.c12(size: 13))
                         .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.7))
                         .frame(width: 24, height: 16)
                         .contentShape(Rectangle())
@@ -641,7 +641,7 @@ struct PinTileView: View {
                         .help(String(localized: "createWorkspace.recents.unpin", defaultValue: "Unpin"))
                 } else if index < 9 {
                     Text("⌘\(index + 1)")
-                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .font(.c12(size: 9.5, weight: .semibold, design: .monospaced))
                         .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.5))
                         .frame(width: 24, height: 16)
                         .allowsHitTesting(false)

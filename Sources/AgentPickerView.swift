@@ -224,7 +224,7 @@ struct AgentPickerView: View {
     private func noticeBar(_ text: String) -> some View {
         HStack(spacing: 0) {
             Text(text)
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.c12(size: 10.5, design: .monospaced))
                 .foregroundStyle(BrandColors.goldSwiftUI)
                 .lineLimit(2)
             Spacer(minLength: 0)
@@ -278,7 +278,7 @@ struct AgentPickerView: View {
     // MARK: Bits
 
     private func hintText(_ s: String) -> some View {
-        Text(s).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
+        Text(s).font(.c12(size: 10.5, design: .monospaced)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
     }
     private var dot: some View {
         Text("·").foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.25))
@@ -303,14 +303,14 @@ private struct PickerRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text(row.name)
-                        .font(.system(size: 13, weight: .medium, design: .monospaced))
+                        .font(.c12(size: 13, weight: .medium, design: .monospaced))
                         .foregroundStyle(BrandColors.whiteSwiftUI)
                     if row.isPinnedDefault {
                         DefaultTag(String(localized: "agentPicker.tag.default", defaultValue: "default"))
                     }
                     if !row.isInstalled {
                         Text(String(localized: "agentPicker.notInstalled", defaultValue: "NOT INSTALLED"))
-                            .font(.system(size: 8.5, design: .monospaced))
+                            .font(.c12(size: 8.5, design: .monospaced))
                             .tracking(0.5)
                             .foregroundStyle(BrandColors.dimSwiftUI)
                     }
@@ -323,7 +323,7 @@ private struct PickerRowView: View {
                 if let effort = row.effortChip { EffortChipView(effort) }
                 if showsCostColumn {
                     Text(row.cost ?? "")
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.c12(size: 11, design: .monospaced))
                         .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.68))
                         .frame(minWidth: 82, alignment: .trailing)
                 }
@@ -371,10 +371,10 @@ private struct PinCell: View {
     var body: some View {
         ZStack {
             if isDefault {
-                Text("●").font(.system(size: 11)).foregroundStyle(BrandColors.goldSwiftUI)
+                Text("●").font(.c12(size: 11)).foregroundStyle(BrandColors.goldSwiftUI)
             } else {
                 Text("○")
-                    .font(.system(size: 10))
+                    .font(.c12(size: 10))
                     .foregroundStyle(hovering ? BrandColors.whiteSwiftUI.opacity(0.4) : Color.clear)
                     .contentShape(Rectangle())
                     .onTapGesture { onPin() }
@@ -390,7 +390,7 @@ private struct DefaultTag: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .font(.system(size: 8.5, weight: .medium, design: .monospaced))
+            .font(.c12(size: 8.5, weight: .medium, design: .monospaced))
             .tracking(0.8)
             .textCase(.uppercase)
             .foregroundStyle(BrandColors.goldSwiftUI)
@@ -413,7 +413,7 @@ private struct SubLine: View {
                 Text(part).foregroundStyle(parts.count == 3 && i == 1 ? PickerPalette.subProvider : PickerPalette.subDim)
             }
         }
-        .font(.system(size: 10.5, design: .monospaced))
+        .font(.c12(size: 10.5, design: .monospaced))
         .lineLimit(1)
     }
 }
@@ -423,7 +423,7 @@ private struct EffortChipView: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .font(.system(size: 9, weight: .medium, design: .monospaced))
+            .font(.c12(size: 9, weight: .medium, design: .monospaced))
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.75))
             .padding(.horizontal, 5).padding(.vertical, 1)
             .background(PickerPalette.surface3)
@@ -437,7 +437,7 @@ private struct SysChipView: View {
     init(_ sys: PickerSysChip) { self.sys = sys }
     var body: some View {
         Text(sys.label)
-            .font(.system(size: 9, weight: .medium, design: .monospaced))
+            .font(.c12(size: 9, weight: .medium, design: .monospaced))
             .foregroundStyle(BrandColors.goldSwiftUI)
             .padding(.horizontal, 5).padding(.vertical, 1)
             .background(PickerPalette.goldGhost)
@@ -451,7 +451,7 @@ private struct KeyCap: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+            .font(.c12(size: 9.5, weight: .medium, design: .monospaced))
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.78))
             .padding(.horizontal, 4).padding(.vertical, 0.5)
             .background(PickerPalette.surface3)
@@ -473,11 +473,11 @@ private struct FooterRow: View {
     var body: some View {
         HStack(spacing: 9) {
             Text(glyph)
-                .font(.system(size: 11, design: .monospaced))
+                .font(.c12(size: 11, design: .monospaced))
                 .foregroundStyle(hovering ? BrandColors.goldSwiftUI : BrandColors.dimSwiftUI)
                 .frame(width: 16)
             Text(label)
-                .font(.system(size: 11.5, design: .monospaced))
+                .font(.c12(size: 11.5, design: .monospaced))
                 .foregroundStyle(hovering ? BrandColors.whiteSwiftUI : BrandColors.whiteSwiftUI.opacity(0.8))
             Spacer(minLength: 6)
             if let k = trailingKbd { KeyCap(k) }
@@ -495,7 +495,7 @@ private struct FooterRow: View {
 
 private extension View {
     func ucLabel(color: Color = BrandColors.dimSwiftUI) -> some View {
-        self.font(.system(size: 9.5, weight: .medium, design: .monospaced))
+        self.font(.c12(size: 9.5, weight: .medium, design: .monospaced))
             .tracking(1.2)
             .textCase(.uppercase)
             .foregroundStyle(color)

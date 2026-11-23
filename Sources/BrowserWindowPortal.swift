@@ -1416,11 +1416,11 @@ final class BrowserCompanionOverlayHost: NSVisualEffectView {
         isHidden = true
 
         titleLabel.alignment = .center
-        titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.font = .c12(ofSize: 17, weight: .semibold)
         titleLabel.maximumNumberOfLines = 2
         titleLabel.lineBreakMode = .byWordWrapping
         detailLabel.alignment = .center
-        detailLabel.font = .systemFont(ofSize: 13)
+        detailLabel.font = .c12(ofSize: 13)
         detailLabel.textColor = .secondaryLabelColor
         detailLabel.maximumNumberOfLines = 3
         detailLabel.lineBreakMode = .byWordWrapping

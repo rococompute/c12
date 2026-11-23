@@ -1,3 +1,20 @@
+/* c12: Nordwand Mono, the c12 typeface (fonts/; the app bundles it natively
+   in Resources/fonts for the chrome and terminals). */
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 100; font-display: swap; src: url(fonts/nordwand-mono-thin.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 100; font-display: swap; src: url(fonts/nordwand-mono-thinitalic.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 200; font-display: swap; src: url(fonts/nordwand-mono-extralight.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 200; font-display: swap; src: url(fonts/nordwand-mono-extralightitalic.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 300; font-display: swap; src: url(fonts/nordwand-mono-light.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 300; font-display: swap; src: url(fonts/nordwand-mono-lightitalic.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/nordwand-mono-regular.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/nordwand-mono-italic.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/nordwand-mono-medium.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/nordwand-mono-mediumitalic.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/nordwand-mono-semibold.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 600; font-display: swap; src: url(fonts/nordwand-mono-semibolditalic.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/nordwand-mono-bold.otf) format('opentype'); }
+@font-face { font-family: 'Nordwand Mono'; font-style: italic; font-weight: 700; font-display: swap; src: url(fonts/nordwand-mono-bolditalic.otf) format('opentype'); }
+
 
 /* ════════════════════════════════════════════════════════════════════
    tokens. chrome = c11 void language. prose = a reading surface one
@@ -7,7 +24,7 @@
    ════════════════════════════════════════════════════════════════════ */
 :root {
   /* house chrome face: tab bar, toolbar, drawer. not themable. */
-  --chrome-mono: "JetBrains Mono Variable", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --chrome-mono: "Nordwand Mono", "JetBrains Mono Variable", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
   --gold: #b58900; /* c12: Solarized yellow (c11: #c9a84c) */
 }
 /* theme tokens live in the registry script below: one named token set per theme */

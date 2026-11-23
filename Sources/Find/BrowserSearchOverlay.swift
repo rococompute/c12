@@ -90,13 +90,13 @@ struct BrowserSearchOverlay: View {
                     if let selected = searchState.selected {
                         let totalText = searchState.total.map { String($0) } ?? "?"
                         Text("\(selected + 1)/\(totalText)")
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundColor(.secondary)
                             .monospacedDigit()
                             .padding(.trailing, 8)
                     } else if let total = searchState.total {
                         Text(total == 0 ? "0/0" : "-/\(total)")
-                            .font(.caption)
+                            .font(.c12(.caption))
                             .foregroundColor(.secondary)
                             .monospacedDigit()
                             .padding(.trailing, 8)

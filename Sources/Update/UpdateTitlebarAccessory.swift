@@ -598,7 +598,7 @@ struct TitlebarControlsView: View {
     }
 
     private var viewToggleWidth: CGFloat {
-        ceil((viewToggleLabel as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 12)]).width)
+        ceil((viewToggleLabel as NSString).size(withAttributes: [.font: NSFont.c12(ofSize: 12)]).width)
             + 18 + 6 + 8
     }
 
@@ -614,7 +614,7 @@ struct TitlebarControlsView: View {
                     .frame(width: 18)
                 Text(viewToggleLabel).lineLimit(1)
             }
-            .font(.system(size: 12))
+            .font(.c12(size: 12))
             .padding(.horizontal, 4)
         }
         .foregroundStyle(controlForeground(config: config))
@@ -735,7 +735,7 @@ struct TitlebarControlsView: View {
     }
 
     private func titlebarHintWidth(for shortcut: StoredShortcut, config: TitlebarControlsStyleConfig) -> CGFloat {
-        let font = NSFont.systemFont(ofSize: max(8, config.iconSize - 4), weight: .semibold)
+        let font = NSFont.c12(ofSize: max(8, config.iconSize - 4), weight: .semibold)
         let textWidth = (shortcut.displayString as NSString).size(withAttributes: [.font: font]).width
         return ceil(textWidth) + 12
     }
@@ -778,7 +778,7 @@ struct TitlebarControlsView: View {
         config: TitlebarControlsStyleConfig
     ) -> some View {
         Text(shortcut.displayString)
-            .font(.system(size: max(8, config.iconSize - 5), weight: .semibold, design: .rounded))
+            .font(.c12(size: max(8, config.iconSize - 5), weight: .semibold, design: .rounded))
             .monospacedDigit()
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
@@ -830,7 +830,7 @@ struct TitlebarControlsView: View {
     @ViewBuilder
     private func iconLabel(systemName: String, config: TitlebarControlsStyleConfig) -> some View {
         let icon = Image(systemName: systemName)
-            .font(.system(size: config.iconSize, weight: .semibold))
+            .font(.c12(size: config.iconSize, weight: .semibold))
             .frame(width: config.buttonSize, height: config.buttonSize)
 
         if config.buttonBackground {

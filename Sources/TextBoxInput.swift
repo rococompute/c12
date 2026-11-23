@@ -767,7 +767,7 @@ struct TextBoxInputContainer: View {
     /// Computes the height for a given number of lines using the current font.
     private func heightForLines(_ count: Int) -> CGFloat {
         let fontSize = max(1, terminalFont.pointSize + TextBoxInputViewLayout.fontSizeOffset)
-        let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
+        let font = NSFont.c12(ofSize: fontSize, weight: .regular)
         let lineHeight = font.ascender - font.descender + font.leading
             + TextBoxInputViewLayout.lineSpacing
         return lineHeight * CGFloat(count) + TextBoxInputViewLayout.textInset.height * 2
@@ -819,7 +819,7 @@ struct TextBoxInputContainer: View {
 
             Button(action: submit) {
                 Image(systemName: "paperplane.fill")
-                    .font(.system(size: TextBoxLayout.sendButtonSize))
+                    .font(.c12(size: TextBoxLayout.sendButtonSize))
             }
             .buttonStyle(TextBoxSendButtonStyle(foregroundColor: Color(nsColor: terminalForegroundColor)))
             .help(String(localized: "textbox.send.tooltip", defaultValue: "Send"))
@@ -882,7 +882,7 @@ struct TextBoxInputView: NSViewRepresentable {
 
     private var adjustedFont: NSFont {
         let size = max(1, terminalFont.pointSize + TextBoxInputViewLayout.fontSizeOffset)
-        return NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+        return NSFont.c12(ofSize: size, weight: .regular)
     }
 
     private func makeParagraphStyle() -> NSMutableParagraphStyle {
@@ -1175,7 +1175,7 @@ final class InputTextView: NSTextView {
             let color = (insertionPointColor ?? .white)
                 .withAlphaComponent(TextBoxInputViewLayout.placeholderOpacity)
             let attrs: [NSAttributedString.Key: Any] = [
-                .font: font ?? NSFont.systemFont(ofSize: 13),
+                .font: font ?? NSFont.c12(ofSize: 13),
                 .foregroundColor: color,
             ]
             let inset = textContainerInset

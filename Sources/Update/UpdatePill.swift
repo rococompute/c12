@@ -8,7 +8,7 @@ struct UpdatePill: View {
     @ObservedObject var model: UpdateViewModel
     @State private var showPopover = false
 
-    private let textFont = NSFont.systemFont(ofSize: 11, weight: .medium)
+    private let textFont = NSFont.c12(ofSize: 11, weight: .medium)
 
     var body: some View {
         if model.showsPill {

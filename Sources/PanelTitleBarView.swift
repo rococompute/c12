@@ -369,7 +369,7 @@ struct PanelTitleBarView: View {
             }
             Button(action: onToggleCollapsed) {
                 Image(systemName: displaysCollapsed ? "chevron.right" : "chevron.down")
-                    .font(.system(size: chromeTokens.surfaceTitleBarAccessory, weight: .semibold))
+                    .font(.c12(size: chromeTokens.surfaceTitleBarAccessory, weight: .semibold))
                     .foregroundColor(resolvedSecondaryForegroundColor)
                     .frame(width: 14, height: 14)
                     .contentShape(Rectangle())
@@ -435,14 +435,14 @@ struct PanelTitleBarView: View {
     /// toward overflowing, so a line SwiftUI truncates by a hair still gets
     /// its chevron.
     static func lineOverflows(_ text: String, fontSize: CGFloat, width: CGFloat) -> Bool {
-        let natural = (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: fontSize)]).width
+        let natural = (text as NSString).size(withAttributes: [.font: NSFont.c12(ofSize: fontSize)]).width
         return ceil(natural) > width - 2
     }
 
     /// The collapsed row's height: one line of the description font with its
     /// padding, or the chevron's 18 pt slot if that is taller.
     private var rowHeight: CGFloat {
-        let font = NSFont.systemFont(ofSize: chromeTokens.surfaceTitleBarTitle)
+        let font = NSFont.c12(ofSize: chromeTokens.surfaceTitleBarTitle)
         return max(ceil(font.ascender - font.descender + font.leading) + 4, 18)
     }
 
@@ -451,7 +451,7 @@ struct PanelTitleBarView: View {
         // description takes its place on the same line without a jump.
         let line = Self.collapsedLine(descriptionText)
         return Text(line.text)
-            .font(.system(size: chromeTokens.surfaceTitleBarTitle))
+            .font(.c12(size: chromeTokens.surfaceTitleBarTitle))
             .foregroundColor(line.isPlaceholder ? resolvedSecondaryForegroundColor : resolvedForegroundColor)
             .lineLimit(1)
             .truncationMode(.tail)
@@ -638,7 +638,7 @@ func titleBarDescriptionBlocks(_ text: String) -> [TitleBarDescriptionBlock] {
             guard !content.characters.isEmpty else { break }
             var code = titleBarDescriptionInertLinks(content)
             for run in code.runs {
-                code[run.range].font = .system(size: 11, design: .monospaced)
+                code[run.range].font = .c12(size: 11, design: .monospaced)
             }
             blocks.append(.paragraph(code))
         case .heading(let level):
@@ -859,7 +859,7 @@ private struct TitleBarDescriptionMarkdown: View {
                 blockView(block)
             }
         }
-        .font(.system(size: 11))
+        .font(.c12(size: 11))
         .foregroundColor(.secondary)
     }
 
@@ -871,7 +871,7 @@ private struct TitleBarDescriptionMarkdown: View {
                 return false
             }) ?? false
             guard isCodeBlock || run.inlinePresentationIntent?.contains(.code) == true else { continue }
-            attributed[run.range].font = .system(size: size, design: .monospaced)
+            attributed[run.range].font = .c12(size: size, design: .monospaced)
             attributed[run.range].foregroundColor = colorScheme == .dark
                 ? Color(red: 0.85, green: 0.6, blue: 0.95)
                 : Color(red: 0.6, green: 0.2, blue: 0.7)
@@ -888,7 +888,7 @@ private struct TitleBarDescriptionMarkdown: View {
         case .heading(let level, let text):
             let size: CGFloat = level == 1 ? 13 : (level == 2 ? 12 : 11)
             inline(text, size: size)
-                .font(.system(size: size, weight: level < 3 ? .bold : (level < 5 ? .semibold : .medium)))
+                .font(.c12(size: size, weight: level < 3 ? .bold : (level < 5 ? .semibold : .medium)))
                 .foregroundColor(level == 6 ? .secondary : .primary)
                 .padding(.top, level < 3 ? 4 : (level < 5 ? 3 : 2))
                 .padding(.bottom, 2)

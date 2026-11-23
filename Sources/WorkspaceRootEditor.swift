@@ -156,7 +156,7 @@ struct WorkspaceRootTitlebarLabel: View {
         var body: some View {
             if let root = model.root {
                 Text(WorkspaceRootActions.displayPath(root))
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.c12(size: 11, design: .monospaced))
                     .foregroundColor(foregroundColor.opacity(0.55))
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -181,7 +181,7 @@ struct WorkspaceRootInfoButton: View {
             isPresented.toggle()
         } label: {
             Image(systemName: "info.circle")
-                .font(.system(size: 13, weight: .regular))
+                .font(.c12(size: 13, weight: .regular))
                 .foregroundColor(foregroundColor)
                 .frame(width: 18, height: 18)
                 .contentShape(Rectangle())
@@ -245,10 +245,10 @@ struct WorkspaceRootPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "workspaceRoot.popover.title", defaultValue: "Workspace Root"))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.c12(size: 13, weight: .semibold))
 
             Text(rootText)
-                .font(.system(size: 12, design: .monospaced))
+                .font(.c12(size: 12, design: .monospaced))
                 .foregroundColor(root == nil ? .secondary : (rootMissing ? .orange : .primary))
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -258,7 +258,7 @@ struct WorkspaceRootPopover: View {
 
             // Reserved row: visible only when the focused cwd differs from the root.
             Text(driftText)
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundColor(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -270,7 +270,7 @@ struct WorkspaceRootPopover: View {
             // Fixed two-line slot: the button row must not move when the
             // caption switches between its one- and two-line variants.
             Text(captionText)
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundColor(.secondary)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .topLeading)

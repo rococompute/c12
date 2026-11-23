@@ -129,7 +129,7 @@ private struct CopyConfirmationHUDView: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(Color(red: 0.96, green: 0.77, blue: 0.09))
             Text(message)
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                .font(.c12(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(.white)
         }
         .padding(.horizontal, 14)

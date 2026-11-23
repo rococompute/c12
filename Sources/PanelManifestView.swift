@@ -179,11 +179,11 @@ struct PanelManifestView: View {
     private func refRow(label: String, value: String, field: String, size: RefSize) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.c12(size: 11, weight: .semibold))
                 .foregroundColor(.secondary)
                 .frame(width: 80, alignment: .leading)
             Text(value)
-                .font(.system(size: size.fontSize, weight: size.weight, design: .monospaced))
+                .font(.c12(size: size.fontSize, weight: size.weight, design: .monospaced))
                 .textSelection(.enabled)
             Spacer(minLength: 8)
             copyButton(field: field, value: value)
@@ -285,11 +285,11 @@ struct PanelManifestView: View {
     private func row(label: String, value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.c12(size: 11, weight: .semibold))
                 .foregroundColor(.secondary)
                 .frame(width: 80, alignment: .leading)
             Text(value)
-                .font(.system(size: 11, design: .monospaced))
+                .font(.c12(size: 11, design: .monospaced))
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -302,7 +302,7 @@ struct PanelManifestView: View {
             Text(copiedField == field
                  ? String(localized: "surfaceManifest.copiedButton", defaultValue: "Copied")
                  : String(localized: "surfaceManifest.copyButton.short", defaultValue: "Copy"))
-                .font(.system(size: 10, weight: .medium))
+                .font(.c12(size: 10, weight: .medium))
         }
         .buttonStyle(.borderless)
         .foregroundColor(copiedField == field ? .secondary : .accentColor)
@@ -312,7 +312,7 @@ struct PanelManifestView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(String(localized: "surfaceManifest.json.title", defaultValue: "Metadata (JSON)"))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.c12(size: 11, weight: .semibold))
                     .foregroundColor(.secondary)
                 Spacer()
                 if !snapshot.metadata.isEmpty {
@@ -328,10 +328,10 @@ struct PanelManifestView: View {
         if snapshot.metadata.isEmpty {
             Text(String(localized: "surfaceManifest.empty", defaultValue: "No metadata set on this panel."))
                 .foregroundColor(.secondary)
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
         } else {
             Text(snapshot.prettyJSON)
-                .font(.system(size: 12, design: .monospaced))
+                .font(.c12(size: 12, design: .monospaced))
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -346,7 +346,7 @@ struct PanelManifestView: View {
                     localized: "surfaceManifest.advanced.note",
                     defaultValue: "Tip: copy the panel number above (e.g. panel:75), not the UUID below."
                 ))
-                .font(.system(size: 10))
+                .font(.c12(size: 10))
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 row(
@@ -360,7 +360,7 @@ struct PanelManifestView: View {
             }
             .padding(.top, 6)
         }
-        .font(.system(size: 12))
+        .font(.c12(size: 12))
     }
 
     private var sourcesDisclosure: some View {
@@ -368,7 +368,7 @@ struct PanelManifestView: View {
             sourcesTable
                 .padding(.top, 6)
         }
-        .font(.system(size: 12))
+        .font(.c12(size: 12))
     }
 
     @ViewBuilder
@@ -377,7 +377,7 @@ struct PanelManifestView: View {
         if rows.isEmpty {
             Text(String(localized: "surfaceManifest.sources.empty", defaultValue: "No source records."))
                 .foregroundColor(.secondary)
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 12) {
@@ -388,28 +388,28 @@ struct PanelManifestView: View {
                     Text(String(localized: "surfaceManifest.sources.column.timestamp", defaultValue: "Set at"))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .font(.system(size: 11, weight: .semibold))
+                .font(.c12(size: 11, weight: .semibold))
                 .foregroundColor(.secondary)
                 Divider()
                 ForEach(rows, id: \.key) { row in
                     HStack(spacing: 12) {
                         Text(row.key)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.c12(size: 11, design: .monospaced))
                             .frame(width: 140, alignment: .leading)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text(row.source)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.c12(size: 11, design: .monospaced))
                             .frame(width: 90, alignment: .leading)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.timestamp)
-                                .font(.system(size: 11, design: .monospaced))
+                                .font(.c12(size: 11, design: .monospaced))
                                 .textSelection(.enabled)
                             // TEL-1: relative last-updated age derived from the
                             // metadata_sources `ts`, e.g. "2m ago".
                             if !row.age.isEmpty {
                                 Text(row.age)
-                                    .font(.system(size: 10))
+                                    .font(.c12(size: 10))
                                     .foregroundColor(.secondary)
                             }
                         }

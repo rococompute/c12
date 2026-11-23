@@ -40,7 +40,7 @@ enum SidebarGraphFont {
             }
         }
         return NSFont(name: "JetBrainsMono-Regular", size: 12)?.fontName
-            ?? NSFont.monospacedSystemFont(ofSize: 12, weight: .regular).fontName
+            ?? NSFont.c12(ofSize: 12, weight: .regular).fontName
     }
 }
 

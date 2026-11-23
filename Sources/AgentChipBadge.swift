@@ -24,7 +24,7 @@ struct AgentChipBadge: View {
                            height: chromeTokens.sidebarWorkspaceDetail * 1.5)
                 if showsLabel, let label = chip.displayLabel, !label.isEmpty {
                     Text(label)
-                        .font(.system(size: chromeTokens.sidebarWorkspaceDetail, weight: .medium))
+                        .font(.c12(size: chromeTokens.sidebarWorkspaceDetail, weight: .medium))
                         .foregroundColor(secondary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
@@ -49,7 +49,7 @@ struct AgentChipBadge: View {
                 .foregroundColor(foreground)
         } else {
             Image(systemName: sfFallback)
-                .font(.system(size: chromeTokens.sidebarWorkspaceDetail * 1.2, weight: .medium))
+                .font(.c12(size: chromeTokens.sidebarWorkspaceDetail * 1.2, weight: .medium))
                 .foregroundColor(foreground)
         }
     }

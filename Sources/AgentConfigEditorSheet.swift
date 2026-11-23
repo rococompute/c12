@@ -375,7 +375,7 @@ struct AgentConfigEditorSheet: View {
             }
             if let launchFeedback {
                 HStack {
-                    Text(launchFeedback).font(.system(size: 10.5))
+                    Text(launchFeedback).font(.c12(size: 10.5))
                         .foregroundStyle(BrandColors.goldSwiftUI)
                     Spacer()
                 }
@@ -420,10 +420,10 @@ struct AgentConfigEditorSheet: View {
         HStack(alignment: .top, spacing: 14) {
             Button(action: backOut) {
                 HStack(spacing: 5) {
-                    Text("‹").font(.system(size: 13))
+                    Text("‹").font(.c12(size: 13))
                     Text(String(localized: "agentConfigEditor.back", defaultValue: "Back"))
                 }
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(BrandColors.dimSwiftUI)
                 .padding(.horizontal, 9).padding(.vertical, 4)
                 .overlay(RoundedRectangle(cornerRadius: 5).stroke(BrandColors.ruleSwiftUI, lineWidth: 1))
@@ -432,11 +432,11 @@ struct AgentConfigEditorSheet: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(String(localized: "agentConfigEditor.title", defaultValue: "Agent Configurations"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.c12(size: 17, weight: .semibold))
                     .foregroundStyle(BrandColors.whiteSwiftUI)
                 Text(String(localized: "agentConfigEditor.subtitle",
                             defaultValue: "Every saved recipe layers over its harness's Settings — set a field to override, leave it to inherit."))
-                    .font(.system(size: 11.5, weight: .light))
+                    .font(.c12(size: 11.5, weight: .light))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.6))
             }
             Spacer(minLength: 0)
@@ -450,11 +450,11 @@ struct AgentConfigEditorSheet: View {
         VStack(spacing: 0) {
             HStack {
                 Text(String(localized: "agentConfigEditor.savedConfigs", defaultValue: "Saved configs"))
-                    .font(.system(size: 9.5, weight: .medium)).textCase(.uppercase)
+                    .font(.c12(size: 9.5, weight: .medium)).textCase(.uppercase)
                     .tracking(1.4).foregroundStyle(BrandColors.dimSwiftUI)
                 Spacer()
                 Text(String(localized: "agentConfigEditor.dragToReorder", defaultValue: "drag ⠿ to reorder"))
-                    .font(.system(size: 9)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
+                    .font(.c12(size: 9)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
             }
             .padding(.horizontal, 14).padding(.top, 11).padding(.bottom, 7)
 
@@ -480,9 +480,9 @@ struct AgentConfigEditorSheet: View {
 
             Button(action: newConfig) {
                 HStack(spacing: 8) {
-                    Text("＋").font(.system(size: 13))
+                    Text("＋").font(.c12(size: 13))
                     Text(String(localized: "agentConfigEditor.newConfig", defaultValue: "New config"))
-                        .font(.system(size: 11.5))
+                        .font(.c12(size: 11.5))
                     Spacer()
                 }
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.65))
@@ -501,18 +501,18 @@ struct AgentConfigEditorSheet: View {
             selectConfig(config)
         } label: {
             HStack(spacing: 8) {
-                Text("⠿").font(.system(size: 10)).foregroundStyle(BrandColors.dimSwiftUI)
+                Text("⠿").font(.c12(size: 10)).foregroundStyle(BrandColors.dimSwiftUI)
                     .frame(width: 14)
                 VStack(alignment: .leading, spacing: 1.5) {
                     HStack(spacing: 6) {
-                        Text(config.name).font(.system(size: 12, weight: .medium))
+                        Text(config.name).font(.c12(size: 12, weight: .medium))
                             .foregroundStyle(BrandColors.whiteSwiftUI)
                         if library.isPinnedDefault(config) {
-                            Text("●").font(.system(size: 9)).foregroundStyle(BrandColors.goldSwiftUI)
+                            Text("●").font(.c12(size: 9)).foregroundStyle(BrandColors.goldSwiftUI)
                         }
                     }
                     Text(sublineText(config.config))
-                        .font(.system(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
+                        .font(.c12(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
                         .lineLimit(1).truncationMode(.tail)
                 }
                 Spacer(minLength: 0)
@@ -533,21 +533,21 @@ struct AgentConfigEditorSheet: View {
     /// It exists only in this view: abandoning the sheet leaves no junk row.
     private var provisionalRow: some View {
         HStack(spacing: 8) {
-            Text("＋").font(.system(size: 10)).foregroundStyle(BrandColors.goldSwiftUI.opacity(0.7))
+            Text("＋").font(.c12(size: 10)).foregroundStyle(BrandColors.goldSwiftUI.opacity(0.7))
                 .frame(width: 14)
             VStack(alignment: .leading, spacing: 1.5) {
                 HStack(spacing: 6) {
-                    Text(provisionalName).font(.system(size: 12, weight: .medium))
+                    Text(provisionalName).font(.c12(size: 12, weight: .medium))
                         .foregroundStyle(BrandColors.whiteSwiftUI)
                     Text(String(localized: "agentConfigEditor.unsaved", defaultValue: "unsaved"))
-                        .font(.system(size: 8.5, weight: .medium)).textCase(.uppercase).tracking(0.8)
+                        .font(.c12(size: 8.5, weight: .medium)).textCase(.uppercase).tracking(0.8)
                         .foregroundStyle(BrandColors.goldSwiftUI)
                         .padding(.horizontal, 5).padding(.vertical, 1)
                         .overlay(RoundedRectangle(cornerRadius: 3)
                             .stroke(BrandColors.goldSwiftUI.opacity(0.55), lineWidth: 1))
                 }
                 Text(sublineText(draft.config))
-                    .font(.system(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
+                    .font(.c12(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
                     .lineLimit(1).truncationMode(.tail)
             }
             Spacer(minLength: 0)
@@ -597,7 +597,7 @@ struct AgentConfigEditorSheet: View {
     private var footer: some View {
         HStack(spacing: 12) {
             Text(String(localized: "agentConfigEditor.default", defaultValue: "Default"))
-                .font(.system(size: 9, weight: .medium)).textCase(.uppercase).tracking(1.2)
+                .font(.c12(size: 9, weight: .medium)).textCase(.uppercase).tracking(1.2)
                 .foregroundStyle(BrandColors.dimSwiftUI)
             Menu {
                 // Only launchable configs are offered: the store refuses to pin
@@ -612,9 +612,9 @@ struct AgentConfigEditorSheet: View {
                     Text(library.pinnedConfig?.name
                          ?? String(localized: "agentConfigEditor.noDefault", defaultValue: "—"))
                         .foregroundStyle(BrandColors.whiteSwiftUI)
-                    Text("▾").font(.system(size: 9)).foregroundStyle(BrandColors.dimSwiftUI)
+                    Text("▾").font(.c12(size: 9)).foregroundStyle(BrandColors.dimSwiftUI)
                 }
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .background(BrandColors.surface3SwiftUI)
                 .clipShape(RoundedRectangle(cornerRadius: 5))
@@ -631,7 +631,7 @@ struct AgentConfigEditorSheet: View {
             Button(action: saveOnly) {
                 HStack(spacing: 8) {
                     Text(String(localized: "agentConfigEditor.save", defaultValue: "Save"))
-                    Text("\u{23CE}").opacity(0.55).font(.system(size: 11))
+                    Text("\u{23CE}").opacity(0.55).font(.c12(size: 11))
                 }
             }
             .buttonStyle(GoldCTAButtonStyle())
@@ -783,7 +783,7 @@ struct AgentConfigRecipeEditor: View {
 
     private func fieldLabel(_ text: String, trailing: AnyView? = nil) -> some View {
         HStack(spacing: 8) {
-            Text(text).font(.system(size: 10, weight: .medium)).textCase(.uppercase).tracking(1.2)
+            Text(text).font(.c12(size: 10, weight: .medium)).textCase(.uppercase).tracking(1.2)
                 .foregroundStyle(BrandColors.dimSwiftUI)
             if let trailing { trailing }
         }
@@ -794,7 +794,7 @@ struct AgentConfigRecipeEditor: View {
             Text(isOverride
                  ? String(localized: "agentConfigEditor.override", defaultValue: "● override")
                  : String(localized: "agentConfigEditor.inherits", defaultValue: "○ inherits harness Settings"))
-                .font(.system(size: 9, weight: isOverride ? .regular : .light))
+                .font(.c12(size: 9, weight: isOverride ? .regular : .light))
                 .foregroundStyle(isOverride ? BrandColors.goldSwiftUI : Color(white: 0.29))
         )
     }
@@ -811,7 +811,7 @@ struct AgentConfigRecipeEditor: View {
             fieldLabel(String(localized: "agentConfigEditor.name", defaultValue: "Name"))
             TextField(AgentConfigAxes.autoName(for: draft.config), text: $draft.name)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
                 .padding(.horizontal, 10).padding(.vertical, 7)
                 .background(textFieldFill)
@@ -827,7 +827,7 @@ struct AgentConfigRecipeEditor: View {
                        trailing: AnyView(
                         Text(String(localized: "agentConfigEditor.provider.hint",
                                     defaultValue: "pick the brain — model, effort and harness follow"))
-                            .font(.system(size: 9, weight: .light)).foregroundStyle(Color(white: 0.29))))
+                            .font(.c12(size: 9, weight: .light)).foregroundStyle(Color(white: 0.29))))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
                 providerCard(nil)
                 ForEach(options.prominent, id: \.self) { key in providerCard(key) }
@@ -882,12 +882,12 @@ struct AgentConfigRecipeEditor: View {
     private func providerCardBody(title: String, subtitle: String, isSelected: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(title).font(.system(size: 11.5, weight: .medium))
+                Text(title).font(.c12(size: 11.5, weight: .medium))
                     .foregroundStyle(BrandColors.whiteSwiftUI).lineLimit(1)
                 Spacer(minLength: 0)
             }
             Text(subtitle)
-                .font(.system(size: 9))
+                .font(.c12(size: 9))
                 .foregroundStyle(isSelected ? BrandColors.goldSwiftUI.opacity(0.75) : BrandColors.dimSwiftUI)
                 .lineLimit(1)
         }
@@ -924,7 +924,7 @@ struct AgentConfigRecipeEditor: View {
         let current = AgentConfigAxes.resolvedModel(for: selection, catalog: catalog)
         return VStack(spacing: 0) {
             TextField(modelSearchPlaceholder, text: $modelFilter)
-                .textFieldStyle(.plain).font(.system(size: 11.5))
+                .textFieldStyle(.plain).font(.c12(size: 11.5))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .overlay(Rectangle().frame(height: 1).foregroundStyle(BrandColors.ruleSwiftUI), alignment: .bottom)
@@ -1027,18 +1027,18 @@ struct AgentConfigRecipeEditor: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Text(isSelected ? "✓" : "").font(.system(size: 10))
+                Text(isSelected ? "✓" : "").font(.c12(size: 10))
                     .foregroundStyle(BrandColors.goldSwiftUI).frame(width: 14)
-                Text(label).font(.system(size: 12))
+                Text(label).font(.c12(size: 12))
                     .foregroundStyle(isSelected ? BrandColors.goldSwiftUI : BrandColors.whiteSwiftUI)
                     .lineLimit(1)
                 if let note {
-                    Text(note).font(.system(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
+                    Text(note).font(.c12(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
                         .lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 0)
                 if let trailing {
-                    Text(trailing).font(.system(size: 9)).foregroundStyle(BrandColors.dimSwiftUI)
+                    Text(trailing).font(.c12(size: 9)).foregroundStyle(BrandColors.dimSwiftUI)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -1107,7 +1107,7 @@ struct AgentConfigRecipeEditor: View {
             }
         }()
         if let hint {
-            Text(hint).font(.system(size: 9.5)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
+            Text(hint).font(.c12(size: 9.5)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
         }
     }
 
@@ -1120,7 +1120,7 @@ struct AgentConfigRecipeEditor: View {
                        trailing: AnyView(
                         Text(String(localized: "agentConfigEditor.harness.hint",
                                     defaultValue: "the last question — which shell runs it"))
-                            .font(.system(size: 9, weight: .light)).foregroundStyle(Color(white: 0.29))))
+                            .font(.c12(size: 9, weight: .light)).foregroundStyle(Color(white: 0.29))))
             if options.count == 1, let only = options.first {
                 resolvedHarnessRow(only)
             } else {
@@ -1137,11 +1137,11 @@ struct AgentConfigRecipeEditor: View {
     /// a one-option choice (Part C2).
     private func resolvedHarnessRow(_ key: String) -> some View {
         HStack(spacing: 8) {
-            Text(Self.harnessDisplayName(key)).font(.system(size: 12, weight: .medium))
+            Text(Self.harnessDisplayName(key)).font(.c12(size: 12, weight: .medium))
                 .foregroundStyle(BrandColors.goldSwiftUI)
             Text(String(localized: "agentConfigEditor.harness.onlyOne",
                         defaultValue: "the only harness that serves this model"))
-                .font(.system(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
+                .font(.c12(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
@@ -1158,14 +1158,14 @@ struct AgentConfigRecipeEditor: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(Self.harnessDisplayName(key)).font(.system(size: 11.5, weight: .medium))
+                    Text(Self.harnessDisplayName(key)).font(.c12(size: 11.5, weight: .medium))
                         .foregroundStyle(BrandColors.whiteSwiftUI)
                     Spacer(minLength: 0)
                 }
                 Text(isDefault
                      ? String(localized: "agentConfigEditor.harness.default", defaultValue: "default for this model")
                      : String(localized: "agentConfigEditor.harness.alternate", defaultValue: "also serves it"))
-                    .font(.system(size: 9))
+                    .font(.c12(size: 9))
                     .foregroundStyle(isSel ? BrandColors.goldSwiftUI.opacity(0.75) : BrandColors.dimSwiftUI)
                     .lineLimit(1)
             }
@@ -1176,7 +1176,7 @@ struct AgentConfigRecipeEditor: View {
             .overlay(alignment: .topTrailing) {
                 if !isInstalled {
                     Text(String(localized: "agentConfigEditor.notInstalled", defaultValue: "NOT INSTALLED"))
-                        .font(.system(size: 8)).tracking(0.5).foregroundStyle(BrandColors.dimSwiftUI)
+                        .font(.c12(size: 8)).tracking(0.5).foregroundStyle(BrandColors.dimSwiftUI)
                         .padding(.top, 7).padding(.trailing, 8)
                 }
             }
@@ -1222,7 +1222,7 @@ struct AgentConfigRecipeEditor: View {
                         let text = draft.config.systemPrompt?.text ?? ""
                         draft.config.systemPrompt = SystemPromptSetting(mode: m, text: text)
                     } label: {
-                        Text(Self.systemPromptModeLabel(m)).font(.system(size: 11))
+                        Text(Self.systemPromptModeLabel(m)).font(.c12(size: 11))
                             .foregroundStyle(mode == m ? BrandColors.goldSwiftUI : BrandColors.whiteSwiftUI.opacity(0.65))
                             .padding(.horizontal, 13).padding(.vertical, 4)
                             .background(mode == m ? EditorTheme.goldGhost : BrandColors.surface2SwiftUI)
@@ -1238,7 +1238,7 @@ struct AgentConfigRecipeEditor: View {
 
             if mode != .inherit {
                 TextEditor(text: textBinding)
-                    .font(.system(size: 12, design: .monospaced))
+                    .font(.c12(size: 12, design: .monospaced))
                     .foregroundStyle(BrandColors.whiteSwiftUI)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 54, maxHeight: 90)
@@ -1248,7 +1248,7 @@ struct AgentConfigRecipeEditor: View {
             if mode == .replace, (draft.config.systemPrompt?.text ?? "").isEmpty {
                 Text(String(localized: "agentConfigEditor.systemPrompt.blank",
                             defaultValue: "◈ blank slate — launches with --system-prompt '' (the Gregorovich launch)"))
-                    .font(.system(size: 10)).foregroundStyle(BrandColors.goldSwiftUI)
+                    .font(.c12(size: 10)).foregroundStyle(BrandColors.goldSwiftUI)
             }
         }
     }
@@ -1267,12 +1267,12 @@ struct AgentConfigRecipeEditor: View {
                 withAnimation(.easeInOut(duration: 0.12)) { advancedOpen.toggle() }
             } label: {
                 HStack(spacing: 7) {
-                    Text("▸").font(.system(size: 8)).rotationEffect(.degrees(advancedOpen ? 90 : 0))
+                    Text("▸").font(.c12(size: 8)).rotationEffect(.degrees(advancedOpen ? 90 : 0))
                     Text(String(localized: "agentConfigEditor.advanced",
                                 defaultValue: "advanced — command · initial prompt · env"))
-                        .font(.system(size: 11))
+                        .font(.c12(size: 11))
                     Text(String(localized: "agentConfigEditor.advanced.allInherit", defaultValue: "all inherit"))
-                        .font(.system(size: 9, weight: .light)).foregroundStyle(Color(white: 0.29))
+                        .font(.c12(size: 9, weight: .light)).foregroundStyle(Color(white: 0.29))
                     Spacer()
                 }
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.6))
@@ -1291,12 +1291,12 @@ struct AgentConfigRecipeEditor: View {
                     fieldLabel(String(localized: "agentConfigEditor.env", defaultValue: "Env overrides"),
                                trailing: overrideChip(draft.config.env?.isEmpty == false))
                     TextEditor(text: envBinding)
-                        .font(.system(size: 12, design: .monospaced)).foregroundStyle(BrandColors.whiteSwiftUI)
+                        .font(.c12(size: 12, design: .monospaced)).foregroundStyle(BrandColors.whiteSwiftUI)
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 44, maxHeight: 90).padding(6).background(textFieldFill)
                     Text(String(localized: "agentConfigEditor.env.hint",
                                 defaultValue: "KEY=value — one per line, merged over harness env"))
-                        .font(.system(size: 9.5)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
+                        .font(.c12(size: 9.5)).foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
                 }
             }
         }
@@ -1306,7 +1306,7 @@ struct AgentConfigRecipeEditor: View {
         VStack(alignment: .leading, spacing: 6) {
             fieldLabel(label, trailing: overrideChip(isOverride))
             TextField(placeholder, text: binding)
-                .textFieldStyle(.plain).font(.system(size: 12, design: .monospaced))
+                .textFieldStyle(.plain).font(.c12(size: 12, design: .monospaced))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
                 .padding(.horizontal, 10).padding(.vertical, 7).background(textFieldFill)
         }
@@ -1331,12 +1331,12 @@ struct AgentConfigRecipeEditor: View {
     }
 
     private func axisOff(_ text: String) -> some View {
-        Text(text).font(.system(size: 10.5)).foregroundStyle(Color(white: 0.29)).padding(.vertical, 6)
+        Text(text).font(.c12(size: 10.5)).foregroundStyle(Color(white: 0.29)).padding(.vertical, 6)
     }
 
     private func chip(label: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(label).font(.system(size: 11))
+            Text(label).font(.c12(size: 11))
                 .foregroundStyle(selected ? BrandColors.goldSwiftUI : BrandColors.whiteSwiftUI.opacity(0.75))
                 .padding(.horizontal, 11).padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 5).fill(selected ? EditorTheme.goldGhost : BrandColors.surface2SwiftUI))

@@ -432,7 +432,7 @@ struct AgentSkillsSettingsSection: View {
         VStack(alignment: .leading, spacing: 8) {
             if let err = model.sourceError {
                 Text(err)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -441,7 +441,7 @@ struct AgentSkillsSettingsSection: View {
             }
             if let msg = model.lastActionMessage {
                 Text(msg)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
                     .padding(.horizontal, 14)
                     .padding(.bottom, 8)
@@ -489,23 +489,23 @@ private struct AgentSkillsRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(row.target.displayName)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.c12(size: 13, weight: .medium))
                     statusChip
                 }
                 Text(rowDetailText)
-                    .font(.caption)
+                    .font(.c12(.caption))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if row.detected && !row.isSharedDestination && row.hasLocalCopies {
                     Text(localCopiesText)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let err = row.statusError {
                     Text(err)
-                        .font(.caption)
+                        .font(.c12(.caption))
                         .foregroundColor(.red)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -553,7 +553,7 @@ private struct AgentSkillsRow: View {
     private var statusChip: some View {
         let (label, color) = statusLabel()
         Text(label)
-            .font(.system(size: 11, weight: .medium))
+            .font(.c12(size: 11, weight: .medium))
             .foregroundColor(color)
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
@@ -695,7 +695,7 @@ struct AgentSkillsOnboardingSheet: View {
 
             if let msg = model.lastActionMessage {
                 Text(msg)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.c12(size: 11, weight: .medium))
                     .foregroundColor(BrandColors.whiteSwiftUI.opacity(0.68))
             }
 
@@ -791,11 +791,11 @@ struct AgentSkillsOnboardingSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(headerTitle)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.c12(size: 18, weight: .semibold))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
 
             Text(headerBody)
-                .font(.system(size: 12, weight: .regular))
+                .font(.c12(size: 12, weight: .regular))
                 .lineSpacing(2)
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.76))
                 .fixedSize(horizontal: false, vertical: true)
@@ -851,12 +851,12 @@ struct AgentSkillsOnboardingSheet: View {
     private var installSection: some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(String(localized: "agentSkills.onboarding.installSection", defaultValue: "Install into"))
-                .font(.system(size: 11, weight: .semibold))
+                .font(.c12(size: 11, weight: .semibold))
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.62))
 
             if detectedRows.isEmpty {
                 Text(String(localized: "agentSkills.onboarding.noDetectedTools", defaultValue: "Nothing detected yet. Install Claude Code, Codex, or another supported agent, then re-open this from Settings → Agent Skills."))
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.68))
                     .padding(.vertical, 6)
             } else {
@@ -875,7 +875,7 @@ struct AgentSkillsOnboardingSheet: View {
 
             if !notDetectedRows.isEmpty {
                 Text(notDetectedSummary)
-                    .font(.system(size: 11))
+                    .font(.c12(size: 11))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.48))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -895,11 +895,11 @@ struct AgentSkillsOnboardingSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) {
                     Text(row.target.displayName)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.c12(size: 13, weight: .medium))
                         .foregroundStyle(row.detected ? BrandColors.whiteSwiftUI : BrandColors.whiteSwiftUI.opacity(0.42))
                     if let version = row.sourceVersionLabel {
                         Text(version)
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.c12(size: 10, weight: .semibold))
                             .foregroundStyle(BrandColors.goldSwiftUI)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -910,7 +910,7 @@ struct AgentSkillsOnboardingSheet: View {
                     }
                 }
                 Text(detectionLabel(for: row))
-                    .font(.system(size: 11))
+                    .font(.c12(size: 11))
                     .foregroundColor(BrandColors.whiteSwiftUI.opacity(0.58))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -966,17 +966,17 @@ struct AgentSkillsOnboardingSheet: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(String(localized: "agentSkills.onboarding.learnMoreTitle", defaultValue: "What gets installed"))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.c12(size: 11, weight: .semibold))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.62))
 
                 Text(String(localized: "agentSkills.onboarding.transparency", defaultValue: "Built to be inspectable. The skill is plain text — open it in Finder to read exactly what your agent will learn, or install it yourself in any agent that supports the SKILL.md standard."))
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .lineSpacing(2)
                     .foregroundColor(BrandColors.whiteSwiftUI.opacity(0.66))
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(String(localized: "agentSkills.onboarding.permission", defaultValue: "c11 won't touch your agent configuration without your permission."))
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .lineSpacing(2)
                     .foregroundColor(BrandColors.whiteSwiftUI.opacity(0.66))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1180,7 +1180,7 @@ struct OnboardingActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: isProminent ? 13 : 12, weight: .semibold))
+                .font(.c12(size: isProminent ? 13 : 12, weight: .semibold))
                 .foregroundColor(foregroundColor)
                 .lineLimit(1)
                 .frame(minWidth: isProminent ? 126 : 108, minHeight: isProminent ? 34 : 28)
@@ -1253,7 +1253,7 @@ private struct SecondaryOnboardingButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.c12(size: 12, weight: .semibold))
                 .foregroundColor(BrandColors.whiteSwiftUI.opacity(0.86))
                 .lineLimit(1)
                 .frame(minHeight: 28)

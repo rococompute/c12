@@ -299,7 +299,7 @@ final class PanelLinkNoticePresenter {
         card.layer?.borderWidth = 1
         card.layer?.borderColor = NSColor.separatorColor.cgColor
         let label = NSTextField(wrappingLabelWithString: text)
-        label.font = .systemFont(ofSize: 13)
+        label.font = .c12(ofSize: 13)
         label.textColor = .labelColor
         label.setAccessibilityIdentifier("c11.panel-link.notice")
         card.addSubview(label)
@@ -379,7 +379,7 @@ final class TerminalPanelLinkPreview {
         rows.spacing = 3
         for line in text.split(separator: "\n") {
             let label = NSTextField(labelWithString: String(line))
-            label.font = .systemFont(ofSize: 12)
+            label.font = .c12(ofSize: 12)
             label.textColor = .labelColor
             label.lineBreakMode = .byTruncatingTail
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -831,7 +831,7 @@ final class ExternalPanelLinkPresenter: NSObject, NSWindowDelegate {
         rows.spacing = 10
         func label(_ text: String, identifier: String, wraps: Bool = false) {
             let field = NSTextField(wrappingLabelWithString: text)
-            field.font = .systemFont(ofSize: 13)
+            field.font = .c12(ofSize: 13)
             // Trusted guidance must remain readable; destination titles are
             // untrusted display text and keep one bounded, truncated row.
             field.maximumNumberOfLines = wraps ? 0 : 1

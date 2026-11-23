@@ -271,7 +271,7 @@ struct CreateWorkspaceSheet: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
             Text(String(localized: "createWorkspace.title", defaultValue: "New Workspace"))
-                .font(.system(size: 18, weight: .semibold))
+                .font(.c12(size: 18, weight: .semibold))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
                 .lineLimit(1)
             Spacer(minLength: 8)
@@ -279,7 +279,7 @@ struct CreateWorkspaceSheet: View {
                 localized: "createWorkspace.subtitle",
                 defaultValue: "Pick a working directory and a blueprint to start from."
             ))
-            .font(.system(size: 12))
+            .font(.c12(size: 12))
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.66))
             .lineLimit(1)
         }
@@ -296,14 +296,14 @@ struct CreateWorkspaceSheet: View {
                         localized: "createWorkspace.baseDirectory.label",
                         defaultValue: "Base directory for your new workspace"
                     ))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.c12(size: 13, weight: .semibold))
                     .foregroundStyle(BrandColors.whiteSwiftUI)
                     .lineLimit(1)
 
                     HStack(spacing: 8) {
                         TextField("", text: $directory)
                             .textFieldStyle(.roundedBorder)
-                            .font(.system(size: 12, design: .monospaced))
+                            .font(.c12(size: 12, design: .monospaced))
                             .onSubmit { activate(directory, alt: NSEvent.modifierFlags.contains(.option)) }
                         Button {
                             chooseDirectory()
@@ -322,7 +322,7 @@ struct CreateWorkspaceSheet: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(String(localized: "createWorkspace.name", defaultValue: "Workspace name"))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.c12(size: 13, weight: .semibold))
                         .foregroundStyle(BrandColors.whiteSwiftUI)
                         .lineLimit(1)
                     TextField(
@@ -332,7 +332,7 @@ struct CreateWorkspaceSheet: View {
                             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.4))
                     )
                     .textFieldStyle(.roundedBorder)
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .controlSize(.large)
                     .onSubmit {
                         // Same guards as every other way to create: no-match,
@@ -389,7 +389,7 @@ struct CreateWorkspaceSheet: View {
                             localized: "createWorkspace.dropTarget",
                             defaultValue: "Drop folder to set base directory"
                         ))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.c12(size: 13, weight: .semibold))
                         .foregroundStyle(BrandColors.goldSwiftUI)
                     )
                     .allowsHitTesting(false)
@@ -406,7 +406,7 @@ struct CreateWorkspaceSheet: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(String(localized: "createWorkspace.pins.caption", defaultValue: "PINNED"))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.c12(size: 10, weight: .semibold))
                     .tracking(0.8)
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
                 Spacer()
@@ -415,7 +415,7 @@ struct CreateWorkspaceSheet: View {
                         localized: "createWorkspace.pins.aside",
                         defaultValue: "Drag to reorder · ⌘1–⌘9 opens"
                     ))
-                    .font(.system(size: 10.5))
+                    .font(.c12(size: 10.5))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.32))
                 }
             }
@@ -424,12 +424,12 @@ struct CreateWorkspaceSheet: View {
             if pins.isEmpty {
                 HStack(spacing: 6) {
                     Image(systemName: "star")
-                        .font(.system(size: 11))
+                        .font(.c12(size: 11))
                     Text(String(
                         localized: "createWorkspace.pins.empty",
                         defaultValue: "Star a recent directory to pin it here"
                     ))
-                    .font(.system(size: 11))
+                    .font(.c12(size: 11))
                 }
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.4))
                 .frame(maxWidth: .infinity)
@@ -528,7 +528,7 @@ struct CreateWorkspaceSheet: View {
                     kbdGlyph("⌘F")
                 } else if isPathMode {
                     Text(String(localized: "createWorkspace.search.pathMode", defaultValue: "path"))
-                        .font(.system(size: 10.5))
+                        .font(.c12(size: 10.5))
                         .foregroundStyle(BrandColors.goldSwiftUI)
                 } else {
                     Text(String(
@@ -536,7 +536,7 @@ struct CreateWorkspaceSheet: View {
                         matchCount,
                         recentsState.entries.count
                     ))
-                    .font(.system(size: 10.5).monospacedDigit())
+                    .font(.c12(size: 10.5).monospacedDigit())
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.55))
                 }
             }
@@ -547,10 +547,10 @@ struct CreateWorkspaceSheet: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(recentsSort.label)
-                        .font(.system(size: 11))
+                        .font(.c12(size: 11))
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.c12(size: 9, weight: .semibold))
                 }
                 .padding(.horizontal, 8)
                 .frame(width: 112, height: 26)
@@ -601,7 +601,7 @@ struct CreateWorkspaceSheet: View {
                     ))
                     .opacity(0.7)
                 }
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
@@ -647,12 +647,12 @@ struct CreateWorkspaceSheet: View {
                     format: String(localized: "createWorkspace.notice.checking", defaultValue: "Checking “%@”…"),
                     RecentsPath.lastComponent(checkingPath)
                 ))
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(BrandColors.goldSwiftUI)
                 .lineLimit(1)
             } else if let notice {
                 Text(notice)
-                    .font(.system(size: 11))
+                    .font(.c12(size: 11))
                     .foregroundStyle(BrandColors.goldSwiftUI)
                     .lineLimit(1)
             } else if isPathMode {
@@ -681,7 +681,7 @@ struct CreateWorkspaceSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .font(.system(size: 11))
+        .font(.c12(size: 11))
         .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
         .padding(.horizontal, 14)
         .frame(height: 30)
@@ -704,7 +704,7 @@ struct CreateWorkspaceSheet: View {
                         style: StrokeStyle(lineWidth: 1, dash: [3, 2])
                     )
                 Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.c12(size: 16, weight: .semibold))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
             }
             .frame(width: 38, height: 38)
@@ -712,13 +712,13 @@ struct CreateWorkspaceSheet: View {
                 localized: "createWorkspace.recents.empty.title",
                 defaultValue: "No recent directories yet"
             ))
-            .font(.system(size: 13, weight: .medium))
+            .font(.c12(size: 13, weight: .medium))
             .foregroundStyle(BrandColors.whiteSwiftUI)
             Text(String(
                 localized: "createWorkspace.recents.empty.hint",
                 defaultValue: "Pick a directory above, browse to one, or drag a folder here."
             ))
-            .font(.system(size: 11))
+            .font(.c12(size: 11))
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.55))
         }
         .frame(maxWidth: .infinity)
@@ -731,7 +731,7 @@ struct CreateWorkspaceSheet: View {
     @ViewBuilder
     private func kbdGlyph(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .font(.c12(size: 10, weight: .semibold, design: .monospaced))
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.78))
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -1080,7 +1080,7 @@ struct CreateWorkspaceSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(String(localized: "createWorkspace.layouts", defaultValue: "Layouts"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.c12(size: 13, weight: .semibold))
                     .foregroundStyle(BrandColors.whiteSwiftUI)
                 Spacer()
             }
@@ -1099,12 +1099,12 @@ struct CreateWorkspaceSheet: View {
             HStack(spacing: 12) {
                 HStack(spacing: 5) {
                     Image(systemName: "cursorarrow.click.2")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.c12(size: 11, weight: .semibold))
                     Text(String(
                         localized: "createWorkspace.layouts.doubleClickHint",
                         defaultValue: "Double-click a layout to create instantly"
                     ))
-                    .font(.system(size: 11))
+                    .font(.c12(size: 11))
                 }
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.45))
                 Spacer()
@@ -1116,7 +1116,7 @@ struct CreateWorkspaceSheet: View {
 
             if let loadFailureMessage {
                 Text(loadFailureMessage)
-                    .font(.system(size: 10))
+                    .font(.c12(size: 10))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.5))
             }
         }
@@ -1126,7 +1126,7 @@ struct CreateWorkspaceSheet: View {
     private func legendBadge(_ letter: String, _ word: String) -> some View {
         HStack(spacing: 4) {
             Text(letter)
-                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .font(.c12(size: 10, weight: .semibold, design: .monospaced))
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.85))
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1)
@@ -1139,7 +1139,7 @@ struct CreateWorkspaceSheet: View {
                         .stroke(BrandColors.ruleSwiftUI, lineWidth: 0.5)
                 )
             Text(word)
-                .font(.system(size: 10, design: .monospaced))
+                .font(.c12(size: 10, design: .monospaced))
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.5))
         }
     }
@@ -1158,7 +1158,7 @@ struct CreateWorkspaceSheet: View {
                     .frame(width: 60, height: 38)
             }
             Text(entry.label)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.c12(size: 12, weight: .semibold))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -1211,7 +1211,7 @@ struct CreateWorkspaceSheet: View {
                     localized: "createWorkspace.launchAgent",
                     defaultValue: "Launch your default coding agent in the first area"
                 ))
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.75))
             }
             .toggleStyle(.checkbox)
@@ -1230,7 +1230,7 @@ struct CreateWorkspaceSheet: View {
                         defaultValue: "Create Workspace"
                     ))
                     Text("\u{23CE}")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.c12(size: 11, weight: .semibold))
                         .opacity(0.55)
                 }
             }
@@ -1324,7 +1324,7 @@ struct GoldCTAButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .semibold))
+            .font(.c12(size: 13, weight: .semibold))
             .foregroundStyle(
                 isEnabled ? BrandColors.blackSwiftUI : BrandColors.whiteSwiftUI.opacity(0.35)
             )
@@ -1482,7 +1482,7 @@ private struct LetterCellIcon: View {
                             Rectangle()
                                 .fill(BrandColors.surface2SwiftUI)
                             Text(letter)
-                                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                                .font(.c12(size: 9, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(stroke)
                         }
                     }

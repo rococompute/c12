@@ -164,7 +164,7 @@ struct SwiftTermView: NSViewRepresentable {
         if let font = NSFont(name: config.fontFamily, size: config.fontSize) {
             terminalView.font = font
         } else {
-            terminalView.font = NSFont.monospacedSystemFont(ofSize: config.fontSize, weight: .regular)
+            terminalView.font = NSFont.c12(ofSize: config.fontSize, weight: .regular)
         }
 
         // Set terminal delegate (only processDelegate, not terminalDelegate which breaks input)

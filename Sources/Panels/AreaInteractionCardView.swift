@@ -67,14 +67,14 @@ private struct ConfirmCard: View {
 
     private var titleFont: Font {
         isCritical
-            ? .system(size: 18, weight: .bold)
-            : .system(size: 15, weight: .semibold)
+            ? .c12(size: 18, weight: .bold)
+            : .c12(size: 15, weight: .semibold)
     }
 
     private var confirmFont: Font {
         isCritical
-            ? .system(size: 14, weight: .bold)
-            : .system(size: 13, weight: .regular)
+            ? .c12(size: 14, weight: .bold)
+            : .c12(size: 13, weight: .regular)
     }
 
     var body: some View {
@@ -82,7 +82,7 @@ private struct ConfirmCard: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isCritical {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.c12(size: 18, weight: .bold))
                         .foregroundStyle(Color.red)
                         .accessibilityHidden(true)
                 }
@@ -93,7 +93,7 @@ private struct ConfirmCard: View {
 
             if let message = content.message, !message.isEmpty {
                 Text(message)
-                    .font(.system(size: 13))
+                    .font(.c12(size: 13))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -105,7 +105,7 @@ private struct ConfirmCard: View {
                             Text("•")
                                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.65))
                             Text(line)
-                                .font(.system(size: 12, design: .monospaced))
+                                .font(.c12(size: 12, design: .monospaced))
                                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.95))
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -266,12 +266,12 @@ private struct TextInputCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(content.title)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.c12(size: 15, weight: .semibold))
                 .foregroundStyle(BrandColors.whiteSwiftUI)
 
             if let message = content.message, !message.isEmpty {
                 Text(message)
-                    .font(.system(size: 13))
+                    .font(.c12(size: 13))
                     .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.85))
             }
 
@@ -291,7 +291,7 @@ private struct TextInputCard: View {
 
             if let errorText, !errorText.isEmpty {
                 Text(errorText)
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .foregroundStyle(Color.red)
                     .accessibilityIdentifier("AreaInteraction.textInput.error")
             }

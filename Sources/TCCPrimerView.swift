@@ -86,7 +86,7 @@ struct TCCPrimerSheet: View {
                 localized: "tccPrimer.body.granted",
                 defaultValue: "Thanks — Full Disk Access granted. Continuing…"
             ))
-            .font(.system(size: 14, weight: .medium))
+            .font(.c12(size: 14, weight: .medium))
             .foregroundStyle(BrandColors.whiteSwiftUI)
             .multilineTextAlignment(.center)
             Spacer(minLength: 0)
@@ -100,14 +100,14 @@ struct TCCPrimerSheet: View {
                 localized: "tccPrimer.title",
                 defaultValue: "Before your first shell opens."
             ))
-            .font(.system(size: 18, weight: .semibold))
+            .font(.c12(size: 18, weight: .semibold))
             .foregroundStyle(BrandColors.whiteSwiftUI)
 
             Text(String(
                 localized: "tccPrimer.body.why",
                 defaultValue: "c11 is a host for your shells and agents. The moment a process you started inside c11 touches a protected place — Downloads, Documents, Desktop, iCloud Drive, Music, Photos, Contacts, an external drive — macOS pauses and asks you whether that's OK. That's how TCC works: each folder is its own consent, and only you can grant it."
             ))
-            .font(.system(size: 12, weight: .regular))
+            .font(.c12(size: 12, weight: .regular))
             .lineSpacing(2)
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.76))
             .fixedSize(horizontal: false, vertical: true)
@@ -120,7 +120,7 @@ struct TCCPrimerSheet: View {
                 localized: "tccPrimer.body.fullDisk",
                 defaultValue: "Grant Full Disk Access once in System Settings → Privacy & Security and you won't see individual dialogs at all. This is what iTerm2, Warp, and Ghostty recommend for engineers running many agents. You can revoke it any time."
             ))
-            .font(.system(size: 12, weight: .regular))
+            .font(.c12(size: 12, weight: .regular))
             .lineSpacing(2)
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.76))
             .fixedSize(horizontal: false, vertical: true)
@@ -129,13 +129,13 @@ struct TCCPrimerSheet: View {
                 localized: "tccPrimer.body.whoAsks",
                 defaultValue: "The dialog will say \"c11 wants to access…\" because macOS attributes the request to the parent app. The actual requester is whatever you — or an agent — just ran."
             ))
-            .font(.system(size: 12, weight: .regular))
+            .font(.c12(size: 12, weight: .regular))
             .lineSpacing(2)
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.76))
             .fixedSize(horizontal: false, vertical: true)
 
             Text(sayNoAttributed)
-                .font(.system(size: 12, weight: .regular))
+                .font(.c12(size: 12, weight: .regular))
                 .lineSpacing(2)
                 .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.86))
                 .fixedSize(horizontal: false, vertical: true)
@@ -152,9 +152,9 @@ struct TCCPrimerSheet: View {
             defaultValue: " c11 itself doesn't scan your files, and nothing is forwarded to Stage 11. If you deny a folder, the command that tripped it will just fail, and you can grant it later in System Settings."
         )
         var leadStr = AttributedString(bold)
-        leadStr.font = .system(size: 12, weight: .semibold)
+        leadStr.font = .c12(size: 12, weight: .semibold)
         var tailStr = AttributedString(tail)
-        tailStr.font = .system(size: 12, weight: .regular)
+        tailStr.font = .c12(size: 12, weight: .regular)
         return leadStr + tailStr
     }
 
@@ -167,14 +167,14 @@ struct TCCPrimerSheet: View {
                 localized: "tccPrimer.learnMore.title",
                 defaultValue: "What triggers each prompt"
             ))
-            .font(.system(size: 11, weight: .semibold))
+            .font(.c12(size: 11, weight: .semibold))
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.62))
 
             Text(String(
                 localized: "tccPrimer.learnMore.body",
                 defaultValue: "Each prompt is tied to a specific macOS permission: folder prompts (Downloads, Documents, Desktop) fire when a child process reads or writes there; the iCloud Drive prompt fires when anything touches a File Provider domain; Music and Photos fire when a process reads the media libraries; Local Network fires on Bonjour or LAN HTTP. The copy inside each dialog comes from Info.plist and is c11-authored."
             ))
-            .font(.system(size: 11, weight: .regular))
+            .font(.c12(size: 11, weight: .regular))
             .lineSpacing(2)
             .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.66))
             .fixedSize(horizontal: false, vertical: true)

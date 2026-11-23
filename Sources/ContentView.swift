@@ -2590,6 +2590,8 @@ struct ContentView: View {
                 }
                 .frame(minWidth: CGFloat(SessionPersistencePolicy.minimumWindowWidth), minHeight: CGFloat(SessionPersistencePolicy.minimumWindowHeight))
                 .background(Color.clear)
+                // c12: Nordwand Mono for any text without an explicit font.
+                .font(.c12(.body))
         )
 
         view = AnyView(view.onAppear {
@@ -3697,7 +3699,7 @@ struct ContentView: View {
                     if visibleResults.isEmpty {
                         if commandPaletteShouldShowEmptyState {
                             Text(commandPaletteEmptyStateText)
-                                .font(.system(size: 13, weight: .regular))
+                                .font(.c12(size: 13, weight: .regular))
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, 12)
@@ -3723,7 +3725,7 @@ struct ContentView: View {
                                         result.command.title,
                                         matchedIndices: result.titleMatchIndices
                                     )
-                                        .font(.system(size: 13, weight: .regular))
+                                        .font(.c12(size: 13, weight: .regular))
                                         .lineLimit(1)
                                     Spacer()
 
@@ -3731,14 +3733,14 @@ struct ContentView: View {
                                         switch trailingLabel.style {
                                         case .shortcut:
                                             Text(trailingLabel.text)
-                                                .font(.system(size: 11, weight: .medium))
+                                                .font(.c12(size: 11, weight: .medium))
                                                 .foregroundStyle(.secondary)
                                                 .padding(.horizontal, 4)
                                                 .padding(.vertical, 1)
                                                 .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                                         case .kind:
                                             Text(trailingLabel.text)
-                                                .font(.system(size: 11, weight: .regular))
+                                                .font(.c12(size: 11, weight: .regular))
                                                 .foregroundStyle(.secondary)
                                                 .lineLimit(1)
                                         }
@@ -3852,7 +3854,7 @@ struct ContentView: View {
         VStack(spacing: 0) {
             TextField(target.placeholder, text: $commandPaletteRenameDraft)
                 .textFieldStyle(.plain)
-                .font(.system(size: 13, weight: .regular))
+                .font(.c12(size: 13, weight: .regular))
                 .tint(Color(nsColor: sidebarActiveForegroundNSColor(opacity: 1.0)))
                 .focused($isCommandPaletteRenameFocused)
                 .accessibilityIdentifier("CommandPaletteRenameField")
@@ -3871,7 +3873,7 @@ struct ContentView: View {
             Divider()
 
             Text(renameInputHintText(target: target))
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -3903,7 +3905,7 @@ struct ContentView: View {
 
         return VStack(spacing: 0) {
             Text(nextName)
-                .font(.system(size: 13, weight: .regular))
+                .font(.c12(size: 13, weight: .regular))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 9)
@@ -3912,7 +3914,7 @@ struct ContentView: View {
             Divider()
 
             Text(renameConfirmHintText(target: target))
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -4102,7 +4104,7 @@ struct ContentView: View {
 
         func makeNSView(context: Context) -> CommandPaletteNativeTextField {
             let field = CommandPaletteNativeTextField(frame: .zero)
-            field.font = .systemFont(ofSize: 13)
+            field.font = .c12(ofSize: 13)
             field.placeholderString = placeholder
             field.setAccessibilityIdentifier("CommandPaletteSearchField")
             field.delegate = context.coordinator
@@ -8994,7 +8996,7 @@ struct WorkspaceSidebar: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .font(.system(size: 12))
+            .font(.c12(size: 12))
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity)
             .frame(height: Self.viewControlsHeight)
@@ -10411,7 +10413,7 @@ private final class FeedbackComposerMessageEditorView: NSView {
         textView.autoresizingMask = [.width]
         textView.backgroundColor = .clear
         textView.drawsBackground = false
-        textView.font = .systemFont(ofSize: 12)
+        textView.font = .c12(ofSize: 12)
         textView.textColor = .labelColor
         textView.insertionPointColor = .labelColor
         textView.textContainerInset = Self.textInset
@@ -10428,7 +10430,7 @@ private final class FeedbackComposerMessageEditorView: NSView {
         addSubview(scrollView)
 
         placeholderField.translatesAutoresizingMaskIntoConstraints = false
-        placeholderField.font = .systemFont(ofSize: 12)
+        placeholderField.font = .c12(ofSize: 12)
         placeholderField.textColor = .secondaryLabelColor
         placeholderField.lineBreakMode = .byWordWrapping
         placeholderField.maximumNumberOfLines = 0
@@ -10543,7 +10545,7 @@ private struct SidebarFeedbackComposerSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(String(localized: "sidebar.help.feedback.title", defaultValue: "Send Feedback"))
-                .font(.title3.weight(.semibold))
+                .font(.c12(.title3).weight(.semibold))
 
             if didSend {
                 successView
@@ -10559,14 +10561,14 @@ private struct SidebarFeedbackComposerSheet: View {
     private var successView: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "sidebar.help.feedback.successTitle", defaultValue: "Thanks for the feedback."))
-                .font(.headline)
+                .font(.c12(.headline))
             Text(
                 String(
                     localized: "sidebar.help.feedback.successBody",
                     defaultValue: "You can also reach us at hello@stage11.ai."
                 )
             )
-            .font(.system(size: 12))
+            .font(.c12(size: 12))
             .foregroundStyle(.secondary)
             .textSelection(.enabled)
 
@@ -10588,12 +10590,12 @@ private struct SidebarFeedbackComposerSheet: View {
                     defaultValue: "A human will read this! You can also reach us at hello@stage11.ai."
                 )
             )
-            .font(.system(size: 12))
+            .font(.c12(size: 12))
             .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(String(localized: "sidebar.help.feedback.email", defaultValue: "Your Email"))
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.c12(size: 12, weight: .medium))
                 TextField(
                     String(localized: "sidebar.help.feedback.emailPlaceholder", defaultValue: "you@example.com"),
                     text: $email
@@ -10606,10 +10608,10 @@ private struct SidebarFeedbackComposerSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(String(localized: "sidebar.help.feedback.message", defaultValue: "Message"))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.c12(size: 12, weight: .medium))
                     Spacer(minLength: 0)
                     Text("\(message.count)/\(FeedbackComposerSettings.maxMessageLength)")
-                        .font(.system(size: 11))
+                        .font(.c12(size: 11))
                         .foregroundStyle(
                             message.count > FeedbackComposerSettings.maxMessageLength
                                 ? Color.red
@@ -10647,7 +10649,7 @@ private struct SidebarFeedbackComposerSheet: View {
                             defaultValue: "Up to 10 images."
                         )
                     )
-                    .font(.system(size: 11))
+                    .font(.c12(size: 11))
                     .foregroundStyle(.secondary)
                 }
 
@@ -10658,12 +10660,12 @@ private struct SidebarFeedbackComposerSheet: View {
                                 Image(systemName: "photo")
                                     .foregroundStyle(.secondary)
                                 Text(attachment.fileName)
-                                    .font(.system(size: 12))
+                                    .font(.c12(size: 12))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                                 Spacer(minLength: 0)
                                 Text(attachment.displaySize)
-                                    .font(.system(size: 11))
+                                    .font(.c12(size: 11))
                                     .foregroundStyle(.secondary)
                                 Button(
                                     String(localized: "sidebar.help.feedback.removeAttachment", defaultValue: "Remove")
@@ -10684,7 +10686,7 @@ private struct SidebarFeedbackComposerSheet: View {
 
             if let submissionErrorMessage, submissionErrorMessage.isEmpty == false {
                 Text(submissionErrorMessage)
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                     .foregroundStyle(.red)
             }
 
@@ -11023,13 +11025,13 @@ private struct SidebarNotificationsButton: View {
         } label: {
             Image(systemName: "bell")
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: controlStyle.iconSize, weight: .semibold))
+                .font(.c12(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                 .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
                 .overlay(alignment: .topTrailing) {
                     if notificationStore.unreadCount > 0 {
                         Text(verbatim: "\(min(notificationStore.unreadCount, 99))")
-                            .font(.system(size: 7, weight: .semibold))
+                            .font(.c12(size: 7, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(minWidth: 11, minHeight: 11)
                             .background(Circle().fill(cmuxAccentColor()))
@@ -11074,7 +11076,7 @@ private struct SidebarHelpMenuButton: View {
         } label: {
             Image(systemName: "questionmark.circle")
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: controlStyle.iconSize, weight: .semibold))
+                .font(.c12(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                 .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
         }
@@ -11182,7 +11184,7 @@ private struct SidebarHelpMenuButton: View {
         } label: {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 12))
+                    .font(.c12(size: 12))
                 Spacer(minLength: 0)
                 if let shortcutHint {
                     helpOptionShortcutHint(text: shortcutHint)
@@ -11206,7 +11208,7 @@ private struct SidebarHelpMenuButton: View {
         Text(text)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
-            .font(.system(size: 10, weight: .regular, design: .rounded))
+            .font(.c12(size: 10, weight: .regular, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(Color(nsColor: .secondaryLabelColor))
     }
@@ -11336,12 +11338,12 @@ private struct FlaggedAgentsRow: View {
                     localized: "statusBar.flaggedAgents.title",
                     defaultValue: "Flagged Agents"
                 ))
-                .font(.system(size: 11, weight: .semibold))
+                .font(.c12(size: 11, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
 
                 Text(verbatim: String(count))
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.c12(size: 9, weight: .bold))
                     .monospacedDigit()
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
@@ -11353,7 +11355,7 @@ private struct FlaggedAgentsRow: View {
 
                 Spacer(minLength: 4)
                 Text(verbatim: "\u{2192}")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.c12(size: 13, weight: .medium))
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 10)
@@ -11576,7 +11578,7 @@ private struct SidebarDevFooter: View {
             SidebarFooterButtons(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns)
             if showSidebarDevBuildBanner {
                 Text(String(localized: "debug.devBuildBanner.title", defaultValue: "THIS IS A DEV BUILD"))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.c12(size: 11, weight: .semibold))
                     .foregroundColor(.red)
             }
         }
@@ -12278,7 +12280,7 @@ private struct SidebarPanelMetricsReadout: View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
             Text(sample.map(Self.format) ?? Self.placeholder)
-                .font(.system(size: 9, design: .monospaced))
+                .font(.c12(size: 9, design: .monospaced))
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
@@ -12638,7 +12640,7 @@ private struct WorkspaceRowView: View, Equatable {
                     Text(verbatim: workspacePulseLabel(for: agent.presentedState))
                 }
             }
-            .font(.system(size: chromeTokens.sidebarWorkspaceDetail + 1))
+            .font(.c12(size: chromeTokens.sidebarWorkspaceDetail + 1))
             .foregroundColor(index == 0 ? Color.primary.opacity(0.86) : Color.secondary.opacity(0.72))
             .lineLimit(1)
             .truncationMode(.tail)
@@ -12674,7 +12676,7 @@ private struct WorkspaceRowView: View, Equatable {
                     localized: "sidebar.workspacePulse.terminalsOnly",
                     defaultValue: "Terminals only · no agent panels"
                 ))
-                .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
+                .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
                 .foregroundColor(.secondary.opacity(0.65))
                 .lineLimit(1)
             } else {
@@ -12686,7 +12688,7 @@ private struct WorkspaceRowView: View, Equatable {
                         localized: "sidebar.workspacePulse.moreWaiting",
                         defaultValue: "… and \(workspacePulseWaitingOverflow) more"
                     ))
-                    .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
+                    .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
                     .foregroundColor(.secondary.opacity(0.62))
                     .padding(.leading, 23)
                 }
@@ -12826,7 +12828,7 @@ private struct WorkspaceRowView: View, Equatable {
 
             workspacePulseMarkRow()
         }
-        .font(.system(size: chromeTokens.sidebarWorkspaceMetadata - 0.5, design: .monospaced))
+        .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata - 0.5, design: .monospaced))
         .foregroundColor(.secondary.opacity(0.68))
         .padding(.top, 8)
         .overlay(alignment: .top) {
@@ -13040,7 +13042,7 @@ private struct WorkspaceRowView: View, Equatable {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(remoteWorkspaceSidebarText)
-                        .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
+                        .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
                         .foregroundColor(activeSecondaryColor(0.8))
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -13048,7 +13050,7 @@ private struct WorkspaceRowView: View, Equatable {
                     Spacer(minLength: 0)
 
                     Text(remoteConnectionStatusText)
-                        .font(.system(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
+                        .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
                         .foregroundColor(activeSecondaryColor(0.58))
                         .lineLimit(1)
                 }
@@ -13110,7 +13112,7 @@ private struct WorkspaceRowView: View, Equatable {
             // and keep the gaps tight.
             HStack(alignment: .center, spacing: 5) {
                 Text(workspace.title)
-                    .font(.system(size: chromeTokens.sidebarWorkspaceTitle + 1.5, weight: titleFontWeight))
+                    .font(.c12(size: chromeTokens.sidebarWorkspaceTitle + 1.5, weight: titleFontWeight))
                     .foregroundColor(.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -13120,7 +13122,7 @@ private struct WorkspaceRowView: View, Equatable {
 
                 if workspace.isPinned {
                     Image(systemName: "diamond.fill")
-                        .font(.system(size: chromeTokens.sidebarWorkspaceAccessory + 1, weight: .semibold))
+                        .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory + 1, weight: .semibold))
                         .foregroundColor(.secondary.opacity(0.7))
                 }
 
@@ -13137,7 +13139,7 @@ private struct WorkspaceRowView: View, Equatable {
                             Text(verbatim: "WS ").foregroundColor(workspaceIdColor.opacity(0.6))
                             + Text(verbatim: "\(workspace.displayOrdinal)").foregroundColor(workspaceIdColor)
                         )
-                            .font(.system(size: chromeTokens.sidebarWorkspaceDetail, weight: .medium, design: .monospaced))
+                            .font(.c12(size: chromeTokens.sidebarWorkspaceDetail, weight: .medium, design: .monospaced))
                             .monospacedDigit()
                             .lineLimit(1)
                             .fixedSize(horizontal: true, vertical: false)
@@ -13152,7 +13154,7 @@ private struct WorkspaceRowView: View, Equatable {
                         workspaceManager.closeWorkspaceWithConfirmation(workspace)
                     }) {
                         Image(systemName: "xmark")
-                            .font(.system(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
+                            .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
                             .foregroundColor(activeSecondaryColor(0.7))
                     }
                     .buttonStyle(.plain)
@@ -13166,7 +13168,7 @@ private struct WorkspaceRowView: View, Equatable {
 
             if !sidebarHideAllDetails, !isMinimalMode, let mission {
                 Text(verbatim: mission.summary)
-                    .font(.system(size: chromeTokens.sidebarWorkspaceDetail))
+                    .font(.c12(size: chromeTokens.sidebarWorkspaceDetail))
                     .foregroundColor(activeSecondaryColor())
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -13235,10 +13237,10 @@ private struct WorkspaceRowView: View, Equatable {
             if detailVisibility.showsLog, let latestLog = workspace.logEntries.last {
                 HStack(spacing: 4) {
                     Image(systemName: logLevelIcon(latestLog.level))
-                        .font(.system(size: chromeTokens.sidebarWorkspaceLogIcon))
+                        .font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon))
                         .foregroundColor(logLevelColor(latestLog.level, isActive: usesInvertedActiveForeground))
                     Text(latestLog.message)
-                        .font(.system(size: chromeTokens.sidebarWorkspaceMetadata))
+                        .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata))
                         .foregroundColor(activeSecondaryColor(0.8))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -13286,7 +13288,7 @@ private struct WorkspaceRowView: View, Equatable {
                                     .lineLimit(1)
                                 Spacer(minLength: 0)
                             }
-                            .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, weight: .semibold))
+                            .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, weight: .semibold))
                             .foregroundColor(pullRequestForegroundColor)
                         }
                         .buttonStyle(.plain)
@@ -13298,7 +13300,7 @@ private struct WorkspaceRowView: View, Equatable {
             // Ports row
             if detailVisibility.showsPorts, !workspace.listeningPorts.isEmpty {
                 Text(workspace.listeningPorts.map { ":\($0)" }.joined(separator: ", "))
-                    .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
+                    .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, design: .monospaced))
                     .foregroundColor(activeSecondaryColor(0.75))
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -14011,7 +14013,7 @@ private struct WorkspaceRowView: View, Equatable {
                 PullRequestMergedIcon(color: color)
             case .closed:
                 Image(systemName: "xmark.circle")
-                    .font(.system(size: 7, weight: .regular))
+                    .font(.c12(size: 7, weight: .regular))
                     .foregroundColor(color)
                     .frame(width: Self.frameSize, height: Self.frameSize)
             }
@@ -14311,7 +14313,7 @@ private struct SidebarMetadataRows: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, weight: .semibold))
+                .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, weight: .semibold))
                 .foregroundColor(isActive ? activeSecondaryTextColor : .secondary.opacity(0.9))
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -14431,7 +14433,7 @@ private struct SidebarMetadataEntryRow: View {
                 .truncationMode(.tail)
             if let ageIndicatorText {
                 Text(ageIndicatorText)
-                    .font(.system(size: chromeTokens.sidebarWorkspaceProgressLabel, weight: .medium))
+                    .font(.c12(size: chromeTokens.sidebarWorkspaceProgressLabel, weight: .medium))
                     .foregroundColor(foregroundColor.opacity(0.7))
                     .monospacedDigit()
                     .layoutPriority(1)
@@ -14439,8 +14441,8 @@ private struct SidebarMetadataEntryRow: View {
             Spacer(minLength: 0)
         }
         .font(decayIsItalic
-            ? .system(size: chromeTokens.sidebarWorkspaceMetadata, weight: .regular).italic()
-            : .system(size: chromeTokens.sidebarWorkspaceMetadata, weight: .regular))
+            ? .c12(size: chromeTokens.sidebarWorkspaceMetadata, weight: .regular).italic()
+            : .c12(size: chromeTokens.sidebarWorkspaceMetadata, weight: .regular))
         .opacity(decayOpacity)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -14470,12 +14472,12 @@ private struct SidebarMetadataEntryRow: View {
         if iconRaw.hasPrefix("emoji:") {
             let value = String(iconRaw.dropFirst("emoji:".count))
             guard !value.isEmpty else { return nil }
-            return AnyView(Text(value).font(.system(size: chromeTokens.sidebarWorkspaceAccessory)))
+            return AnyView(Text(value).font(.c12(size: chromeTokens.sidebarWorkspaceAccessory)))
         }
         if iconRaw.hasPrefix("text:") {
             let value = String(iconRaw.dropFirst("text:".count))
             guard !value.isEmpty else { return nil }
-            return AnyView(Text(value).font(.system(size: chromeTokens.sidebarWorkspaceLogIcon, weight: .semibold)))
+            return AnyView(Text(value).font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon, weight: .semibold)))
         }
         let symbolName: String
         if iconRaw.hasPrefix("sf:") {
@@ -14484,7 +14486,7 @@ private struct SidebarMetadataEntryRow: View {
             symbolName = iconRaw
         }
         guard !symbolName.isEmpty else { return nil }
-        return AnyView(Image(systemName: symbolName).font(.system(size: chromeTokens.sidebarWorkspaceLogIcon, weight: .medium)))
+        return AnyView(Image(systemName: symbolName).font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon, weight: .medium)))
     }
 
     @ViewBuilder
@@ -14569,7 +14571,7 @@ private struct SidebarProgressIndicator: View {
 
             if let label = progress.label {
                 Text(label)
-                    .font(.system(size: labelFontSize))
+                    .font(.c12(size: labelFontSize))
                     .foregroundColor(labelColor)
                     .lineLimit(1)
             }
@@ -14655,7 +14657,7 @@ private struct SidebarMetadataMarkdownBlocks: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: chromeTokens.sidebarWorkspaceMetadata, weight: .semibold))
+                .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata, weight: .semibold))
                 .foregroundColor(isActive ? .white.opacity(0.65) : .secondary.opacity(0.9))
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -14690,7 +14692,7 @@ private struct SidebarMetadataMarkdownBlockRow: View {
                     .foregroundColor(foregroundColor)
             }
         }
-        .font(.system(size: chromeTokens.sidebarWorkspaceMetadata))
+        .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata))
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
