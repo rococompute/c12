@@ -10364,14 +10364,20 @@ private struct SidebarFooterButtons: View {
     @ObservedObject var updateViewModel: UpdateViewModel
     let onSendFeedback: () -> Void
     let columns: Int
+    @AppStorage("titlebarControlsStyle") private var controlsStyleRaw = TitlebarControlsStyle.classic.rawValue
+
+    private var controlStyle: TitlebarControlsStyleConfig {
+        (TitlebarControlsStyle(rawValue: controlsStyleRaw) ?? .classic).config
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             SidebarFlaggedAgentCluster(columns: columns)
             HStack(spacing: 4) {
-                SidebarHelpMenuButton(onSendFeedback: onSendFeedback)
-                SidebarNotificationsButton()
+                SidebarHelpMenuButton(onSendFeedback: onSendFeedback, controlStyle: controlStyle)
                 UpdatePill(model: updateViewModel)
+                Spacer(minLength: 0)
+                SidebarNotificationsButton(controlStyle: controlStyle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -11076,14 +11082,13 @@ enum FeedbackComposerBridge {
     }
 }
 
-/// c12: the notifications bell, moved here from the title bar, directly right
-/// of Help. Its popover opens above it; the Show Notifications shortcut opens
+/// c12: the notifications bell sits at the sidebar footer's trailing edge.
+/// Its popover opens above it; the Show Notifications shortcut opens
 /// it here too (SidebarNotificationsAnchor).
 private struct SidebarNotificationsButton: View {
+    let controlStyle: TitlebarControlsStyleConfig
     @ObservedObject private var notificationStore = TerminalNotificationStore.shared
     @State private var anchor: NSView?
-    private let buttonSize: CGFloat = 22
-    private let iconSize: CGFloat = 11
 
     var body: some View {
         Button {
@@ -11091,9 +11096,9 @@ private struct SidebarNotificationsButton: View {
         } label: {
             Image(systemName: "bell")
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: iconSize, weight: .medium))
+                .font(.system(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
-                .frame(width: buttonSize, height: buttonSize, alignment: .center)
+                .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
                 .overlay(alignment: .topTrailing) {
                     if notificationStore.unreadCount > 0 {
                         Text(verbatim: "\(min(notificationStore.unreadCount, 99))")
@@ -11106,7 +11111,7 @@ private struct SidebarNotificationsButton: View {
                 }
         }
         .buttonStyle(SidebarFooterIconButtonStyle())
-        .frame(width: buttonSize, height: buttonSize, alignment: .center)
+        .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
         .background(NotificationsAnchorView { view in
             SidebarNotificationsAnchor.register(view)
             if anchor !== view { DispatchQueue.main.async { anchor = view } }
@@ -11122,11 +11127,10 @@ private struct SidebarHelpMenuButton: View {
     private let changelogURL = URL(string: "https://github.com/Stage-11-Agentics/c11/blob/main/CHANGELOG.md")
     private let githubURL = URL(string: "https://github.com/Stage-11-Agentics/c11")
     private let helpTitle = String(localized: "sidebar.help.button", defaultValue: "Help")
-    private let buttonSize: CGFloat = 22
-    private let iconSize: CGFloat = 11
     @AppStorage(KeyboardShortcutSettings.Action.sendFeedback.defaultsKey) private var sendFeedbackShortcutData = Data()
 
     let onSendFeedback: () -> Void
+    let controlStyle: TitlebarControlsStyleConfig
 
     @State private var isPopoverPresented = false
 
@@ -11143,12 +11147,12 @@ private struct SidebarHelpMenuButton: View {
         } label: {
             Image(systemName: "questionmark.circle")
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: iconSize, weight: .medium))
+                .font(.system(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
-                .frame(width: buttonSize, height: buttonSize, alignment: .center)
+                .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
         }
         .buttonStyle(SidebarFooterIconButtonStyle())
-        .frame(width: buttonSize, height: buttonSize, alignment: .center)
+        .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
         .background(ArrowlessPopoverAnchor(
             isPresented: $isPopoverPresented,
             preferredEdge: .maxY,
