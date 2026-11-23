@@ -8554,13 +8554,13 @@ struct WorkspaceSidebar: View {
     /// Space at top of sidebar for traffic light buttons
     private let trafficLightPadding: CGFloat = 28
     private let tabRowSpacing: CGFloat = WorkspacePaneSpacing.gap
-    /// Extra clearance between the traffic-light strip and the first
-    /// workspace row so the row's selection highlight clears the
-    /// `SidebarTopScrim` gradient. The scrim is `trafficLightPadding + 20`
-    /// tall and its bottom 20pt is the soft fade; we need the first row
-    /// to begin at least ~12pt past the scrim's center to keep the
-    /// rounded top corners legible.
-    private let firstRowTopInset: CGFloat = 12
+    /// c12: the gap between the sidebar controls (or the traffic-light
+    /// strip) and the first card or the graph, the same 8pt as the gaps
+    /// between panes (`WorkspacePaneSpacing.gap`). The content has no top
+    /// padding of its own, and the `SidebarTopScrim` fade spans exactly this
+    /// gap, so the first card's rounded top corners start clear of it
+    /// (c11: a 12pt inset plus 8pt of padding under a 20pt fade).
+    private let firstRowTopInset: CGFloat = WorkspacePaneSpacing.gap
     @AppStorage("titlebarControlsStyle") private var minimalControlsStyleRaw = TitlebarControlsStyle.classic.rawValue
 
     private var sidebarTopReservedHeight: CGFloat {
@@ -8701,7 +8701,7 @@ struct WorkspaceSidebar: View {
                             Group {
                                 if graphShown {
                                     sidebarGraph(height: max(200, proxy.size.height - sidebarTopReservedHeight
-                                        - firstRowTopInset - (draggedWorkspaceId == nil ? 0 : Self.viewControlsHeight) - 16))
+                                        - firstRowTopInset - (draggedWorkspaceId == nil ? 0 : Self.viewControlsHeight) - 8))
                                 } else if compact {
                                     VStack(spacing: tabRowSpacing) {
                                         let columns = SidebarLayoutPolicy.columns(width: Double(proxy.size.width),
@@ -8775,7 +8775,7 @@ struct WorkspaceSidebar: View {
                             .overlayPreferenceValue(SidebarWorkspaceRowAnchorKey.self) { anchors in
                                 panelDropOverlay(rowAnchors: anchors)
                             }
-                            .padding(.vertical, 8)
+                            .padding(.bottom, 8)
                             // Structural guarantee for the card metaphor.
                             //
                             // A vertical ScrollView does not clamp its rows to the
@@ -8831,7 +8831,7 @@ struct WorkspaceSidebar: View {
                         .frame(width: 0, height: 0)
                     )
                     .overlay(alignment: .top) {
-                        SidebarTopScrim(height: sidebarTopReservedHeight + 20)
+                        SidebarTopScrim(height: sidebarTopReservedHeight + firstRowTopInset)
                             .allowsHitTesting(false)
                     }
                     .overlay(alignment: .top) {
