@@ -8866,7 +8866,7 @@ struct WorkspaceSidebar: View {
                         // the negative padding.
                         VStack(spacing: 0) {
                             SidebarBottomScrim(height: 28)
-                            SidebarTopBlurEffect().opacity(0.95)
+                            SidebarWindowBackground()
                         }
                         .padding(.top, -28)
                         .allowsHitTesting(false)
@@ -8875,7 +8875,7 @@ struct WorkspaceSidebar: View {
         }
         .accessibilityIdentifier("Sidebar")
         .ignoresSafeArea()
-        .background(SidebarBackdrop().ignoresSafeArea())
+        .background(SidebarWindowBackground().ignoresSafeArea())
         .onAppear {
             groupCoordinator.attach(manager: workspaceManager, notificationStore: notificationStore)
             horizontalScrollMonitor.start { [workspaceManager] step in
@@ -11655,7 +11655,7 @@ private struct SidebarTopScrim: View {
     let height: CGFloat
 
     var body: some View {
-        SidebarTopBlurEffect()
+        SidebarWindowBackground()
             .frame(height: height)
             .mask(
                 LinearGradient(
@@ -11676,7 +11676,7 @@ private struct SidebarBottomScrim: View {
     let height: CGFloat
 
     var body: some View {
-        SidebarTopBlurEffect()
+        SidebarWindowBackground()
             .frame(height: height)
             .mask(
                 LinearGradient(
@@ -11691,19 +11691,6 @@ private struct SidebarBottomScrim: View {
                 )
             )
     }
-}
-
-private struct SidebarTopBlurEffect: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.blendingMode = .withinWindow
-        view.material = .underWindowBackground
-        view.state = .active
-        view.isEmphasized = false
-        return view
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
 }
 
 private struct SidebarScrollViewResolver: NSViewRepresentable {
@@ -15846,76 +15833,17 @@ private struct SidebarVisualEffectBackground: NSViewRepresentable {
 }
 
 
-private struct SidebarBackdrop: View {
-    @AppStorage("sidebarTintOpacity") private var sidebarTintOpacity = SidebarTintDefaults.opacity
-    @AppStorage("sidebarTintHex") private var sidebarTintHex = SidebarTintDefaults.hex
-    @AppStorage("sidebarTintHexLight") private var sidebarTintHexLight: String?
-    @AppStorage("sidebarTintHexDark") private var sidebarTintHexDark: String?
-    @AppStorage("sidebarMaterial") private var sidebarMaterial = SidebarMaterialOption.sidebar.rawValue
-    @AppStorage("sidebarBlendMode") private var sidebarBlendMode = SidebarBlendModeOption.withinWindow.rawValue
-    @AppStorage("sidebarState") private var sidebarState = SidebarStateOption.followWindow.rawValue
-    @AppStorage("sidebarCornerRadius") private var sidebarCornerRadius = 0.0
-    @AppStorage("sidebarBlurOpacity") private var sidebarBlurOpacity = 1.0
-    @ObservedObject private var themeManager = ThemeManager.shared
-    @Environment(\.colorScheme) private var colorScheme
+/// The window's own background (Ghostty's background colour and opacity),
+/// kept live, so the sidebar reads as part of the window rather than a
+/// separately tinted material.
+private struct SidebarWindowBackground: View {
+    @State private var color = GhosttyBackgroundTheme.currentColor()
 
     var body: some View {
-        let materialOption = SidebarMaterialOption(rawValue: sidebarMaterial)
-        let blendingMode = SidebarBlendModeOption(rawValue: sidebarBlendMode)?.mode ?? .behindWindow
-        let state = SidebarStateOption(rawValue: sidebarState)?.state ?? .active
-        let resolvedHex: String = {
-            if colorScheme == .dark, let dark = sidebarTintHexDark {
-                return dark
-            } else if colorScheme == .light, let light = sidebarTintHexLight {
-                return light
+        Color(nsColor: color)
+            .onReceive(NotificationCenter.default.publisher(for: .ghosttyDefaultBackgroundDidChange)) { notification in
+                color = GhosttyBackgroundTheme.color(from: notification)
             }
-            return sidebarTintHex
-        }()
-        let tintColor = (NSColor(hex: resolvedHex) ?? NSColor(hex: sidebarTintHex) ?? .black).withAlphaComponent(sidebarTintOpacity)
-        let cornerRadius = CGFloat(max(0, sidebarCornerRadius))
-        let useLiquidGlass = materialOption?.usesLiquidGlass ?? false
-        let useWindowLevelGlass = useLiquidGlass && blendingMode == .behindWindow
-        let themeTintOverlay = resolveThemeTintOverlay()
-
-        return ZStack {
-            if let material = materialOption?.material {
-                // When using liquidGlass + behindWindow, window handles glass + tint
-                // Sidebar is fully transparent
-                if !useWindowLevelGlass {
-                    SidebarVisualEffectBackground(
-                        material: material,
-                        blendingMode: blendingMode,
-                        state: state,
-                        opacity: sidebarBlurOpacity,
-                        tintColor: tintColor,
-                        cornerRadius: cornerRadius,
-                        preferLiquidGlass: useLiquidGlass
-                    )
-                    // Tint overlay for NSVisualEffectView fallback
-                    if !useLiquidGlass {
-                        Color(nsColor: tintColor)
-                    }
-                }
-            }
-            // Theme-resolved tint layered atop the existing tint. Sidebar backdrop
-            // is neutral workspace chrome, so it intentionally resolves without
-            // the selected workspace color; workspace identity stays on tab/card chrome.
-            if let themeTintOverlay {
-                Color(nsColor: themeTintOverlay)
-            }
-            // When material is none or useWindowLevelGlass, render nothing
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-    }
-
-    private func resolveThemeTintOverlay() -> NSColor? {
-        guard themeManager.isEnabled else { return nil }
-        let themeColorScheme: ThemeContext.ColorScheme = colorScheme == .dark ? .dark : .light
-        let context = themeManager.makeContext(
-            workspaceColor: nil,
-            colorScheme: themeColorScheme
-        )
-        return themeManager.resolve(.sidebar_tintOverlay, context: context)
     }
 }
 
