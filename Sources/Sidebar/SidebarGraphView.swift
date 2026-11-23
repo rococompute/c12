@@ -131,7 +131,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
             muted: dark ? "#657B83" : "#6E6E6E",
             edge: dark ? "#586E75" : "#C4C4C4",
             accent: cmuxAccentNSColor(for: colorScheme).hexString(),
-            surface: dark ? "#303030" : "#FFFFFF",
+            surface: dark ? "#073642" : "#FFFFFF",
             waiting: BrandColors.accentHex,
             fontSize: Double(GhosttyApp.shared.configuredFontSizePoints() ?? Float(GhosttyConfig.load().fontSize)),
             fontFamilies: GhosttyConfig.load().fontFamilies

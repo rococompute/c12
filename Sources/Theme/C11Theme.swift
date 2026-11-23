@@ -251,11 +251,11 @@ public struct C11Theme: Codable, Equatable, Sendable {
                 schema: 1
             ),
             palette: [
-                "void": "#262626",
-                "surface": "#303030",
+                "void": "#002B36",
+                "surface": "#073642",
                 "gold": "#B58900",
                 "blue": "#268BD2",
-                "fog": "#303030",
+                "fog": "#073642",
                 "text": "#93A1A1",
                 "textDim": "#586E75",
             ],
