@@ -35,13 +35,13 @@ enum PanelFlagColorToken: String, CaseIterable, Codable, Hashable, Sendable {
     func hex(lightBackground: Bool) -> String {
         switch (self, lightBackground) {
         case (.green, true): return "#167A42"
-        case (.green, false): return "#49C980"
+        case (.green, false): return "#859900"
         case (.red, true): return "#B42331"
-        case (.red, false): return "#FF6B78"
+        case (.red, false): return "#DC322F"
         case (.pink, true): return "#A91D70"
-        case (.pink, false): return "#ED72B6"
+        case (.pink, false): return "#D33682"
         case (.teal, true): return "#00786F"
-        case (.teal, false): return "#58C8BE"
+        case (.teal, false): return "#2AA198"
         }
     }
 

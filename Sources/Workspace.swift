@@ -5553,12 +5553,13 @@ final class Workspace: Identifiable, ObservableObject {
         .init(backgroundHex: backgroundColor.hexString())
     }
 
-    /// Dark blue: the cold line of an agent whose prompt cache expired, so the
-    /// next message re-caches its whole context. Darker than the generic flag
-    /// (`#9D8AD9`) so the two differ in lightness as well as hue; each theme's
-    /// value keeps a 2pt line above 3:1 against its chrome (dark: up to #3A3A3A).
+    /// The cold line of an agent whose prompt cache expired, so the next
+    /// message re-caches its whole context. c12 dark: Solarized orange, the
+    /// one accent no other mark uses (c11: #5287D6 blue); light: dark blue,
+    /// darker than the generic flag. Each value keeps a 2pt line above 3:1
+    /// against its chrome.
     nonisolated static func promptCacheColdHex(lightBackground: Bool) -> String {
-        lightBackground ? "#2C5597" : "#5287D6"
+        lightBackground ? "#2C5597" : "#CB4B16"
     }
 
     /// The mark's recolor: a named flag uses its adaptive token, generic flag
@@ -5573,8 +5574,8 @@ final class Workspace: Identifiable, ObservableObject {
         usageLimited: Bool = false
     ) -> String? {
         switch ActivityMarkTint.resolve(flagged: isFlagged, promptCacheExpired: promptCacheExpired, usageLimited: usageLimited) {
-        case .flag: return flagKind?.colorHex(lightBackground: lightBackground) ?? "#9D8AD9"
-        case .usageLimit: return lightBackground ? "#B42318" : "#FF6B6B"
+        case .flag: return flagKind?.colorHex(lightBackground: lightBackground) ?? "#6C71C4"
+        case .usageLimit: return lightBackground ? "#B42318" : "#DC322F"
         case .promptCacheCold: return promptCacheColdHex(lightBackground: lightBackground)
         case .lifecycle: return nil
         }

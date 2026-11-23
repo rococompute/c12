@@ -881,7 +881,7 @@ private struct TipPalette {
 
     private static let gold = rgb(0xd4a72c)
     private static let amber = rgb(0xe0a030)
-    private static let violet = rgb(0x9d8ad9)
+    private static let violet = rgb(0x6c71c4)
     private static let ink = rgb(0x1b1b1b)
 
     private static let dark = TipPalette(

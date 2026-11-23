@@ -776,8 +776,8 @@ final class PanelLivenessDeriverTests: XCTestCase {
 
     func testTheFlagVioletBeatsTheCacheBlueInBothThemes() {
         for light in [false, true] {
-            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: true, lightBackground: light), "#9D8AD9")
-            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: false, lightBackground: light), "#9D8AD9")
+            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: true, lightBackground: light), "#6C71C4")
+            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: false, lightBackground: light), "#6C71C4")
             XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: false, promptCacheExpired: true, lightBackground: light),
                            Workspace.promptCacheColdHex(lightBackground: light))
             XCTAssertNil(Workspace.activityColorOverrideHex(isFlagged: false, promptCacheExpired: false, lightBackground: light))
@@ -793,16 +793,16 @@ final class PanelLivenessDeriverTests: XCTestCase {
         ), "#167A42")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: true, lightBackground: false, flagKind: green
-        ), "#49C980")
+        ), "#859900")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: false, lightBackground: true, flagKind: red
         ), "#B42331")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: false, lightBackground: false, flagKind: red
-        ), "#FF6B78")
+        ), "#DC322F")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: true, lightBackground: false
-        ), "#9D8AD9", "a generic flag retains violet")
+        ), "#6C71C4", "a generic flag retains violet")
     }
 
     func testMarkTintPrecedenceIsFlagThenCacheBlueThenLifecycle() {

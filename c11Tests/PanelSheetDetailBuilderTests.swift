@@ -98,14 +98,14 @@ final class PanelSheetDetailBuilderTests: XCTestCase {
         func tint(_ kind: String?, _ model: String?, _ label: String? = nil) -> String? {
             PanelSheetDetailBuilder.agentTintHex(terminalKind: kind, model: model, modelLabel: label)
         }
-        XCTAssertEqual(tint("claude-code", "claude-fable-5-1"), "#AF5FFF")
-        XCTAssertEqual(tint("claude-code", "claude-opus-5-5"), "#FFFFFF")
-        XCTAssertEqual(tint("claude-code", nil, "Sonnet 5.5"), "#5AA0FF")
-        XCTAssertEqual(tint("claude-code", "claude-haiku-4-5-20251001"), "#FF80C8")
-        XCTAssertEqual(tint("codex", "gpt-5.5"), "#5FD7D7")
-        XCTAssertEqual(tint("claude-code", nil), "#5FD7D7")
+        XCTAssertEqual(tint("claude-code", "claude-fable-5-1"), "#6C71C4")
+        XCTAssertEqual(tint("claude-code", "claude-opus-5-5"), "#EEE8D5")
+        XCTAssertEqual(tint("claude-code", nil, "Sonnet 5.5"), "#268BD2")
+        XCTAssertEqual(tint("claude-code", "claude-haiku-4-5-20251001"), "#D33682")
+        XCTAssertEqual(tint("codex", "gpt-5.5"), "#2AA198")
+        XCTAssertEqual(tint("claude-code", nil), "#2AA198")
         XCTAssertNil(tint(nil, "claude-opus-5-5"))
-        XCTAssertEqual(PanelSheetDetailBuilder.build(inputs(terminalKind: "claude-code", model: "claude-opus-5-5")).agentTintHex, "#FFFFFF")
+        XCTAssertEqual(PanelSheetDetailBuilder.build(inputs(terminalKind: "claude-code", model: "claude-opus-5-5")).agentTintHex, "#EEE8D5")
         XCTAssertNil(PanelSheetDetailBuilder.build(inputs(panelType: .browser)).agentTintHex)
     }
 
@@ -417,10 +417,10 @@ final class WorkspaceCloseInventoryTests: XCTestCase {
             .init(id: UUID(), title: "Alpha", rows: [
                 row("shell"),
                 row("builder", agentTint: "#FFFFFF", status: .working),
-                row("reviewer", agentTint: "#5AA0FF", status: .waiting),
+                row("reviewer", agentTint: "#268BD2", status: .waiting),
             ]),
             .init(id: UUID(), title: "Beta", rows: [
-                row("planner", agentTint: "#AF5FFF", status: .flagged),
+                row("planner", agentTint: "#6C71C4", status: .flagged),
                 row("tester", agentTint: "#FFFFFF", status: .working),
             ]),
         ])
@@ -443,7 +443,7 @@ final class WorkspaceCloseInventoryTests: XCTestCase {
     }
 
     func testFlaggedInventoryRowKeepsItsNamedColorSnapshot() {
-        let flagged = row("merge issue", flagColorHex: "#FF6B78", status: .flagged)
-        XCTAssertEqual(flagged.flagColorHex, "#FF6B78")
+        let flagged = row("merge issue", flagColorHex: "#DC322F", status: .flagged)
+        XCTAssertEqual(flagged.flagColorHex, "#DC322F")
     }
 }
