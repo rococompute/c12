@@ -36,19 +36,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             && lhs.colorScheme == rhs.colorScheme && lhs.palette == rhs.palette
     }
 
-    static func height(scale: CGFloat = 1) -> CGFloat { 52 * scale }
-
-    private var tint: Color {
-        if summary.flaggedCount > 0 {
-            // Same attention violet as WorkspacePulseMark, including suppressed flags.
-            return Color(nsColor: NSColor(srgbRed: 0x9D / 255, green: 0x8A / 255, blue: 0xD9 / 255, alpha: 1))
-        }
-        if let color = group.color,
-           let tint = WorkspaceColorSettings.displayColor(hex: color, colorScheme: colorScheme) {
-            return tint
-        }
-        return .secondary
-    }
+    static func height(scale: CGFloat = 1) -> CGFloat { 32 * scale }
 
     /// Panels asking for something: flagged plus waiting (c12's title badge).
     private var attentionCount: Int { summary.flaggedCount + summary.waitingCount }
@@ -69,9 +57,8 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     }
 
     var body: some View {
-        // Two fixed rows keep the full-size name useful in a narrow sidebar.
-        // Every attention slot remains present at zero, during hover and at 99+.
-        VStack(spacing: 2 * scale) {
+        // c12: one row; the attention counts live in the title badge.
+        VStack(spacing: 0) {
             HStack(spacing: 5 * scale) {
                 Button { onToggleCollapse(group.id) } label: {
                     Image(systemName: group.isCollapsed ? "chevron.right" : "chevron.down")
@@ -138,19 +125,9 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .accessibilityValue(Text(verbatim: group.name))
                 .help(String(localized: "workspaceGroup.actions", defaultValue: "Group actions"))
             }
-
-            HStack(spacing: 3 * scale) {
-                badge("flag.fill", count: summary.flaggedCount, color: tint,
-                      label: String(localized: "workspaceGroup.flaggedCount", defaultValue: "\(summary.flaggedCount) flagged panels"))
-                badge("hourglass", count: summary.waitingCount, color: BrandColors.accentSwiftUI,
-                      label: String(localized: "workspaceGroup.waitingCount", defaultValue: "\(summary.waitingCount) waiting panels"))
-                Spacer(minLength: 0)
-            }
-            .padding(.leading, 25 * scale)
-            .frame(height: 18 * scale)
         }
         // Narrow single-column sidebars must keep the header's outer gutter;
-        // fixed-width count slots must not widen the entire workspace stack.
+        // the title row must not widen the entire workspace stack.
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .clipped()
         .padding(.horizontal, horizontalPadding)
@@ -194,24 +171,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .onDisappear { editorFocusTarget?.restore() }
             }
         }
-    }
-
-    private func badge(_ symbol: String, count: Int, color: Color, label: String) -> some View {
-        HStack(spacing: 3 * scale) {
-            Image(systemName: symbol)
-                .font(.c12(size: 9 * scale))
-                .frame(width: 12 * scale)
-            Text(verbatim: count > 99
-                 ? String(localized: "workspaceGroup.countOverflow", defaultValue: "99+") : String(count))
-                .font(.c12(size: 10 * scale, weight: .medium))
-                .monospacedDigit()
-                .frame(width: 22 * scale, alignment: .leading)
-        }
-        .foregroundColor(count > 0 ? color : .secondary.opacity(0.65))
-        .frame(width: 37 * scale, height: 18 * scale, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label))
-        .help(label)
     }
 
     @ViewBuilder
