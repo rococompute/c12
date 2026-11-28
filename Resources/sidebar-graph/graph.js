@@ -76,6 +76,13 @@
     if (event.target === svg.node()) fit(250);
   });
 
+  // Edge avoidance waits while groups and workspaces travel to their places,
+  // so they don't snag on other branches' edges on the way (hub-gate.js).
+  var hubGate = c12HubGate(function (d) { return d.kind === "group" || d.kind === "workspace"; })
+    .onopen(function () {
+      // Leave avoidance time to act if the hold used up most of the cooling.
+      if (simulation.alpha() < 0.12) simulation.alpha(0.12);
+    });
   var simulation = d3.forceSimulation()
     .force("link", d3.forceLink().id(function (d) { return d.id; })
       .distance(function (l) { return Math.hypot(l.target.targetX - l.source.targetX, l.target.targetY - l.source.targetY); })
@@ -83,7 +90,7 @@
     .force("charge", d3.forceManyBody().strength(function (d) { return CHARGE[d.kind] * 0.25; }))
     // Room for the node and, roughly, its label under it.
     .force("collide", d3.forceCollide().radius(nodeClearance))
-    .force("edgeAvoidance", c12ForceEdgeAvoidance(d3))
+    .force("edgeAvoidance", c12ForceEdgeAvoidance(d3).scale(hubGate))
     .force("x", d3.forceX(function (d) { return d.targetX; }).strength(0.35))
     .force("y", d3.forceY(function (d) { return d.targetY; }).strength(0.35))
     .alphaDecay(0.035)
@@ -403,6 +410,7 @@
     simulation.nodes(graph.nodes);
     simulation.force("link").links(graph.links);
     simulation.force("edgeAvoidance").links(graph.links);
+    hubGate.hold(graph.nodes);
     resize();
     if (!items.length) {
       fittedOnce = false;
@@ -498,6 +506,8 @@
       .on("end", function (event, d) {
         if (!event.active) simulation.alphaTarget(0);
         d.fx = null; d.fy = null;
+        // A dropped group or workspace returns to its place before edges push.
+        hubGate.hold(simulation.nodes());
       });
   }
 
@@ -568,6 +578,8 @@
       svg.call(zoom.scaleBy, Math.pow(2, -deltaPixels * 0.002), [x, y]);
     },
     lastPayload: function () { return lastPayload; },
+    // Whether edge avoidance waits for groups and workspaces to centre (for tests).
+    edgeAvoidanceHeld: function () { return hubGate.holding(); },
     // Whether shown nodes are moving before new ones appear (for tests).
     staging: function () { return !!staging; },
     // Where a node is drawn, in page pixels (for tests and automation).

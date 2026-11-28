@@ -7,10 +7,14 @@
   "use strict";
 
   var nodes = [], links = [];
+  // Strength from 0 to 1 each tick (hub-gate.js holds it off while hubs move).
+  var gate = function () { return 1; };
   var GAP = 4, MAX_PUSH = 8, STRENGTH = 0.7, EPSILON = 1e-8;
 
   function force() {
     if (!links.length) return;
+    var strength = gate(nodes);
+    if (!(strength > 0)) return;
     var points = new Map();
     var maxRadius = 0;
     nodes.forEach(function (node) {
@@ -65,7 +69,7 @@
 
     points.forEach(function (p) {
       var amount = Math.hypot(p.dx, p.dy);
-      var scale = amount > MAX_PUSH ? MAX_PUSH / amount : 1;
+      var scale = (amount > MAX_PUSH ? MAX_PUSH / amount : 1) * strength;
       if (p.node.fx == null) p.node.vx += p.dx * scale;
       if (p.node.fy == null) p.node.vy += p.dy * scale;
     });
@@ -153,5 +157,9 @@
   force.initialize = function (value) { nodes = value; };
   // Set after forceLink has resolved source/target IDs to node objects.
   force.links = function (value) { links = value; return force; };
+  force.scale = function (value) {
+    gate = typeof value === "function" ? value : function () { return value; };
+    return force;
+  };
   return force;
 });
