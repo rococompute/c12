@@ -44,6 +44,14 @@ enum SidebarGraphFont {
     }
 }
 
+extension Notification.Name {
+    /// Agora added or removed a market (Pantheon) workspace in the window
+    /// whose `WorkspaceManager` is the notification's object. That window's
+    /// graph fits itself again, as a double click on empty space does, once
+    /// the change has been drawn. Other graph updates leave the camera alone.
+    static let sidebarGraphAgoraMarketsChanged = Notification.Name("c12.sidebarGraph.agoraMarketsChanged")
+}
+
 struct SidebarGraphPayload: Encodable, Equatable {
     struct Theme: Encodable, Equatable {
         let ink: String
@@ -98,11 +106,14 @@ struct SidebarGraphPayload: Encodable, Equatable {
 
     let theme: Theme
     let selectedId: String?
+    /// Changes each time Agora adds or removes a market in this window; the
+    /// page fits the graph when it changes.
+    let recenter: Int
     let emptyText: String
     let items: [Item]
 
     @MainActor
-    static func make(manager: WorkspaceManager, colorScheme: ColorScheme) -> SidebarGraphPayload {
+    static func make(manager: WorkspaceManager, colorScheme: ColorScheme, recenter: Int = 0) -> SidebarGraphPayload {
         let workspacesById = Dictionary(manager.workspaces.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         func color(_ hex: String?) -> String? {
             guard let hex, let ns = WorkspaceColorSettings.displayNSColor(hex: hex, colorScheme: colorScheme) else { return nil }
@@ -139,6 +150,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         return SidebarGraphPayload(
             theme: theme,
             selectedId: manager.selectedWorkspaceId?.uuidString,
+            recenter: recenter,
             emptyText: String(localized: "sidebar.graph.empty", defaultValue: "No workspaces"),
             items: items
         )
@@ -188,6 +200,7 @@ final class SidebarGraphModel: ObservableObject {
     private var managerSubscriptions = Set<AnyCancellable>()
     private var workspaceSubscriptions = Set<AnyCancellable>()
     private var rebuildScheduled = false
+    private var recenter = 0
 
     func attach(manager: WorkspaceManager, colorScheme: ColorScheme) {
         self.colorScheme = colorScheme
@@ -205,6 +218,12 @@ final class SidebarGraphModel: ObservableObject {
             .store(in: &managerSubscriptions)
         manager.$workspaceGroups.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         manager.$storedSelectedWorkspaceId.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
+        NotificationCenter.default.publisher(for: .sidebarGraphAgoraMarketsChanged, object: manager)
+            .sink { [weak self] _ in
+                self?.recenter &+= 1
+                self?.scheduleRebuild()
+            }
+            .store(in: &managerSubscriptions)
     }
 
     func setColorScheme(_ scheme: ColorScheme) {
@@ -242,10 +261,11 @@ final class SidebarGraphModel: ObservableObject {
             self.rebuildScheduled = false
             guard let manager = self.manager else { return }
             let scheme = self.colorScheme
+            let recenter = self.recenter
             // Track the @Observable state the payload reads (bonsplit's panes,
             // tabs and focus) and rebuild when any of it changes.
             let next = withObservationTracking {
-                SidebarGraphPayload.make(manager: manager, colorScheme: scheme)
+                SidebarGraphPayload.make(manager: manager, colorScheme: scheme, recenter: recenter)
             } onChange: { [weak self] in
                 DispatchQueue.main.async { self?.scheduleRebuild() }
             }

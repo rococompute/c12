@@ -161,6 +161,7 @@ final class AgoraIntegration {
             bindings.workspaces[key] = workspace.id
             seen.insert(key)
             save()
+            if view.observer.market != nil { marketsChanged(in: owner) }
         }
         // Older versions made a workspace per participant. Retire only untouched
         // observer-only views, after the market's combined view exists. User
@@ -216,11 +217,19 @@ final class AgoraIntegration {
                       bound[workspace.id] != nil || !shown.contains(where: { $0 == nil }) else { continue }
                 manager.closeWorkspace(workspace)
                 guard !manager.workspaces.contains(where: { $0.id == workspace.id }) else { continue }
+                marketsChanged(in: manager)
                 let gone = { (key: String) in markets.contains { key == "market/" + $0 || key.hasPrefix("market/" + $0 + "/") } }
                 bindings.workspaces = bindings.workspaces.filter { !gone($0.key) && $0.value != workspace.id }
                 seen = seen.filter { !gone($0) }
             }
         }
+    }
+
+    /// The window's sidebar graph fits itself again once it shows the change.
+    /// Only markets Agora creates or tears down move the camera; restored
+    /// views, the service view and user edits do not.
+    private func marketsChanged(in manager: WorkspaceManager) {
+        NotificationCenter.default.post(name: .sidebarGraphAgoraMarketsChanged, object: manager)
     }
 
     private func upgradeMarket(_ workspace: Workspace, run: AgoraServiceSnapshot.Run, planPath: String) {

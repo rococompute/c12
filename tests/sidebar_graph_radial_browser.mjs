@@ -31,11 +31,11 @@ try {
   const pane = (id, tabs = 1) => ({ id, surfaces: Array.from({ length: tabs }, (_, i) => ({ id: `${id}-s${i}`, title: `Agent ${i}`, type: 'terminal' })) });
   const ws = (id, panes) => ({ id, kind: 'workspace', title: id, panes });
   const group = members => ({ kind: 'group', id: 'agora', name: 'Agora', members });
-  async function render(items, settle = true, selectedId = null) {
-    await page.evaluate(({ items, settle, selectedId }) => {
-      window.c12Graph.render({ theme: { fontSize: 12 }, items, selectedId });
+  async function render(items, settle = true, selectedId = null, recenter = null) {
+    await page.evaluate(({ items, settle, selectedId, recenter }) => {
+      window.c12Graph.render({ theme: { fontSize: 12 }, items, selectedId, recenter });
       if (settle && items.length) window.c12Graph.settle();
-    }, { items, settle, selectedId });
+    }, { items, settle, selectedId, recenter });
     assert.deepEqual(errors, []);
   }
   async function nodes() {
@@ -170,6 +170,37 @@ try {
     checkGeometry(grown);
   }
   checks.push('a first Pantheon market grows in outside its group, in either member order');
+
+  // Agora adding or removing a market changes payload.recenter: once the
+  // change is drawn and cools, the camera fits as a double click does.
+  // Other updates leave a moved camera where the user put it.
+  const transform = () => page.evaluate(() => {
+    const t = d3.zoomTransform(document.querySelector('svg.graph'));
+    return { k: t.k, x: t.x, y: t.y };
+  });
+  const sameCamera = (a, b, tolerance) => Math.abs(a.k - b.k) < tolerance && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+  await render([]);
+  await render([group([serviceWorkspace]), home], true, null, 0);
+  await page.evaluate(() => window.c12Graph.zoomAt(40, 40, 400));
+  const moved = await transform();
+  await render([group([serviceWorkspace]), { ...home, title: 'home-renamed' }], false, null, 0);
+  await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(() => c12Graph.recentering()), false);
+  assert.ok(sameCamera(await transform(), moved, 1e-9), 'an ordinary update keeps the camera');
+  for (const [items, recenter] of [[[group([serviceWorkspace, pantheonMarket]), home], 1], [[group([serviceWorkspace]), home], 2]]) {
+    await page.evaluate(() => window.c12Graph.zoomAt(40, 40, 400));
+    const before = await transform();
+    await render(items, false, null, recenter);
+    assert.equal(await page.evaluate(() => c12Graph.recentering()), true, 'a market change waits to fit');
+    await page.waitForFunction(() => !c12Graph.recentering(), null, { timeout: 5000 });
+    await page.waitForTimeout(400); // the fit's transition
+    const fitted = await transform();
+    assert.ok(!sameCamera(fitted, before, 1e-3), 'the market change moved the camera');
+    await page.evaluate(() => window.c12Graph.resetCamera());
+    await page.waitForTimeout(400);
+    assert.ok(sameCamera(await transform(), fitted, 0.005), 'the camera fits as a double click does');
+  }
+  checks.push('Agora market creation and removal refit the camera after drawing; other updates do not');
 
   const extraServiceTab = structuredClone(serviceWorkspace);
   extraServiceTab.panes[0].surfaces.push({ id: 'service-notes', title: 'Notes', type: 'terminal' });

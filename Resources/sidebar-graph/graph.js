@@ -15,6 +15,7 @@
 // payload = {
 //   theme: { ink, muted, edge, accent, surface, waiting, fontSize, fontFamilies },
 //   selectedId: "<workspace uuid>" | null,
+//   recenter: n,   // changes when Agora adds or removes a market: fit again
 //   items: [ { kind: "group", id, name, color, members: [{ id, title, color, panes }] }
 //          | { kind: "workspace", id, title, color, panes } ]   // sidebar root order
 // }
@@ -51,6 +52,14 @@
   var staging = null;
   var STAGE_MAX_MS = 900;    // the longest a move holds new nodes back
   var STAGE_MOVE = 12;       // a target shift (graph units) that is a move
+  // A changed payload.recenter (Agora added or removed a market) fits the
+  // graph, as a double click on empty space does, once the change is drawn
+  // and has cooled: { timer } while it waits.
+  var lastRecenter = null;
+  var recentering = null;
+  var RECENTER_ALPHA = 0.05;  // cool enough: what is left barely moves the fit
+  var RECENTER_MAX_MS = 2000; // the longest the fit waits for the layout to cool
+
   var svg = d3.select(container).append("svg").attr("class", "graph");
   var viewport = svg.append("g").attr("class", "viewport");
   var linkLayer = viewport.append("g").attr("class", "links");
@@ -310,6 +319,12 @@
     if (payload.theme) theme = Object.assign({}, theme, payload.theme);
     applyLabelFont();
     var items = payload.items || [];
+    var recenter = payload.recenter == null ? null : payload.recenter;
+    if (recenter !== lastRecenter) {
+      // The first layout is fitted anyway.
+      if (fittedOnce && lastRecenter !== null) recentering = recentering || { timer: null };
+      lastRecenter = recenter;
+    }
     if (staging) {
       if (items.length && !now) { staging.payload = payload; return; }
       staging.timer.stop(); staging = null;
@@ -337,6 +352,26 @@
       return;
     }
     draw(graph, items, 0.3);
+    if (recentering) recenterWhenCool();
+  }
+
+  // Fit once the drawn change has cooled, or after RECENTER_MAX_MS. Fitting
+  // while it still spreads (an early velocity check did) leaves it a few
+  // percent too tight. Later renders reheat the layout, delaying the fit.
+  function recenterWhenCool() {
+    if (!simulation.nodes().length) { cancelRecenter(); return; }
+    if (recentering.timer) return;
+    recentering.timer = d3.timer(function (elapsed) {
+      if (elapsed > RECENTER_MAX_MS || simulation.alpha() < RECENTER_ALPHA) {
+        cancelRecenter();
+        fit(250);
+      }
+    });
+  }
+
+  function cancelRecenter() {
+    if (recentering && recentering.timer) recentering.timer.stop();
+    recentering = null;
   }
 
   // The move is over: draw the newest payload, new nodes and all.
@@ -580,6 +615,8 @@
     lastPayload: function () { return lastPayload; },
     // Whether edge avoidance waits for groups and workspaces to centre (for tests).
     edgeAvoidanceHeld: function () { return hubGate.holding(); },
+    // Whether an Agora market change waits to fit the graph (for tests).
+    recentering: function () { return !!recentering; },
     // Whether shown nodes are moving before new ones appear (for tests).
     staging: function () { return !!staging; },
     // Where a node is drawn, in page pixels (for tests and automation).
