@@ -12,6 +12,10 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     var horizontalPadding: CGFloat = 8
     var colorScheme: ColorScheme = .light
     var palette: [WorkspaceColorEntry] = WorkspaceColorSettings.defaultPalette
+    /// c12: the header is outlined like a terminal pane: an unfocused pane's
+    /// border, or a focused one's while its group holds the selected workspace.
+    var paneBorderColor: NSColor = .separatorColor
+    var focusedPaneBorderColor: NSColor = .controlAccentColor
     let onToggleCollapse: (UUID) -> Void
     let onFocus: (UUID) -> Void
     let onRename: (UUID, String) throws -> Void
@@ -34,6 +38,8 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             && lhs.isActive == rhs.isActive && lhs.scale == rhs.scale
             && lhs.horizontalPadding == rhs.horizontalPadding
             && lhs.colorScheme == rhs.colorScheme && lhs.palette == rhs.palette
+            && lhs.paneBorderColor == rhs.paneBorderColor
+            && lhs.focusedPaneBorderColor == rhs.focusedPaneBorderColor
     }
 
     static func height(scale: CGFloat = 1) -> CGFloat { 32 * scale }
@@ -128,12 +134,15 @@ struct WorkspaceGroupHeaderView: View, Equatable {
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, 4 * scale)
         .frame(height: Self.height(scale: scale))
-        .background(RoundedRectangle(cornerRadius: SidebarCornerRadius.value * scale)
-            .fill(isActive ? Color.accentColor.opacity(colorScheme == .dark ? 0.20 : 0.12) : Color.clear))
-        // Semantic text needs an opaque matching surface even when the sidebar
-        // material or terminal theme behind it remains dark in Light appearance.
-        .background(Color(nsColor: .controlBackgroundColor),
-                    in: RoundedRectangle(cornerRadius: SidebarCornerRadius.value * scale))
+        // c12: no plate or active fill (c11: an opaque control-background
+        // plate, accent-tinted while active); the sidebar's Ghostty
+        // background shows through, as it does behind a terminal pane.
+        .overlay {
+            RoundedRectangle(cornerRadius: SidebarCornerRadius.value * scale, style: .continuous)
+                .strokeBorder(Color(nsColor: isActive ? focusedPaneBorderColor : paneBorderColor),
+                              lineWidth: isActive ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt)
+                .allowsHitTesting(false)
+        }
         .contentShape(Rectangle())
         .contextMenu { menuContent }
         .accessibilityElement(children: .contain)

@@ -9060,6 +9060,8 @@ struct WorkspaceSidebar: View {
         WorkspaceGroupHeaderView(
             group: header.group, summary: header.summary, isActive: header.isActive,
             scale: chromeTokens.multiplier, colorScheme: colorScheme, palette: palette,
+            paneBorderColor: PanelFocusBorder.color(workspace: workspaceManager.selectedWorkspace, focused: false),
+            focusedPaneBorderColor: PanelFocusBorder.color(workspace: workspaceManager.selectedWorkspace, focused: true),
             onToggleCollapse: { id in
                 guard let group = workspaceManager.workspaceGroups.first(where: { $0.id == id }) else { return }
                 try? workspaceManager.setWorkspaceGroupCollapsed(id: id, collapsed: !group.isCollapsed)
@@ -12574,41 +12576,6 @@ private struct WorkspaceRowView: View, Equatable {
         .padding(.top, WorkspacePaneSpacing.gap)
     }
 
-    private var workspacePulseIdentityColor: Color {
-        if let themedRailColor {
-            return Color(nsColor: themedRailColor)
-        }
-        if let resolvedCustomWorkspaceColor {
-            return resolvedCustomWorkspaceColor
-        }
-        return Color(nsColor: NSColor(
-            srgbRed: 0.44,
-            green: 0.51,
-            blue: 0.57,
-            alpha: 1
-        ))
-    }
-
-    private var workspacePulseBaseColor: Color {
-        if let themedBackgroundColor {
-            return Color(nsColor: themedBackgroundColor)
-        }
-        if colorScheme == .light {
-            return Color(nsColor: NSColor(
-                srgbRed: 0.96,
-                green: 0.95,
-                blue: 0.93,
-                alpha: 1
-            ))
-        }
-        return Color(nsColor: NSColor(
-            srgbRed: 0.067,
-            green: 0.075,
-            blue: 0.09,
-            alpha: 1
-        ))
-    }
-
     /// Full-strength workspace identity color for the card outline, or nil
     /// when the workspace has no identity color of its own (those cards stay
     /// on the neutral hairline). Prefers the theme's resolved rail color when
@@ -12652,13 +12619,14 @@ private struct WorkspaceRowView: View, Equatable {
         if let workspaceIdentityOutlineColor {
             return workspaceIdentityOutlineColor
         }
-        return workspacePulseIdentityColor.opacity(0.32)
+        // c12: an unfocused terminal pane's border (c11: identity grey at 32%)
+        return Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: false))
     }
 
     private var workspacePulseBorderLineWidth: CGFloat {
         if isActive { return 2.5 }
         if workspacePulse.waitingCount > 0 { return 1.5 }
-        return workspaceIdentityOutlineColor == nil ? 1 : 2
+        return workspaceIdentityOutlineColor == nil ? PanelFocusBorder.unfocusedThicknessPt : 2
     }
 
     /// Inner ring, inset flush against the outer one. Carries the workspace
@@ -12683,33 +12651,20 @@ private struct WorkspaceRowView: View, Equatable {
         1
     }
 
+    /// c12: a card is drawn like a terminal pane, on the sidebar's own
+    /// (Ghostty) background with no plate, identity glow or sheen of its
+    /// own. Only the theme's opt-in solid-fill indicator style still fills it.
+    private var workspacePulseCardFill: Color {
+        if let themedBackgroundColor {
+            return Color(nsColor: themedBackgroundColor)
+        }
+        return .clear
+    }
+
     @ViewBuilder
     private func workspacePulseCardBackground() -> some View {
         RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
-            .fill(workspacePulseBaseColor)
-            .overlay {
-                RadialGradient(
-                    colors: [
-                        workspacePulseIdentityColor.opacity(colorScheme == .light ? 0.07 : 0.09),
-                        workspacePulseIdentityColor.opacity(0)
-                    ],
-                    center: .topLeading,
-                    startRadius: 0,
-                    endRadius: 180
-                )
-                .clipShape(RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous))
-            }
-            .overlay {
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(colorScheme == .light ? 0.22 : 0.025),
-                        Color.clear
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .clipShape(RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous))
-            }
+            .fill(workspacePulseCardFill)
             .overlay {
                 RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
                     .strokeBorder(
