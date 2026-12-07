@@ -9061,7 +9061,6 @@ struct WorkspaceSidebar: View {
             group: header.group, summary: header.summary, isActive: header.isActive,
             scale: chromeTokens.multiplier, colorScheme: colorScheme, palette: palette,
             paneBorderColor: PanelFocusBorder.color(workspace: workspaceManager.selectedWorkspace, focused: false),
-            focusedPaneBorderColor: PanelFocusBorder.color(workspace: workspaceManager.selectedWorkspace, focused: true),
             onToggleCollapse: { id in
                 guard let group = workspaceManager.workspaceGroups.first(where: { $0.id == id }) else { return }
                 try? workspaceManager.setWorkspaceGroupCollapsed(id: id, collapsed: !group.isCollapsed)

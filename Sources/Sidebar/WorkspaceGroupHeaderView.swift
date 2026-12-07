@@ -14,10 +14,9 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     var palette: [WorkspaceColorEntry] = WorkspaceColorSettings.defaultPalette
     /// c12: the header is outlined like a terminal pane: an unfocused pane's
     /// border, or, while its group holds the selected workspace, the group's
-    /// own colour at a focused pane's thickness (a focused pane's border when
-    /// the group has no colour).
+    /// own colour at a focused pane's thickness (the selected card's white
+    /// ring when the group has no colour).
     var paneBorderColor: NSColor = .separatorColor
-    var focusedPaneBorderColor: NSColor = .controlAccentColor
     let onToggleCollapse: (UUID) -> Void
     let onFocus: (UUID) -> Void
     let onRename: (UUID, String) throws -> Void
@@ -41,7 +40,6 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             && lhs.horizontalPadding == rhs.horizontalPadding
             && lhs.colorScheme == rhs.colorScheme && lhs.palette == rhs.palette
             && lhs.paneBorderColor == rhs.paneBorderColor
-            && lhs.focusedPaneBorderColor == rhs.focusedPaneBorderColor
     }
 
     static func height(scale: CGFloat = 1) -> CGFloat { 32 * scale }
@@ -54,7 +52,11 @@ struct WorkspaceGroupHeaderView: View, Equatable {
            let color = WorkspaceColorSettings.displayColor(hex: hex, colorScheme: colorScheme) {
             return color
         }
-        return Color(nsColor: focusedPaneBorderColor)
+        // No group colour: the white ring of a selected workspace card
+        // (near-black on light), not the workspace's indicator blue.
+        return colorScheme == .light
+            ? BrandColors.blackSwiftUI.opacity(0.92)
+            : BrandColors.whiteSwiftUI
     }
 
     /// Panels asking for something: flagged plus waiting (c12's title badge).
