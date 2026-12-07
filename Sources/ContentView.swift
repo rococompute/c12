@@ -9118,7 +9118,8 @@ struct WorkspaceSidebar: View {
     }
 
     /// Drop target for a panel dragged out of a panel strip: the card under
-    /// the cursor turns gold, and releasing moves the panel into that
+    /// the cursor takes the pane drop-zone highlight (the accent blue, a 25%
+    /// fill and a 2 pt border), and releasing moves the panel into that
     /// workspace's focused area. The operator stays where they are, so several
     /// panels can be moved in a row.
     private func panelDropOverlay(rowAnchors: [UUID: Anchor<CGRect>]) -> some View {
@@ -9131,10 +9132,10 @@ struct WorkspaceSidebar: View {
                     // gap in the list, half a gap per side in the tile grid.
                     let card = row.frame.insetBy(dx: compact ? WorkspacePaneSpacing.gap / 2 : WorkspacePaneSpacing.gap, dy: 0)
                     RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
-                        .fill(BrandColors.goldSwiftUI.opacity(0.16))
+                        .fill(BrandColors.accentSwiftUI.opacity(0.25))
                         .overlay(
                             RoundedRectangle(cornerRadius: SidebarCornerRadius.value, style: .continuous)
-                                .strokeBorder(BrandColors.goldSwiftUI, lineWidth: 2)
+                                .strokeBorder(BrandColors.accentSwiftUI, lineWidth: 2)
                         )
                         .frame(width: card.width, height: card.height)
                         .position(x: card.midX, y: card.midY)
