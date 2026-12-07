@@ -38574,6 +38574,30 @@
         "ru": {"stringUnit": {"state": "translated", "value": "Выполнено задач: %d из %d"}}
       }
     },
+    "markdown.reader.outline.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Hide"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "隠す"}},
+        "uk": {"stringUnit": {"state": "translated", "value": "Сховати"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "숨기기"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "隐藏"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "隱藏"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Скрыть"}}
+      }
+    },
+    "markdown.reader.outline.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Show"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "表示"}},
+        "uk": {"stringUnit": {"state": "translated", "value": "Показати"}},
+        "ko": {"stringUnit": {"state": "translated", "value": "표시"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "显示"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "顯示"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Показать"}}
+      }
+    },
     "markdown.reader.outline.title": {
       "extractionState": "manual",
       "localizations": {

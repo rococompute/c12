@@ -495,21 +495,27 @@ Visible body.
   assert.equal(outlineTransport.stateMessagesKeepTreePageLocal,true,'a coalesced state message transferred the outline tree');
   scenario('page keeps its heading tree local and bridge state sends only open, docked, and choice');
   const outlineAnchor=()=>page.locator('#c11md-h-section-30').evaluate(x=>{const r=document.createRange();r.selectNodeContents(x.lastChild);const b=r.getBoundingClientRect();return {x:b.left,y:b.top};});
-  const assertOutlineAnchor=(before,after,phase)=>{
-    assert.ok(Math.abs(before.x-after.x)<1,`${phase} moved the text anchor horizontally ${before.x} -> ${after.x}`);
-    assert.ok(Math.abs(before.y-after.y)<1,`${phase} moved the text anchor vertically ${before.y} -> ${after.y}`);
-  };
+  const waitForOutlineSlide=()=>page.evaluate(()=>Promise.all(
+    ['layout','outlinePanel'].flatMap(id=>document.getElementById(id).getAnimations())
+      .map(animation=>animation.finished.catch(()=>{}))));
   for(const mode of [{name:'overlay',width:low},{name:'docked',width:high}]) {
-    await resizeAndReadDocked(mode.width);await settings({outlineOpen:false});
+    await resizeAndReadDocked(mode.width);await settings({outlineOpen:false});await waitForOutlineSlide();
     const before=await outlineAnchor();
-    await settings({outlineOpen:true});const opened=await outlineAnchor();
-    assertOutlineAnchor(before,opened,`${mode.name} outline open`);
-    assert.equal(await page.evaluate(()=>c11md.visible().outline.docked),mode.name==='docked');
-    if(mode.name==='docked')assert.equal(await page.locator('#layout').evaluate(x=>parseFloat(getComputedStyle(x).paddingLeft)>0),true,'closed dock gutter was not reserved');
-    await settings({outlineOpen:false});const closed=await outlineAnchor();
-    assertOutlineAnchor(before,closed,`${mode.name} outline close`);
+    const centered=await page.locator('#col').evaluate(col=>{
+      const parent=col.parentElement.getBoundingClientRect(),rect=col.getBoundingClientRect();
+      return Math.abs((rect.left-parent.left)-(parent.right-rect.right))<2;
+    });
+    assert.ok(centered,'closed outline should center the reading column');
+    await settings({outlineOpen:true});await waitForOutlineSlide();
+    const opened=await outlineAnchor();
+    assert.ok(Math.abs(before.y-opened.y)<1,'opening moved the vertical reading anchor');
+    if(mode.name==='docked')assert.ok(opened.x>before.x+100,'opening the dock should shift the column right');
+    else assert.ok(Math.abs(before.x-opened.x)<1,'opening an overlay should leave the text in place');
+    await settings({outlineOpen:false});await waitForOutlineSlide();
+    const closed=await outlineAnchor();
+    assert.ok(Math.abs(before.x-closed.x)<1 && Math.abs(before.y-closed.y)<1,'closing should restore the centered anchor');
   }
-  scenario('outline flips between overlay and docked at the exact adjacent-width threshold; open and close preserve the reading anchor in both modes');
+  scenario('outline docks at the effective-width threshold and recenters the column when closed');
   // A width change and a late image load both reflow before their observers run.
   // The anchor has to come from the scroll frame that preceded that reflow.
   const sectionTop=()=>page.locator('#c11md-h-section-30').evaluate(node=>{

@@ -1052,6 +1052,7 @@ function applyTheme() {
   surface.dataset.mode=S.mode;
   $('#diagramClose').textContent=S.strings.close;
 }
+let columnSlide;
 function layoutAll() {
   const width=surface.clientWidth, effective=width/S.scale;
   S.size=effective<620?'narrow':effective<1000?'medium':'wide';surface.dataset.size=S.size;surface.dataset.tight=effective<430?'1':'0';
@@ -1062,14 +1063,16 @@ function layoutAll() {
   layout.classList.toggle('with-sn',margin);
   const panel=272*S.scale, gap=28*S.scale, right=32*S.scale;
   S.docked=width>=panel+gap+measure+(margin?222*S.scale:0)+right;
-  surface.dataset.outlineDocked=S.docked?'1':'0';
-  S.outlineOpen=S.outlineChoice==='auto'?S.docked:S.outlineChoice;
-  // Reserve the dock regardless of visibility; closing the outline never shifts text.
-  const dockGutter=S.docked?(panel+gap)+'px':'';
+  const open=S.outlineChoice==='auto'?S.docked:S.outlineChoice;
+  const slide=open!==S.outlineOpen && S.docked && S.mode!=='source' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const previousLeft=slide?col.getBoundingClientRect().left:0;
+  if(open!==S.outlineOpen)columnSlide?.cancel();
+  S.outlineOpen=open;
+  const dockVisible=S.docked&&open;
+  surface.dataset.outlineDocked=dockVisible?'1':'0';
+  const dockGutter=dockVisible?(panel+gap)+'px':'';
   layout.style.paddingLeft=dockGutter;
-  // Source mode keeps the dock gutter only while the outline is open. A closed
-  // outline would otherwise leave the reserved reading gutter as a left indent.
-  srcScroller.style.paddingLeft=(S.docked&&S.outlineOpen)?dockGutter:'';
+  srcScroller.style.paddingLeft=dockGutter;
   layout.style.paddingRight='';
   updateOutlineVisibility();
   const colR=col.getBoundingClientRect(), layR=layout.getBoundingClientRect();
@@ -1084,6 +1087,10 @@ function layoutAll() {
     const sc=wrap.querySelector('.tscroll');wrap.classList.toggle('scrolls',sc.scrollWidth>sc.clientWidth+1);
   }
   placeNotes();
+  if(slide && previousLeft!==colR.left) {
+    columnSlide=layout.animate([{transform:`translateX(${previousLeft-colR.left}px)`},{transform:'none'}],
+      {duration:180,easing:'ease-out'});
+  }
   findTickMetrics='';renderFindTicks();
   invalidateLineMetrics();
 }
@@ -1726,7 +1733,7 @@ document.addEventListener('keydown',e=>{
   if(S.findOpen) {closeFind();e.preventDefault();return;}
   if(outlineFilter.value) {outlineFilter.value='';renderOutlineList();outlineFilter.focus({preventScroll:true});e.preventDefault();return;}
   if(S.outlineOpen) {
-    S.outlineChoice=false;S.outlineOpen=false;updateOutlineVisibility();publish();
+    hold(()=>{S.outlineChoice=false;});
     post({type:'outlineDismiss'});e.preventDefault();
     return;
   }

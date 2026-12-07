@@ -417,7 +417,9 @@ private struct MarkdownReaderToolbar: View {
                 Image(c12Symbol: "sidebar.left")
                     .font(.c12(size: 13, weight: .medium))
                 if showLabel {
-                    Text(String(localized: "markdown.reader.outline.title", defaultValue: "Outline"))
+                    Text(outlineOpen
+                        ? String(localized: "markdown.reader.outline.hide", defaultValue: "Hide")
+                        : String(localized: "markdown.reader.outline.show", defaultValue: "Show"))
                         .font(.c12(size: 11, design: .monospaced))
                 }
             }
