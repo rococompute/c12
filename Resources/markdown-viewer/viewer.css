@@ -373,8 +373,8 @@ body { display:block; background:var(--paper); }
 .diagram-err pre { white-space:pre-wrap; overflow-wrap:anywhere; }
 .katex-display { overflow-x:auto; overflow-y:hidden; }
 .h-anchor { border:0; background:none; cursor:pointer; padding:0; }
-.section-flash { animation:section-flash 2.6s ease-out; }
-@keyframes section-flash { 10%,55% { background:color-mix(in srgb, var(--outline-accent) 25%, transparent); } 100% { background:transparent; } }
+.section-flash { background-clip:content-box; animation:section-flash 2.6s ease-out; }
+@keyframes section-flash { 10%,55% { background-color:color-mix(in srgb, var(--outline-accent) 25%, transparent); } 100% { background-color:transparent; } }
 #diagramOverlay { position:absolute; inset:0; z-index:80; background:var(--paper); display:flex; flex-direction:column; }
 #diagramOverlay[hidden], .fnpop[hidden] { display:none; }
 .diagram-tools { height:38px; flex:none; display:flex; gap:8px; align-items:center; padding:0 12px; border-bottom:1px solid var(--rule); }
