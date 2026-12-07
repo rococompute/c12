@@ -177,7 +177,7 @@ struct CreateWorkspaceSheet: View {
                 content.fixedSize(horizontal: false, vertical: true)
             }
         }
-        .background(NewWorkspacePalette.background)
+        .background(WorkspaceChromePalette.background)
         .environment(\.colorScheme, .dark)
         .background(
             PickerKeyMonitor(
@@ -273,7 +273,7 @@ struct CreateWorkspaceSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
             Text(String(localized: "createWorkspace.title", defaultValue: "New Workspace"))
                 .font(.c12(size: 18, weight: .semibold))
-                .foregroundStyle(NewWorkspacePalette.text)
+                .foregroundStyle(WorkspaceChromePalette.text)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(String(
@@ -281,7 +281,7 @@ struct CreateWorkspaceSheet: View {
                 defaultValue: "Pick a working directory and a blueprint to start from."
             ))
             .font(.c12(size: 12))
-            .foregroundStyle(NewWorkspacePalette.text.opacity(0.66))
+            .foregroundStyle(WorkspaceChromePalette.text.opacity(0.66))
             .lineLimit(1)
         }
     }
@@ -298,7 +298,7 @@ struct CreateWorkspaceSheet: View {
                         defaultValue: "Base directory for your new workspace"
                     ))
                     .font(.c12(size: 13, weight: .semibold))
-                    .foregroundStyle(NewWorkspacePalette.text)
+                    .foregroundStyle(WorkspaceChromePalette.text)
                     .lineLimit(1)
 
                     HStack(spacing: 8) {
@@ -324,13 +324,13 @@ struct CreateWorkspaceSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(String(localized: "createWorkspace.name", defaultValue: "Workspace name"))
                         .font(.c12(size: 13, weight: .semibold))
-                        .foregroundStyle(NewWorkspacePalette.text)
+                        .foregroundStyle(WorkspaceChromePalette.text)
                         .lineLimit(1)
                     TextField(
                         "",
                         text: $workspaceName,
                         prompt: Text(defaultWorkspaceName)
-                            .foregroundStyle(NewWorkspacePalette.text.opacity(0.4))
+                            .foregroundStyle(WorkspaceChromePalette.text.opacity(0.4))
                     )
                     .textFieldStyle(.roundedBorder)
                     .font(.c12(size: 12))
@@ -354,7 +354,7 @@ struct CreateWorkspaceSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 LinearGradient(
-                    colors: [NewWorkspacePalette.text.opacity(0.02), .clear],
+                    colors: [WorkspaceChromePalette.text.opacity(0.02), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -371,27 +371,27 @@ struct CreateWorkspaceSheet: View {
         }
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .fill(NewWorkspacePalette.raised)
+                .fill(WorkspaceChromePalette.raised)
         )
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .overlay(
             RoundedRectangle(cornerRadius: 8)
                 .stroke(
-                    isDropTargeted ? NewWorkspacePalette.accent : NewWorkspacePalette.rule,
+                    isDropTargeted ? WorkspaceChromePalette.accent : WorkspaceChromePalette.rule,
                     lineWidth: 1
                 )
         )
         .overlay {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(NewWorkspacePalette.background.opacity(0.78))
+                    .fill(WorkspaceChromePalette.background.opacity(0.78))
                     .overlay(
                         Text(String(
                             localized: "createWorkspace.dropTarget",
                             defaultValue: "Drop folder to set base directory"
                         ))
                         .font(.c12(size: 13, weight: .semibold))
-                        .foregroundStyle(NewWorkspacePalette.accent)
+                        .foregroundStyle(WorkspaceChromePalette.accent)
                     )
                     .allowsHitTesting(false)
             }
@@ -409,7 +409,7 @@ struct CreateWorkspaceSheet: View {
                 Text(String(localized: "createWorkspace.pins.caption", defaultValue: "PINNED"))
                     .font(.c12(size: 10, weight: .semibold))
                     .tracking(0.8)
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.45))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.45))
                 Spacer()
                 if !pins.isEmpty {
                     Text(String(
@@ -417,7 +417,7 @@ struct CreateWorkspaceSheet: View {
                         defaultValue: "Drag to reorder · ⌘1–⌘9 opens"
                     ))
                     .font(.c12(size: 10.5))
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.32))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.32))
                 }
             }
             .padding(.trailing, 14)
@@ -432,12 +432,12 @@ struct CreateWorkspaceSheet: View {
                     ))
                     .font(.c12(size: 11))
                 }
-                .foregroundStyle(NewWorkspacePalette.text.opacity(0.4))
+                .foregroundStyle(WorkspaceChromePalette.text.opacity(0.4))
                 .frame(maxWidth: .infinity)
                 .frame(height: PinTileView.height - 26)
                 .overlay(
                     RoundedRectangle(cornerRadius: 9)
-                        .stroke(NewWorkspacePalette.rule, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        .stroke(WorkspaceChromePalette.rule, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 )
                 .padding(.trailing, 14)
             } else {
@@ -448,9 +448,9 @@ struct CreateWorkspaceSheet: View {
         .padding(.bottom, 10)
         .padding(.leading, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NewWorkspacePalette.background.opacity(0.25))
+        .background(WorkspaceChromePalette.background.opacity(0.25))
         .overlay(alignment: .top) {
-            Rectangle().fill(NewWorkspacePalette.rule).frame(height: 1)
+            Rectangle().fill(WorkspaceChromePalette.rule).frame(height: 1)
         }
     }
 
@@ -530,7 +530,7 @@ struct CreateWorkspaceSheet: View {
                 } else if isPathMode {
                     Text(String(localized: "createWorkspace.search.pathMode", defaultValue: "path"))
                         .font(.c12(size: 10.5))
-                        .foregroundStyle(NewWorkspacePalette.accent)
+                        .foregroundStyle(WorkspaceChromePalette.accent)
                 } else {
                     Text(String(
                         format: String(localized: "createWorkspace.search.count", defaultValue: "%d of %d"),
@@ -538,7 +538,7 @@ struct CreateWorkspaceSheet: View {
                         recentsState.entries.count
                     ))
                     .font(.c12(size: 10.5).monospacedDigit())
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.55))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.55))
                 }
             }
             .frame(width: 64, alignment: .trailing)
@@ -557,11 +557,11 @@ struct CreateWorkspaceSheet: View {
                 .frame(width: 112, height: 26)
                 .background(
                     RoundedRectangle(cornerRadius: 5)
-                        .fill(NewWorkspacePalette.raisedStrong)
+                        .fill(WorkspaceChromePalette.raisedStrong)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 5)
-                        .stroke(NewWorkspacePalette.rule, lineWidth: 0.5)
+                        .stroke(WorkspaceChromePalette.rule, lineWidth: 0.5)
                 )
                 .opacity(trimmedQuery.isEmpty ? 1 : 0.4)
             }
@@ -576,9 +576,9 @@ struct CreateWorkspaceSheet: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
-        .background(NewWorkspacePalette.background.opacity(0.25))
+        .background(WorkspaceChromePalette.background.opacity(0.25))
         .overlay(alignment: .top) {
-            Rectangle().fill(NewWorkspacePalette.rule).frame(height: 1)
+            Rectangle().fill(WorkspaceChromePalette.rule).frame(height: 1)
         }
     }
 
@@ -603,7 +603,7 @@ struct CreateWorkspaceSheet: View {
                     .opacity(0.7)
                 }
                 .font(.c12(size: 12))
-                .foregroundStyle(NewWorkspacePalette.text.opacity(0.5))
+                .foregroundStyle(WorkspaceChromePalette.text.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -637,7 +637,7 @@ struct CreateWorkspaceSheet: View {
         }
         .frame(height: height)
         .overlay(alignment: .top) {
-            Rectangle().fill(NewWorkspacePalette.rule).frame(height: 1)
+            Rectangle().fill(WorkspaceChromePalette.rule).frame(height: 1)
         }
     }
 
@@ -649,12 +649,12 @@ struct CreateWorkspaceSheet: View {
                     RecentsPath.lastComponent(checkingPath)
                 ))
                 .font(.c12(size: 11))
-                .foregroundStyle(NewWorkspacePalette.accent)
+                .foregroundStyle(WorkspaceChromePalette.accent)
                 .lineLimit(1)
             } else if let notice {
                 Text(notice)
                     .font(.c12(size: 11))
-                    .foregroundStyle(NewWorkspacePalette.accent)
+                    .foregroundStyle(WorkspaceChromePalette.accent)
                     .lineLimit(1)
             } else if isPathMode {
                 kbdGlyph("⇥")
@@ -683,17 +683,17 @@ struct CreateWorkspaceSheet: View {
             Spacer(minLength: 0)
         }
         .font(.c12(size: 11))
-        .foregroundStyle(NewWorkspacePalette.text.opacity(0.45))
+        .foregroundStyle(WorkspaceChromePalette.text.opacity(0.45))
         .padding(.horizontal, 14)
         .frame(height: 30)
-        .background(NewWorkspacePalette.background.opacity(0.25))
+        .background(WorkspaceChromePalette.background.opacity(0.25))
         .overlay(alignment: .top) {
-            Rectangle().fill(NewWorkspacePalette.rule).frame(height: 1)
+            Rectangle().fill(WorkspaceChromePalette.rule).frame(height: 1)
         }
     }
 
     private var dotSeparator: some View {
-        Text("·").foregroundStyle(NewWorkspacePalette.text.opacity(0.3))
+        Text("·").foregroundStyle(WorkspaceChromePalette.text.opacity(0.3))
     }
 
     private var recentsEmptyState: some View {
@@ -701,12 +701,12 @@ struct CreateWorkspaceSheet: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 6)
                     .stroke(
-                        NewWorkspacePalette.text.opacity(0.30),
+                        WorkspaceChromePalette.text.opacity(0.30),
                         style: StrokeStyle(lineWidth: 1, dash: [3, 2])
                     )
                 Image(c12Symbol: "plus")
                     .font(.c12(size: 16, weight: .semibold))
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.45))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.45))
             }
             .frame(width: 38, height: 38)
             Text(String(
@@ -714,18 +714,18 @@ struct CreateWorkspaceSheet: View {
                 defaultValue: "No recent directories yet"
             ))
             .font(.c12(size: 13, weight: .medium))
-            .foregroundStyle(NewWorkspacePalette.text)
+            .foregroundStyle(WorkspaceChromePalette.text)
             Text(String(
                 localized: "createWorkspace.recents.empty.hint",
                 defaultValue: "Pick a directory above, browse to one, or drag a folder here."
             ))
             .font(.c12(size: 11))
-            .foregroundStyle(NewWorkspacePalette.text.opacity(0.55))
+            .foregroundStyle(WorkspaceChromePalette.text.opacity(0.55))
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)
         .overlay(alignment: .top) {
-            Rectangle().fill(NewWorkspacePalette.rule).frame(height: 1)
+            Rectangle().fill(WorkspaceChromePalette.rule).frame(height: 1)
         }
     }
 
@@ -733,16 +733,16 @@ struct CreateWorkspaceSheet: View {
     private func kbdGlyph(_ text: String) -> some View {
         Text(text)
             .font(.c12(size: 10, weight: .semibold, design: .monospaced))
-            .foregroundStyle(NewWorkspacePalette.text.opacity(0.78))
+            .foregroundStyle(WorkspaceChromePalette.text.opacity(0.78))
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
             .background(
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(NewWorkspacePalette.raisedStrong)
+                    .fill(WorkspaceChromePalette.raisedStrong)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 3)
-                    .stroke(NewWorkspacePalette.rule, lineWidth: 0.5)
+                    .stroke(WorkspaceChromePalette.rule, lineWidth: 0.5)
             )
     }
 
@@ -1082,7 +1082,7 @@ struct CreateWorkspaceSheet: View {
             HStack(spacing: 8) {
                 Text(String(localized: "createWorkspace.layouts", defaultValue: "Layouts"))
                     .font(.c12(size: 13, weight: .semibold))
-                    .foregroundStyle(NewWorkspacePalette.text)
+                    .foregroundStyle(WorkspaceChromePalette.text)
                 Spacer()
             }
 
@@ -1107,7 +1107,7 @@ struct CreateWorkspaceSheet: View {
                     ))
                     .font(.c12(size: 11))
                 }
-                .foregroundStyle(NewWorkspacePalette.text.opacity(0.45))
+                .foregroundStyle(WorkspaceChromePalette.text.opacity(0.45))
                 Spacer()
                 legendBadge("A", String(localized: "createWorkspace.legend.agent", defaultValue: "agent"))
                 legendBadge("T", String(localized: "createWorkspace.legend.terminal", defaultValue: "terminal"))
@@ -1118,7 +1118,7 @@ struct CreateWorkspaceSheet: View {
             if let loadFailureMessage {
                 Text(loadFailureMessage)
                     .font(.c12(size: 10))
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.5))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.5))
             }
         }
     }
@@ -1128,20 +1128,20 @@ struct CreateWorkspaceSheet: View {
         HStack(spacing: 4) {
             Text(letter)
                 .font(.c12(size: 10, weight: .semibold, design: .monospaced))
-                .foregroundStyle(NewWorkspacePalette.text.opacity(0.85))
+                .foregroundStyle(WorkspaceChromePalette.text.opacity(0.85))
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1)
                 .background(
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(NewWorkspacePalette.raisedStrong)
+                        .fill(WorkspaceChromePalette.raisedStrong)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 3)
-                        .stroke(NewWorkspacePalette.rule, lineWidth: 0.5)
+                        .stroke(WorkspaceChromePalette.rule, lineWidth: 0.5)
                 )
             Text(word)
                 .font(.c12(size: 10, design: .monospaced))
-                .foregroundStyle(NewWorkspacePalette.text.opacity(0.5))
+                .foregroundStyle(WorkspaceChromePalette.text.opacity(0.5))
         }
     }
 
@@ -1160,7 +1160,7 @@ struct CreateWorkspaceSheet: View {
             }
             Text(entry.label)
                 .font(.c12(size: 12, weight: .semibold))
-                .foregroundStyle(NewWorkspacePalette.text)
+                .foregroundStyle(WorkspaceChromePalette.text)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
@@ -1170,12 +1170,12 @@ struct CreateWorkspaceSheet: View {
         .frame(width: 96, height: 96)
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(isSelected ? NewWorkspacePalette.accentFaint : NewWorkspacePalette.raised)
+                .fill(isSelected ? WorkspaceChromePalette.accentFaint : WorkspaceChromePalette.raised)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10)
                 .stroke(
-                    isSelected ? NewWorkspacePalette.accent : NewWorkspacePalette.rule,
+                    isSelected ? WorkspaceChromePalette.accent : WorkspaceChromePalette.rule,
                     lineWidth: isSelected ? 1.5 : 0.5
                 )
         )
@@ -1213,7 +1213,7 @@ struct CreateWorkspaceSheet: View {
                     defaultValue: "Launch your default coding agent in the first area"
                 ))
                 .font(.c12(size: 11))
-                .foregroundStyle(NewWorkspacePalette.text.opacity(0.75))
+                .foregroundStyle(WorkspaceChromePalette.text.opacity(0.75))
             }
             .toggleStyle(.checkbox)
             Spacer()
@@ -1361,7 +1361,7 @@ struct NewWorkspaceCTAButtonStyle: ButtonStyle {
         configuration.label
             .font(.c12(size: 13, weight: .semibold))
             .foregroundStyle(
-                isEnabled ? NewWorkspacePalette.ink : NewWorkspacePalette.text.opacity(0.35)
+                isEnabled ? WorkspaceChromePalette.ink : WorkspaceChromePalette.text.opacity(0.35)
             )
             .padding(.horizontal, 26)
             .padding(.vertical, 10)
@@ -1369,14 +1369,14 @@ struct NewWorkspaceCTAButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(
                         isEnabled
-                        ? NewWorkspacePalette.accent.opacity(configuration.isPressed ? 0.82 : 1.0)
-                        : NewWorkspacePalette.raisedStrong
+                        ? WorkspaceChromePalette.accent.opacity(configuration.isPressed ? 0.82 : 1.0)
+                        : WorkspaceChromePalette.raisedStrong
                     )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .stroke(
-                        isEnabled ? NewWorkspacePalette.accent : NewWorkspacePalette.rule,
+                        isEnabled ? WorkspaceChromePalette.accent : WorkspaceChromePalette.rule,
                         lineWidth: isEnabled ? 0.75 : 1
                     )
             )
@@ -1508,14 +1508,14 @@ private struct LetterCellIcon: View {
     let topology: LetterTopology
 
     var body: some View {
-        let stroke = NewWorkspacePalette.text.opacity(0.55)
+        let stroke = WorkspaceChromePalette.text.opacity(0.55)
         VStack(spacing: 1) {
             ForEach(Array(topology.rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 1) {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, letter in
                         ZStack {
                             Rectangle()
-                                .fill(NewWorkspacePalette.raised)
+                                .fill(WorkspaceChromePalette.raised)
                             Text(letter)
                                 .font(.c12(size: 9, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(stroke)
@@ -1539,7 +1539,7 @@ private struct OutlineShapeIcon: View {
     let shape: BlueprintShape
 
     var body: some View {
-        let stroke = NewWorkspacePalette.text.opacity(0.55)
+        let stroke = WorkspaceChromePalette.text.opacity(0.55)
         GeometryReader { geo in
             ZStack {
                 RoundedRectangle(cornerRadius: 3)
@@ -1559,14 +1559,15 @@ extension BrandColors {
     static var surface3SwiftUI:  Color { Color(red: 0.175, green: 0.175, blue: 0.196) }
 }
 
-// MARK: - New Workspace palette
+// MARK: - Workspace chrome palette
 
-/// c12: the New Workspace window's colours, taken from the workspace chrome
-/// (the stage11 theme on Solarized) rather than c11's brand black and gold.
-/// c11's gold becomes the highlight blue, as everywhere else in c12; the
-/// shared `GoldCTAButtonStyle` and surface shims stay as they are for the
-/// agent-config editor in Settings.
-enum NewWorkspacePalette {
+/// c12: colours for windows that should look like the workspace chrome (the
+/// stage11 theme on Solarized) rather than c11's brand black and gold: the
+/// New Workspace window and the text-input card (Rename Workspace, Rename
+/// Panel, custom colour). c11's gold becomes the highlight blue, as
+/// everywhere else in c12; the shared `GoldCTAButtonStyle` and surface shims
+/// stay as they are for the agent-config editor in Settings.
+enum WorkspaceChromePalette {
     /// The workspace background (stage11 void; c11: #0a0a0a).
     static let background = rgb(0x24, 0x27, 0x2D)
     /// Workspace text, Solarized base1 (c11: #e8e8e8).

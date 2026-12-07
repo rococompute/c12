@@ -234,7 +234,7 @@ enum PickerText {
         while idx < attributed.endIndex {
             let next = attributed.index(afterCharacter: idx)
             if hits.contains(pos) {
-                attributed[idx..<next].foregroundColor = NewWorkspacePalette.accent
+                attributed[idx..<next].foregroundColor = WorkspaceChromePalette.accent
                 attributed[idx..<next].font = emphasis
             } else {
                 attributed[idx..<next].foregroundColor = base
@@ -317,9 +317,9 @@ extension View {
 struct OpenDot: View {
     var body: some View {
         Circle()
-            .fill(NewWorkspacePalette.green)
+            .fill(WorkspaceChromePalette.green)
             .frame(width: 6, height: 6)
-            .overlay(Circle().stroke(NewWorkspacePalette.green.opacity(0.25), lineWidth: 2))
+            .overlay(Circle().stroke(WorkspaceChromePalette.green.opacity(0.25), lineWidth: 2))
     }
 }
 
@@ -379,13 +379,13 @@ struct RecentRowView: View {
 
                 Text(timeColumnText)
                     .font(.c12(size: 11).monospacedDigit())
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(isMissing ? 0.7 : 0.55))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(isMissing ? 0.7 : 0.55))
                     .lineLimit(1)
                     .frame(width: 62, alignment: .trailing)
 
                 Text(showsHistory ? "×\(recent.openCount)" : "")
                     .font(.c12(size: 10.5).monospacedDigit())
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.35))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.35))
                     .lineLimit(1)
                     .frame(width: 38, alignment: .trailing)
                     .help(recent.openCount == 1
@@ -396,7 +396,7 @@ struct RecentRowView: View {
                           ))
             }
             .opacity(isMissing ? 0.45 : 1)
-            .strikethrough(isMissing, color: NewWorkspacePalette.text.opacity(0.5))
+            .strikethrough(isMissing, color: WorkspaceChromePalette.text.opacity(0.5))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text(accessibilityLabel))
@@ -411,8 +411,8 @@ struct RecentRowView: View {
             Image(c12Symbol: recent.pinned ? "star.fill" : "star")
                 .font(.c12(size: 12))
                 .foregroundStyle(recent.pinned
-                                 ? NewWorkspacePalette.accent
-                                 : NewWorkspacePalette.text.opacity((hovering || isSelected) ? 0.55 : 0))
+                                 ? WorkspaceChromePalette.accent
+                                 : WorkspaceChromePalette.text.opacity((hovering || isSelected) ? 0.55 : 0))
                 .frame(width: 22, height: 22)
                 .contentShape(Rectangle())
                 .onHover { overControl = $0 }
@@ -439,11 +439,11 @@ struct RecentRowView: View {
         .background(Rectangle().fill(rowBackground))
         .overlay(alignment: .leading) {
             if isSelected {
-                Rectangle().fill(NewWorkspacePalette.accent).frame(width: 2)
+                Rectangle().fill(WorkspaceChromePalette.accent).frame(width: 2)
             }
         }
         .overlay(alignment: .bottom) {
-            Rectangle().fill(NewWorkspacePalette.rule.opacity(0.7)).frame(height: 0.5)
+            Rectangle().fill(WorkspaceChromePalette.rule.opacity(0.7)).frame(height: 0.5)
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
@@ -470,9 +470,9 @@ struct RecentRowView: View {
     }
 
     private var rowBackground: Color {
-        if isFlashing { return NewWorkspacePalette.red.opacity(0.30) }
-        if isSelected { return NewWorkspacePalette.accentFaint }
-        if hovering { return NewWorkspacePalette.text.opacity(0.035) }
+        if isFlashing { return WorkspaceChromePalette.red.opacity(0.30) }
+        if isSelected { return WorkspaceChromePalette.accentFaint }
+        if hovering { return WorkspaceChromePalette.text.opacity(0.035) }
         return .clear
     }
 
@@ -500,17 +500,17 @@ struct RecentRowView: View {
                 name
             ))
             .font(.c12(size: 13, weight: .medium))
-            .foregroundColor(NewWorkspacePalette.accent)
+            .foregroundColor(WorkspaceChromePalette.accent)
         }
         return PickerText.highlighted(
             name,
             indices: match?.indices ?? [],
             offset: max(0, displayPath.count - name.count),
-            base: NewWorkspacePalette.text,
+            base: WorkspaceChromePalette.text,
             emphasis: .c12(size: 13, weight: .bold)
         )
         .font(.c12(size: 13, weight: .medium))
-        .foregroundColor(NewWorkspacePalette.text)
+        .foregroundColor(WorkspaceChromePalette.text)
     }
 
     private static let nameColumnMax: CGFloat = 200
@@ -533,11 +533,11 @@ struct RecentRowView: View {
             parent,
             indices: match?.indices ?? [],
             offset: 0,
-            base: NewWorkspacePalette.text.opacity(0.55),
+            base: WorkspaceChromePalette.text.opacity(0.55),
             emphasis: .c12(size: 12, weight: .bold, design: .monospaced)
         )
         .font(.c12(size: 12, design: .monospaced))
-        .foregroundColor(NewWorkspacePalette.text.opacity(0.55))
+        .foregroundColor(WorkspaceChromePalette.text.opacity(0.55))
     }
 }
 
@@ -573,17 +573,17 @@ struct PinTileView: View {
         ZStack {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(isSelected
-                      ? AnyShapeStyle(NewWorkspacePalette.accentFaint)
+                      ? AnyShapeStyle(WorkspaceChromePalette.accentFaint)
                       : AnyShapeStyle(LinearGradient(
-                        colors: [NewWorkspacePalette.raisedStrong, NewWorkspacePalette.raised],
+                        colors: [WorkspaceChromePalette.raisedStrong, WorkspaceChromePalette.raised],
                         startPoint: .top, endPoint: .bottom)))
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .stroke(isSelected ? NewWorkspacePalette.accent
-                                   : (hovering ? NewWorkspacePalette.ruleStrong : NewWorkspacePalette.rule),
+                .stroke(isSelected ? WorkspaceChromePalette.accent
+                                   : (hovering ? WorkspaceChromePalette.ruleStrong : WorkspaceChromePalette.rule),
                         lineWidth: 1)
             if isFlashing {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(NewWorkspacePalette.red.opacity(0.30))
+                    .fill(WorkspaceChromePalette.red.opacity(0.30))
             }
 
             VStack(spacing: 3) {
@@ -591,20 +591,20 @@ struct PinTileView: View {
                     ForEach(Array(nameLayout.lines.enumerated()), id: \.offset) { _, line in
                         Text(line)
                             .font(.c12(size: nameLayout.fontSize, weight: .semibold))
-                            .foregroundStyle(NewWorkspacePalette.text)
+                            .foregroundStyle(WorkspaceChromePalette.text)
                             .lineLimit(1)
                             .fixedSize()
                     }
                 }
                 Text(parentLine)
                     .font(.c12(size: 10, design: .monospaced))
-                    .foregroundStyle(NewWorkspacePalette.text.opacity(0.6))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.6))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: Self.textWidth)
             }
             .padding(.top, 14)
-            .strikethrough(isMissing, color: NewWorkspacePalette.text.opacity(0.5))
+            .strikethrough(isMissing, color: WorkspaceChromePalette.text.opacity(0.5))
             .opacity(isMissing ? 0.45 : 1)
             .frame(width: Self.width, height: Self.height)
             .accessibilityElement(children: .ignore)
@@ -614,7 +614,7 @@ struct PinTileView: View {
             HStack(spacing: 6) {
                 Image(c12Symbol: "star.fill")
                     .font(.c12(size: 10))
-                    .foregroundStyle(NewWorkspacePalette.accent)
+                    .foregroundStyle(WorkspaceChromePalette.accent)
                 if isOpen { OpenDot() }
             }
             .padding(.top, 8)
@@ -627,7 +627,7 @@ struct PinTileView: View {
                 if hovering {
                     Text("×")
                         .font(.c12(size: 13))
-                        .foregroundStyle(NewWorkspacePalette.text.opacity(0.7))
+                        .foregroundStyle(WorkspaceChromePalette.text.opacity(0.7))
                         .frame(width: 24, height: 16)
                         .contentShape(Rectangle())
                         .onHover { overControl = $0 }
@@ -643,7 +643,7 @@ struct PinTileView: View {
                 } else if index < 9 {
                     Text("⌘\(index + 1)")
                         .font(.c12(size: 9.5, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(NewWorkspacePalette.text.opacity(0.5))
+                        .foregroundStyle(WorkspaceChromePalette.text.opacity(0.5))
                         .frame(width: 24, height: 16)
                         .allowsHitTesting(false)
                 }

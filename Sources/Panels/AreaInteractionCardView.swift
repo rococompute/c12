@@ -268,12 +268,12 @@ private struct TextInputCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(content.title)
                 .font(.c12(size: 15, weight: .semibold))
-                .foregroundStyle(BrandColors.whiteSwiftUI)
+                .foregroundStyle(WorkspaceChromePalette.text)
 
             if let message = content.message, !message.isEmpty {
                 Text(message)
                     .font(.c12(size: 13))
-                    .foregroundStyle(BrandColors.whiteSwiftUI.opacity(0.85))
+                    .foregroundStyle(WorkspaceChromePalette.text.opacity(0.85))
             }
 
             IMESafeTextField(
@@ -289,11 +289,25 @@ private struct TextInputCard: View {
                 }
             )
             .frame(minHeight: 22)
+            // c12: a base02 field like the New Workspace window's, outlined
+            // in the highlight blue while it has the selection.
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(WorkspaceChromePalette.raised)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(selection == .field ? WorkspaceChromePalette.accent
+                                                              : WorkspaceChromePalette.rule,
+                                          lineWidth: selection == .field ? 1.5 : 1)
+                    )
+            )
 
             if let errorText, !errorText.isEmpty {
                 Text(errorText)
                     .font(.c12(size: 12))
-                    .foregroundStyle(Color.red)
+                    .foregroundStyle(WorkspaceChromePalette.red)
                     .accessibilityIdentifier("AreaInteraction.textInput.error")
             }
 
@@ -302,7 +316,7 @@ private struct TextInputCard: View {
 
                 Button(action: cancel) {
                     Text(content.cancelLabel)
-                        .foregroundColor(BrandColors.whiteSwiftUI)
+                        .foregroundColor(WorkspaceChromePalette.text)
                         .frame(minWidth: 64)
                 }
                 .buttonStyle(.bordered)
@@ -312,11 +326,11 @@ private struct TextInputCard: View {
 
                 Button(action: submit) {
                     Text(content.confirmLabel)
-                        .foregroundColor(BrandColors.blackSwiftUI)
+                        .foregroundColor(WorkspaceChromePalette.ink)
                         .frame(minWidth: 64)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(BrandColors.goldSwiftUI)
+                .tint(WorkspaceChromePalette.accent)
                 .keyboardShortcut(.defaultAction)
                 .selectionBox(isActive: selection != .cancel)
                 .accessibilityAddTraits(selection == .confirm ? .isSelected : [])
@@ -338,10 +352,10 @@ private struct TextInputCard: View {
         )
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(BrandColors.surfaceSwiftUI)
+                .fill(WorkspaceChromePalette.background)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(BrandColors.ruleSwiftUI, lineWidth: 1)
+                        .strokeBorder(WorkspaceChromePalette.rule, lineWidth: 1)
                 )
         )
         .environment(\.colorScheme, .dark)
@@ -414,14 +428,16 @@ private struct IMESafeTextField: NSViewRepresentable {
         tf.translatesAutoresizingMaskIntoConstraints = false
         tf.placeholderString = placeholder ?? ""
         tf.delegate = context.coordinator
-        tf.isBezeled = true
-        tf.bezelStyle = .roundedBezel
+        // c12: no bezel; the card draws the field's base02 plate and outline.
+        tf.isBezeled = false
+        tf.drawsBackground = false
+        tf.textColor = NSColor(WorkspaceChromePalette.text)
         tf.isEditable = true
         tf.isSelectable = true
         tf.usesSingleLineMode = true
         tf.lineBreakMode = .byTruncatingTail
         tf.cell?.sendsActionOnEndEditing = false
-        tf.focusRingType = .default
+        tf.focusRingType = .none
         // Grab first responder on next runloop so the hosting window has
         // settled its responder chain (the AppKit overlay host has already
         // become first responder just before this view appears).
