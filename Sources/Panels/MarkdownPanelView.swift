@@ -396,14 +396,9 @@ private struct MarkdownReaderToolbar: View {
                 .padding(.horizontal, geometry.size.width < 360 ? 4 : 8)
                 .frame(height: 35)
 
-                GeometryReader { line in
-                    ZStack(alignment: .leading) {
-                        palette.rule.opacity(0.34)
-                        palette.gold.frame(width: line.size.width * progress)
-                    }
-                }
-                .frame(height: 1)
-                .accessibilityHidden(true)
+                palette.rule.opacity(0.34)
+                    .frame(height: 1)
+                    .accessibilityHidden(true)
             }
             .background(palette.chrome)
         }
@@ -652,7 +647,7 @@ private struct MarkdownReaderPalette {
     let isDark: Bool
     // c12: the dark shell matches the viewer's Solarized Dark theme (paper
     // and chrome base03, ink base1, secondary base00, rule base01, controls
-    // base02, gold Solarized yellow; c11: neutral greys and brand gold).
+    // base02).
     var paper: Color { isDark ? Self.solarized(0x24272D) : Color(nsColor: NSColor(calibratedWhite: 0.985, alpha: 1)) }
     var chrome: Color { isDark ? Self.solarized(0x24272D) : Color(nsColor: NSColor(calibratedWhite: 0.93, alpha: 1)) }
     var ink: Color { isDark ? Self.solarized(0x93A1A1) : Color(nsColor: NSColor(calibratedWhite: 0.08, alpha: 1)) }
@@ -660,7 +655,6 @@ private struct MarkdownReaderPalette {
     var rule: Color { isDark ? Self.solarized(0x586E75) : Color(nsColor: NSColor(calibratedWhite: 0.7, alpha: 1)) }
     var control: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.84, alpha: 1)) }
     var selected: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.89, alpha: 1)) }
-    var gold: Color { Self.solarized(0xB58900) }
 
     private static func solarized(_ rgb: Int) -> Color {
         Color(nsColor: NSColor(
