@@ -390,6 +390,13 @@ Visible body.
   assert.deepEqual(await page.evaluate(()=>testMessages.findLast(x=>x.type==='corpusNavigate')),{
     type:'corpusNavigate',origin:'backlink',path:'/synthetic/guide.md',fragment:'setup'
   });
+  await page.evaluate(fixture=>c11md.setCorpus({...fixture,links:[]}),corpusFixture);
+  assert.equal(await page.locator('#outlineTabs').isVisible(),false);
+  assert.equal(await page.locator('#backlinkList').isVisible(),false);
+  assert.equal(await page.locator('#outlineList a').first().isVisible(),true);
+  await page.evaluate(fixture=>c11md.setCorpus(fixture),corpusFixture);
+  assert.equal(await page.locator('#backlinksTab').isVisible(),true);
+  assert.equal(await page.locator('#outlineTab').getAttribute('aria-selected'),'true');
   await page.evaluate(()=>{testMessages.length=0;});
   await page.keyboard.press('Meta+k');
   assert.equal(await page.locator('#corpusScrim').isVisible(),true,'⌘K did not open the corpus palette');

@@ -700,14 +700,6 @@ function updateOutlineSummary() {
 function renderOutlineList({scrollToCurrent=false}={}) {
   const query=outlineFilter.value.trim().toLocaleLowerCase(), active=activeOutlineSection();
   outlinePanel.classList.toggle('filtering',!!query);
-  const isBacklinks=S.corpusMode==='backlinks';
-  outlineList.hidden=isBacklinks;backlinkList.hidden=!isBacklinks;
-  $('#outlineTab').textContent=S.strings.corpusOutline;
-  $('#backlinkTabTitle').textContent=S.strings.corpusBacklinks;
-  $('#outlineTab').setAttribute('aria-selected',String(!isBacklinks));
-  $('#backlinksTab').setAttribute('aria-selected',String(isBacklinks));
-  outlineFilter.placeholder=isBacklinks?S.strings.corpusFilter:S.strings.outlineFilter;
-  outlineFilter.setAttribute('aria-label',outlineFilter.placeholder);
   outlinePanel.setAttribute('aria-label',S.strings.outlineTitle);
   $('#outlineList').setAttribute('aria-label',S.strings.outlineTitle);
   $('#outlineCount').textContent=String(S.heads.filter(heading=>heading.level===2).length);
@@ -735,7 +727,6 @@ function renderOutlineList({scrollToCurrent=false}={}) {
   outlineList.replaceChildren(fragment);
   $('#outlineClear').hidden=!outlineFilter.value;
   $('#outlineClear').setAttribute('aria-label',S.strings.outlineClearFilter);
-  renderBacklinks(query);
   updateOutlineActive(true);
   if(scrollToCurrent)scrollOutlineToCurrent();
 }
@@ -743,6 +734,16 @@ function renderBacklinks(query=outlineFilter.value.trim().toLocaleLowerCase()) {
   backlinkList.setAttribute('aria-label',S.strings.corpusBacklinks);
   const currentPath=S.corpus?.current||S.file;
   const links=(S.corpus?.links||[]).filter(link=>link.target===currentPath);
+  $('#outlineTabs').hidden=links.length===0;
+  if(!links.length)S.corpusMode='outline';
+  const isBacklinks=S.corpusMode==='backlinks';
+  outlineList.hidden=isBacklinks;backlinkList.hidden=!isBacklinks;
+  $('#outlineTab').textContent=S.strings.corpusOutline;
+  $('#backlinkTabTitle').textContent=S.strings.corpusBacklinks;
+  $('#outlineTab').setAttribute('aria-selected',String(!isBacklinks));
+  $('#backlinksTab').setAttribute('aria-selected',String(isBacklinks));
+  outlineFilter.placeholder=isBacklinks?S.strings.corpusFilter:S.strings.outlineFilter;
+  outlineFilter.setAttribute('aria-label',outlineFilter.placeholder);
   const current=currentHeading();
   const sectionLinks=current?links.filter(link=>String(link.fragment||'').toLocaleLowerCase()===current.slug.toLocaleLowerCase()):[];
   $('#backlinkCount').textContent=String(links.length);

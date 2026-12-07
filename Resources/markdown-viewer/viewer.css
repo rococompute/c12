@@ -398,7 +398,7 @@ body { display:block; background:var(--paper); }
 .backlink-list .ref-group { padding:10px 8px 5px 12px; color:var(--c-faint); font-family:var(--chrome-mono); font-size:9px; text-transform:uppercase; letter-spacing:.06em; }
 .backlink-list .ref-title { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-head); font-size:calc(12.5px * var(--scale) * var(--face-rail)); }
 .backlink-list .ref-detail { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--c-faint); font-family:var(--chrome-mono); font-size:10px; }
-.olist[hidden], .corpus-scrim[hidden], .ticket-card[hidden] { display:none!important; }
+.otabs[hidden], .olist[hidden], .corpus-scrim[hidden], .ticket-card[hidden] { display:none!important; }
 .corpus-scrim { position:absolute; inset:0; z-index:70; display:flex; justify-content:center; align-items:flex-start; padding:48px 12px 12px; background:rgba(0,0,0,.24); }
 .corpus-palette { width:min(660px,100%); max-height:calc(100% - 60px); display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--rule2); border-radius:7px; background:var(--pop); box-shadow:var(--shadow); }
 .corpus-search { height:46px; flex:none; display:flex; align-items:center; gap:7px; padding:0 8px 0 14px; border-bottom:1px solid var(--rule-soft); }
