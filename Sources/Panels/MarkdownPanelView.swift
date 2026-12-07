@@ -511,7 +511,6 @@ private struct MarkdownReaderToolbar: View {
             }
             .padding(.horizontal, 2)
             .fixedSize()
-            .background(palette.control.opacity(0.75), in: RoundedRectangle(cornerRadius: 5))
 
             Button { opensLinksInNewPanel.toggle() } label: {
                 Image(c12Symbol: opensLinksInNewPanel ? "rectangle.on.rectangle" : "arrow.turn.down.right")
@@ -653,7 +652,6 @@ private struct MarkdownReaderPalette {
     var ink: Color { isDark ? Self.solarized(0x93A1A1) : Color(nsColor: NSColor(calibratedWhite: 0.08, alpha: 1)) }
     var secondary: Color { isDark ? Self.solarized(0x657B83) : Color(nsColor: NSColor(calibratedWhite: 0.38, alpha: 1)) }
     var rule: Color { isDark ? Self.solarized(0x586E75) : Color(nsColor: NSColor(calibratedWhite: 0.7, alpha: 1)) }
-    var control: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.84, alpha: 1)) }
     var selected: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.89, alpha: 1)) }
 
     private static func solarized(_ rgb: Int) -> Color {
