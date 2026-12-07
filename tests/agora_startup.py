@@ -181,8 +181,18 @@ try:
         tabs = area["panels"]
         check("agent pane has agent first, Pantheon node second, with agent selected: " + tabs[0]["title"],
               len(tabs) == 2 and tabs[0]["type"] == tabs[1]["type"] == "terminal" and tabs[1]["title"] == tabs[0]["title"] + " / Pantheon" and tabs[0]["selected"] and not tabs[1]["selected"])
-    original_panel_ids = {p["id"] for a in areas for p in a["panels"]}
     runtime = folder / "state/runtime/retained"
+    browser_logs = runtime / "participants/alpha/browsers"
+    browser_logs.mkdir()
+    browser_id = "1234abcd" * 4
+    (browser_logs / (browser_id + ".log")).write_text("Chromium ready for agent QA\n")
+    browser_title = "alpha / Browser " + browser_id[:8]
+    def alpha_browser():
+        area = next(a for a in market_tree()["areas"] if any(p["title"] == "alpha" for p in a["panels"]))
+        return next((p for p in area["panels"] if p["title"] == browser_title), None)
+    browser = wait(alpha_browser)
+    check("a spawned browser gets a telemetry tab in its owner's pane", browser["type"] == "terminal" and not browser["selected"])
+    original_panel_ids = {p["id"] for a in market_tree()["areas"] for p in a["panels"]}
     wait(lambda: "Preserve README.md." in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
     check("Markdown viewer reads actual plan content", True)
     log = runtime / "logs/worker-alpha.log"

@@ -225,12 +225,22 @@
     var links = [];
     var nodeColor = d3.interpolateRgb(theme.muted, "#ffffff");
     var selectedId = payload.selectedId;
-    function add(node, parent) {
+    var owners = new Map();
+    var browsers = [];
+    function add(node, parent, surface) {
+      var observer = surface && surface.agoraObserver;
+      var browser = observer && observer.stream === "browser";
+      if (observer && observer.root && observer.market && observer.participant) {
+        var owner = JSON.stringify([observer.root, observer.market, observer.participant]);
+        if (browser) browsers.push({ owner: owner, node: node });
+        if (observer.stream === "agent") owners.set(owner, owners.has(owner) ? null : node);
+      }
       node.parent = parent;
       var parentNode = parent && nodesById.get(parent);
       node.depth = parentNode ? parentNode.depth + 1 : 0;
       node.r = ROOT_RADIUS + RADIUS_STEP * node.depth;
-      node.color = node.waiting ? theme.waiting : nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
+      node.browserTab = !!(browser || (surface && surface.type === "browser"));
+      node.color = node.browserTab ? "#6C71C4" : node.waiting ? theme.waiting : nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       nodesById.set(node.id, node);
       nodes.push(node);
       if (parentNode) links.push({ source: parent, target: node.id, color: parentNode.color,
@@ -263,14 +273,14 @@
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
               waiting: !!(only && only.waiting),
-              ring: selected && (pane.focused || serviceOnly) }, paneParent);
+              ring: selected && (pane.focused || serviceOnly) }, paneParent, only);
         if (only) return;
         surfaces.forEach(function (surface) {
           add({ id: surface.id, kind: "surface", label: surfaceLabel(surface),
                 hoverLabel: surfaceHover(surface),
                 workspaceId: ws.id, surfaceId: surface.id,
                 waiting: !!surface.waiting,
-                ring: selected && surface.focused }, pane.id);
+                ring: selected && surface.focused }, pane.id, surface);
         });
       });
     }
@@ -283,6 +293,10 @@
       } else {
         workspace(item, null, false);
       }
+    });
+    browsers.forEach(function (browser) {
+      var owner = owners.get(browser.owner);
+      if (owner) links.push({ source: owner.id, target: browser.node.id, color: browser.node.color, width: 1 });
     });
     // Focus can mark the workspace, pane and surface in the same branch.
     // Collapse rules have already run: highlight only its deepest visible node.
@@ -431,9 +445,9 @@
       .attr("r", function (d) { return d.r * 1.5; });
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
-      .attr("fill", function (d) { return d.ring ? theme.ink : d.color; })
+      .attr("fill", function (d) { return d.ring && !d.browserTab ? theme.ink : d.color; })
       .attr("fill-opacity", 1)
-      .attr("stroke", theme.surface)
+      .attr("stroke", function (d) { return d.ring && d.browserTab ? theme.ink : theme.surface; })
       .attr("stroke-width", 1.5);
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })

@@ -47,6 +47,12 @@ struct AgoraClientChecks {
         check("agent tab follows only the coding-agent stream", agent.command(configuration: config)!.contains("'--agent'"))
         check("Pantheon tab follows only the coordinator stream", node.command(configuration: config)!.contains("'--node'"))
         check("stream selection survives native restoration", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(node)) == node)
+        let browserID = String(repeating: "a", count: 32)
+        var browser = AgoraObserverDescriptor(root: state.path, market: "calc", participant: "codex-1", stream: .browser, browserID: browserID)
+        check("browser observer reads its own telemetry", browser.command(configuration: config)!.hasSuffix("/calc/participants/codex-1/browsers/\(browserID).log'"))
+        check("browser identity survives restore", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(browser)) == browser)
+        browser.browserID = "../escape"
+        check("browser observer rejects traversal", browser.command(configuration: config) == nil)
         let legacy = Data("{\"root\":\"\(state.path)\",\"market\":\"calc\",\"participant\":\"codex-1\"}".utf8)
         check("legacy observer descriptors still decode", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: legacy).stream == nil)
         check("a stream requires a participant", AgoraObserverDescriptor(root: state.path, market: "calc", participant: nil, stream: .node).command(configuration: config) == nil)

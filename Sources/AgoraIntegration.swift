@@ -126,6 +126,39 @@ final class AgoraIntegration {
             let key = view.observer.key
             let run = snapshot.runs.first { $0.id == view.observer.market }
             let planPath = run.map { snapshot.planURL(for: $0).path }
+            if let run, run.state.contains("finished"), let planPath {
+                let workspaces = all.flatMap(\.workspaces)
+                let matchingObserver: (any Panel) -> Bool = { panel in
+                    guard let observer = (panel as? TerminalPanel)?.agoraObserver else { return false }
+                    return observer.root == snapshot.root && observer.market == run.id
+                }
+                let hasPlan: (Workspace) -> Bool = { workspace in
+                    workspace.panels.values.contains { ($0 as? MarkdownPanel)?.filePath == planPath }
+                }
+                let existing = workspaces.first { $0.id == bindings.workspaces[key] }
+                    ?? workspaces.first(where: hasPlan)
+                    ?? workspaces.first { $0.groupId == group && $0.panels.values.contains(where: matchingObserver) }
+                guard existing != nil || !seen.contains(key) else { continue }
+                let workspace = existing ?? owner.addWorkspace(select: false, autoWelcomeIfNeeded: false)
+                let initial = existing == nil ? workspace.focusedTerminalPanel : nil
+                if existing == nil {
+                    workspace.setCustomTitle(view.title)
+                    workspace.groupId = group
+                }
+                if !hasPlan(workspace) {
+                    guard let pane = workspace.bonsplitController.allPaneIds.first,
+                          workspace.newMarkdownPanel(inPane: pane, filePath: planPath, focus: false) != nil else { continue }
+                }
+                if let initial { _ = workspace.closePanel(initial.id, force: true) }
+                for candidate in workspaces {
+                    for panel in candidate.panels.values.filter(matchingObserver) {
+                        _ = candidate.closePanel(panel.id, force: true)
+                    }
+                }
+                bindings.workspaces[key] = workspace.id
+                seen.insert(key)
+                continue
+            }
             if let existing = bindings.workspaces[key],
                let workspace = all.lazy.flatMap(\.workspaces).first(where: { $0.id == existing }) {
                 setServiceTitles(in: workspace, observer: view.observer)
@@ -163,6 +196,7 @@ final class AgoraIntegration {
             save()
             if view.observer.market != nil { marketsChanged(in: owner) }
         }
+        reconcileBrowsers(snapshot)
         // Older versions made a workspace per participant. Retire only untouched
         // observer-only views, after the market's combined view exists. User
         // workspaces, added panels and the selected workspace are left alone.
@@ -180,6 +214,45 @@ final class AgoraIntegration {
         }
         retireRemovedMarkets(snapshot, group: group)
         save()
+    }
+
+    private func reconcileBrowsers(_ snapshot: AgoraServiceSnapshot) {
+        let workspaces = managers.flatMap(\.workspaces)
+        for run in snapshot.runs where !run.state.contains("finished") {
+            guard let marketID = bindings.workspaces["market/" + run.id],
+                  workspaces.contains(where: { $0.id == marketID }) else { continue }
+            for participant in run.participants {
+                for id in participant.browsers ?? [] {
+                    var descriptor = observer(run, participant, .browser)
+                    descriptor.browserID = id
+                    guard !seen.contains(descriptor.key),
+                          let command = descriptor.command(configuration: configuration) else { continue }
+                    let agent = observer(run, participant, .agent)
+                    if workspaces.contains(where: { workspace in
+                        workspace.panels.values.contains { ($0 as? TerminalPanel)?.agoraObserver == descriptor }
+                    }) {
+                        seen.insert(descriptor.key)
+                        continue
+                    }
+                    for workspace in workspaces {
+                        guard let owner = workspace.panels.values.first(where: { ($0 as? TerminalPanel)?.agoraObserver == agent }),
+                              let pane = workspace.paneId(forPanelId: owner.id) else { continue }
+                        let controller = workspace.bonsplitController
+                        let selected = controller.selectedTab(inPane: pane)?.id
+                        let focused = controller.focusedPaneId.flatMap { controller.selectedTab(inPane: $0)?.id }
+                        guard let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { continue }
+                        panel.agoraObserver = descriptor
+                        workspace.setPanelCustomTitle(panelId: panel.id, title: participant.name + " / Browser " + id.prefix(8))
+                        if let selected, controller.selectedTab(inPane: pane)?.id != selected {
+                            controller.selectTab(selected)
+                            if let focused, focused != selected { controller.selectTab(focused) }
+                        }
+                        seen.insert(descriptor.key)
+                        break
+                    }
+                }
+            }
+        }
     }
 
     /// A market Agora removed (`agora market teardown`) is gone from its

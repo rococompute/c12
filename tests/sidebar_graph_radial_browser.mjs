@@ -85,6 +85,20 @@ try {
     await page.locator(`g.node[data-id="${id}"] circle.dot`).click();
     return page.evaluate(() => window.graphMessages.filter(m => m.type === 'select').at(-1));
   }
+  const browserTab = { id: 'qa', type: 'terminal', title: 'renamed', agoraObserver: observer('browser') };
+  const qaPane = { ...participant, surfaces: [...participant.surfaces, browserTab] };
+  const incoming = id => page.locator('g.links line').evaluateAll((lines, id) =>
+    lines.map(line => line.__data__).filter(edge => edge.target.id === id).map(edge => edge.source.id).sort(), id);
+  await render(participantItems(qaPane));
+  assert.equal((await datum('qa')).color, '#6C71C4');
+  assert.deepEqual(await incoming('qa'), ['grok-agent', 'grok-pane']);
+  assert.equal((await clicked('qa')).surfaceId, 'qa');
+  await render([ws('market', [participant, { id: 'detached', surfaces: [browserTab] }])]);
+  assert.deepEqual(await incoming('detached'), ['grok-pane', 'market']);
+  await render([ws('local', [{ id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser' }] }])], true, 'local');
+  assert.equal(await page.locator('g.node[data-id="local-pane"] circle.dot').getAttribute('fill'), '#6C71C4');
+  assert.equal((await datum('local-pane')).color, '#6C71C4');
+  checks.push('Browser telemetry stays violet and linked to its agent across pane moves.');
   const serviceWorkspace = ws('service-workspace', [{
     id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
     surfaces: [{ id: 'service-surface', title: 'Agora service', type: 'terminal',

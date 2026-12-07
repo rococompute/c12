@@ -45,8 +45,14 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
     let root: String
     let market: String?
     let participant: String?
-    enum Stream: String, Codable, Sendable { case agent, node }
+    enum Stream: String, Codable, Sendable { case agent, node, browser }
     var stream: Stream? = nil
+
+    var browserID: String? = nil
+
+    static func validBrowserID(_ value: String) -> Bool {
+        value.utf8.count == 32 && value.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
+    }
 
     static func validID(_ value: String) -> Bool {
         let bytes = Array(value.utf8)
@@ -56,14 +62,21 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
     var key: String {
         guard let market else { return "overview" }
         let base = participant.map { "market/\(market)/participant/\($0)" } ?? "market/\(market)"
-        return stream.map { base + "/" + $0.rawValue } ?? base
+        return (stream.map { base + "/" + $0.rawValue } ?? base) + (browserID.map { "/" + $0 } ?? "")
     }
     func command(configuration: AgoraServiceConfiguration?) -> String? {
         guard let configuration, configuration.stateDirectory.path == root else { return nil }
+        guard browserID == nil || stream == .browser else { return nil }
         if let market {
             guard Self.validID(market) else { return nil }
             if let participant {
                 guard Self.validID(participant) else { return nil }
+                if stream == .browser {
+                    guard let browserID, Self.validBrowserID(browserID) else { return nil }
+                    let path = URL(fileURLWithPath: root)
+                        .appendingPathComponent("runtime/\(market)/participants/\(participant)/browsers/\(browserID).log")
+                    return "/usr/bin/tail -n +1 -f " + AgoraServiceConfiguration.quote(path.path)
+                }
                 let args = ["participant", "watch", market, participant] + (stream.map { ["--" + $0.rawValue] } ?? [])
                 return configuration.command(args)
             }
@@ -77,7 +90,11 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
 
 struct AgoraServiceSnapshot: Decodable, Sendable {
     struct Service: Decodable, Sendable { let running: Bool }
-    struct Participant: Decodable, Sendable { let name: String; let provider: String }
+    struct Participant: Decodable, Sendable {
+        let name: String
+        let provider: String
+        var browsers: [String]? = nil
+    }
     struct Run: Decodable, Sendable {
         let id: String
         let state: [String]
