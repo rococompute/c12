@@ -19,12 +19,11 @@
 /* ════════════════════════════════════════════════════════════════════
    tokens. chrome = c11 void language. prose = a reading surface one
    step lifted off the void, warm ink, Literata with optical sizing.
-   gold budget: tab bar → active tab top rule · surface → reading
-   progress. transient gold: agent section flash, current find hit.
    ════════════════════════════════════════════════════════════════════ */
 :root {
   /* house chrome face: tab bar, toolbar, drawer. not themable. */
   --chrome-mono: "Nordwand Mono", "JetBrains Mono Variable", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --outline-accent: #268bd2;
   --gold: #b58900; /* c12: Solarized yellow (c11: #c9a84c) */
 }
 /* theme tokens live in the registry script below: one named token set per theme */
@@ -84,7 +83,7 @@ input { font: inherit; color: inherit; }
 .olist a:hover { color: var(--ink-strong); background: var(--wash); }
 .olist a.read { color: var(--ink-faint); }
 .olist a.on { color: var(--ink-strong); }
-.olist a.on::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2px; background: var(--ink-strong); border-radius: 1px; }
+.olist a.on::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2px; background: var(--outline-accent); border-radius: 1px; }
 .opanel:not(.filtering) .olist a.l3, .opanel:not(.filtering) .olist a.l4 { display: none; }
 .opanel:not(.filtering) .olist a.l3.show, .opanel:not(.filtering) .olist a.l4.show { display: flex; }
 .opanel .olist a.kb { background: var(--wash-2); color: var(--ink-strong); }
@@ -375,7 +374,7 @@ body { display:block; background:var(--paper); }
 .katex-display { overflow-x:auto; overflow-y:hidden; }
 .h-anchor { border:0; background:none; cursor:pointer; padding:0; }
 .section-flash { animation:section-flash 2.6s ease-out; }
-@keyframes section-flash { 10%,55% { background:var(--gold-ghost); } 100% { background:transparent; } }
+@keyframes section-flash { 10%,55% { background:color-mix(in srgb, var(--outline-accent) 25%, transparent); } 100% { background:transparent; } }
 #diagramOverlay { position:absolute; inset:0; z-index:80; background:var(--paper); display:flex; flex-direction:column; }
 #diagramOverlay[hidden], .fnpop[hidden] { display:none; }
 .diagram-tools { height:38px; flex:none; display:flex; gap:8px; align-items:center; padding:0 12px; border-bottom:1px solid var(--rule); }
