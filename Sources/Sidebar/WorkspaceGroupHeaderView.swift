@@ -13,7 +13,9 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     var colorScheme: ColorScheme = .light
     var palette: [WorkspaceColorEntry] = WorkspaceColorSettings.defaultPalette
     /// c12: the header is outlined like a terminal pane: an unfocused pane's
-    /// border, or a focused one's while its group holds the selected workspace.
+    /// border, or, while its group holds the selected workspace, the group's
+    /// own colour at a focused pane's thickness (a focused pane's border when
+    /// the group has no colour).
     var paneBorderColor: NSColor = .separatorColor
     var focusedPaneBorderColor: NSColor = .controlAccentColor
     let onToggleCollapse: (UUID) -> Void
@@ -43,6 +45,17 @@ struct WorkspaceGroupHeaderView: View, Equatable {
     }
 
     static func height(scale: CGFloat = 1) -> CGFloat { 32 * scale }
+
+    /// The outline: the group's colour (as its member cards show it) while the
+    /// group holds the selected workspace, otherwise an unfocused pane's.
+    private var borderColor: Color {
+        guard isActive else { return Color(nsColor: paneBorderColor) }
+        if let hex = group.color,
+           let color = WorkspaceColorSettings.displayColor(hex: hex, colorScheme: colorScheme) {
+            return color
+        }
+        return Color(nsColor: focusedPaneBorderColor)
+    }
 
     /// Panels asking for something: flagged plus waiting (c12's title badge).
     private var attentionCount: Int { summary.flaggedCount + summary.waitingCount }
@@ -139,7 +152,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
         // background shows through, as it does behind a terminal pane.
         .overlay {
             RoundedRectangle(cornerRadius: SidebarCornerRadius.value * scale, style: .continuous)
-                .strokeBorder(Color(nsColor: isActive ? focusedPaneBorderColor : paneBorderColor),
+                .strokeBorder(borderColor,
                               lineWidth: isActive ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt)
                 .allowsHitTesting(false)
         }
