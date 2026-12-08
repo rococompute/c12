@@ -128,7 +128,17 @@ final class AgoraIntegration {
             let planPath = run.map { snapshot.planURL(for: $0).path }
             if let run, run.state.contains("finished"), let planPath {
                 let workspaces = all.flatMap(\.workspaces)
+                let viewerURLs = Set(run.participants.flatMap { participant in
+                    (participant.browsers ?? []).compactMap { id -> URL? in
+                        var descriptor = observer(run, participant, .browser)
+                        descriptor.browserID = id
+                        return descriptor.browserViewerURL(configuration: configuration)
+                    }
+                })
                 let matchingObserver: (any Panel) -> Bool = { panel in
+                    if let url = (panel as? BrowserPanel)?.currentURL {
+                        return viewerURLs.contains(url)
+                    }
                     guard let observer = (panel as? TerminalPanel)?.agoraObserver else { return false }
                     return observer.root == snapshot.root && observer.market == run.id
                 }
