@@ -81,3 +81,7 @@ svg.graph:active {
 .node.label-on-hover:hover text {
   opacity: 1;
 }
+
+.hide-node-labels .node text {
+  visibility: hidden;
+}

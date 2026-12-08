@@ -19,6 +19,7 @@ import WebKit
 enum SidebarGraphSettings {
     /// Whether the sidebar shows the graph instead of the list (all windows).
     static let showGraphKey = "c12.sidebarShowsGraph"
+    static let showLabelsKey = "c12.sidebarGraphShowsLabels"
 }
 
 /// Native controls use the graph's terminal font, including its bundled default.
@@ -282,9 +283,10 @@ struct SidebarGraphView: View {
     let onFocusSurface: (_ workspaceId: UUID, _ surfaceId: UUID) -> Void
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var model = SidebarGraphModel()
+    @AppStorage(SidebarGraphSettings.showLabelsKey) private var showsLabels = true
 
     var body: some View {
-        SidebarGraphWebView(payload: model.payload, onMessage: handle)
+        SidebarGraphWebView(payload: model.payload, showsLabels: showsLabels, onMessage: handle)
             .onAppear { model.attach(manager: workspaceManager, colorScheme: colorScheme) }
             .onChange(of: colorScheme) { _, scheme in model.setColorScheme(scheme) }
             .accessibilityIdentifier("SidebarGraphView")
@@ -318,6 +320,7 @@ struct SidebarGraphView: View {
 /// reading only the bundled `sidebar-graph` folder.
 struct SidebarGraphWebView: NSViewRepresentable {
     let payload: SidebarGraphPayload?
+    let showsLabels: Bool
     let onMessage: ([String: Any]) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -345,7 +348,7 @@ struct SidebarGraphWebView: NSViewRepresentable {
 
     func updateNSView(_ webView: WKWebView, context: Context) {
         context.coordinator.onMessage = onMessage
-        context.coordinator.push(payload)
+        context.coordinator.push(payload, showsLabels: showsLabels)
     }
 
     static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
@@ -373,13 +376,20 @@ struct SidebarGraphWebView: NSViewRepresentable {
             return true
         }
 
-        func push(_ payload: SidebarGraphPayload?) {
-            guard let payload else { return }
+        private var showsLabels = true
+        private var sentLabels: Bool?
+
+        func push(_ payload: SidebarGraphPayload?, showsLabels: Bool) {
+            self.showsLabels = showsLabels
             pending = payload
             flush()
         }
 
         private func flush() {
+            if ready, let webView, sentLabels != showsLabels {
+                webView.evaluateJavaScript("document.documentElement.classList.toggle('hide-node-labels', \(!showsLabels));", completionHandler: nil)
+                sentLabels = showsLabels
+            }
             guard ready, let payload = pending, payload != sent, let webView,
                   let data = try? JSONEncoder().encode(payload),
                   let json = String(data: data, encoding: .utf8) else { return }
@@ -395,6 +405,7 @@ struct SidebarGraphWebView: NSViewRepresentable {
             guard let body = message.body as? [String: Any] else { return }
             if body["type"] as? String == "ready" {
                 ready = true
+                sentLabels = nil
                 sent = nil
                 flush()
                 return

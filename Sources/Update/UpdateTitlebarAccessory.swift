@@ -350,6 +350,25 @@ struct TitlebarControlButton<Content: View>: View {
     }
 }
 
+/// Leave primary clicks and hover tracking to the SwiftUI titlebar button.
+private struct GraphLabelClickTarget: NSViewRepresentable {
+    let toggle: () -> Void
+
+    final class Target: NSView {
+        var toggle: (() -> Void)?
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            guard NSApp.currentEvent?.type == .rightMouseDown else { return nil }
+            return super.hitTest(point)
+        }
+
+        override func rightMouseDown(with event: NSEvent) { toggle?() }
+    }
+
+    func makeNSView(context: Context) -> Target { Target() }
+    func updateNSView(_ target: Target, context: Context) { target.toggle = toggle }
+}
+
 struct SidebarTitlebarControlRowLayout {
     let width: CGFloat
     let spacing: CGFloat
@@ -404,6 +423,7 @@ struct TitlebarControlsView: View {
     var nativeAccessory = false
     @AppStorage("titlebarControlsStyle") private var styleRawValue = TitlebarControlsStyle.classic.rawValue
     @AppStorage(SidebarGraphSettings.showGraphKey) private var showsSidebarGraph = false
+    @AppStorage(SidebarGraphSettings.showLabelsKey) private var showsGraphLabels = true
     @AppStorage(ShortcutHintDebugSettings.titlebarHintXKey) private var titlebarShortcutHintXOffset = ShortcutHintDebugSettings.defaultTitlebarHintX
     @AppStorage(ShortcutHintDebugSettings.titlebarHintYKey) private var titlebarShortcutHintYOffset = ShortcutHintDebugSettings.defaultTitlebarHintY
     @AppStorage(ShortcutHintDebugSettings.alwaysShowHintsKey) private var alwaysShowShortcutHints = ShortcutHintDebugSettings.defaultAlwaysShowHints
@@ -618,6 +638,7 @@ struct TitlebarControlsView: View {
             .padding(.horizontal, 4)
         }
         .foregroundStyle(controlForeground(config: config))
+        .overlay { GraphLabelClickTarget { showsGraphLabels.toggle() }.accessibilityHidden(true) }
         .accessibilityIdentifier("SidebarToggleView")
         .accessibilityLabel(accessibilityLabel)
         .help(accessibilityLabel)
