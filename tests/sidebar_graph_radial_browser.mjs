@@ -137,6 +137,19 @@ try {
   assert.equal(await dot.getAttribute('fill'), '#6C71C4');
   checks.push('focus matches the pane accent and waiting pulses independently, respecting reduced motion');
   checks.push('The agent and violet browser are sibling leaves; moving the browser preserves only its new parent edge.');
+  const remoteAgent = { ...participant.surfaces[0], waiting: false, remoteCompute: true };
+  const remoteBrowser = { ...browserTab, remoteCompute: true };
+  const remotePane = { ...participant, surfaces: [remoteAgent, participant.surfaces[1], remoteBrowser] };
+  await render(participantItems(remotePane));
+  assert.equal((await datum('grok-pane')).color, '#D33682');
+  assert.equal((await datum('grok-agent')).color, '#D33682');
+  assert.equal((await datum('qa')).color, '#6C71C4');
+  await render(participantItems({ ...participant, surfaces: [remoteAgent, participant.surfaces[1]] }));
+  assert.equal((await datum('grok-pane')).color, '#D33682');
+  remoteAgent.remoteCompute = false;
+  await render(participantItems({ ...participant, surfaces: [remoteAgent, participant.surfaces[1]] }));
+  assert.notEqual((await datum('grok-pane')).color, '#D33682');
+  checks.push('Remote agents are magenta, local placements reset, and remote browsers keep violet.');
   const serviceWorkspace = ws('service-workspace', [{
     id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
     surfaces: [{ id: 'service-surface', title: 'Agora service', type: 'terminal',

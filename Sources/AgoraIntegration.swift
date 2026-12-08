@@ -122,6 +122,12 @@ final class AgoraIntegration {
     private func reconcile(_ snapshot: AgoraServiceSnapshot) {
         guard let owner = groupManager(), let group = bindings.group else { return }
         let all = managers
+        let remoteAgents = Set(snapshot.runs.flatMap { run in
+            run.participants.filter { $0.remoteHost?.isEmpty == false }.map { self.observer(run, $0, .agent) }
+        })
+        if remoteAgents != AgoraGraphPlacement.shared.remoteAgents {
+            AgoraGraphPlacement.shared.remoteAgents = remoteAgents
+        }
         for view in snapshot.views {
             let key = view.observer.key
             let run = snapshot.runs.first { $0.id == view.observer.market }

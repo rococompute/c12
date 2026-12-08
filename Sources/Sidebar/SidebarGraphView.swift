@@ -53,6 +53,12 @@ extension Notification.Name {
     static let sidebarGraphAgoraMarketsChanged = Notification.Name("c12.sidebarGraph.agoraMarketsChanged")
 }
 
+@MainActor @Observable
+final class AgoraGraphPlacement {
+    static let shared = AgoraGraphPlacement()
+    var remoteAgents = Set<AgoraObserverDescriptor>()
+}
+
 struct SidebarGraphPayload: Encodable, Equatable {
     struct Theme: Encodable, Equatable {
         let ink: String
@@ -76,6 +82,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let waiting: Bool
         /// Pair Agora's agent/node observers by identity, never by tab title.
         var agoraObserver: AgoraObserverDescriptor? = nil
+        var remoteCompute: Bool = false
         /// Bind plan layout to the actual document, including renamed tabs.
         var filePath: String? = nil
     }
@@ -182,6 +189,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     focused: panelId == focusedPanelId,
                     waiting: tab.activityState == .waiting,
                     agoraObserver: observer,
+                    remoteCompute: observer.map { AgoraGraphPlacement.shared.remoteAgents.contains($0) } ?? false,
                     filePath: (panel as? MarkdownPanel)?.filePath
                 )
             }

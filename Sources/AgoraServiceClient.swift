@@ -41,7 +41,7 @@ struct AgoraServiceConfiguration: Equatable, Sendable {
 
 /// Typed observers can only read Agora. Session restore never replays arbitrary
 /// shell commands or starts markets, coding agents, or VMs from a snapshot.
-struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
+struct AgoraObserverDescriptor: Codable, Hashable, Sendable {
     let root: String
     let market: String?
     let participant: String?
@@ -121,6 +121,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let provider: String
         var browsers: [String]? = nil
         var stoppedBrowsers: [String]? = nil
+        var remoteHost: String? = nil
     }
     struct Run: Decodable, Sendable {
         let id: String

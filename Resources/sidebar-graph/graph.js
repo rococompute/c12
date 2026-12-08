@@ -237,7 +237,7 @@
       node.browserTab = !!(browser || (surface && surface.type === "browser"));
       if (node.waiting) node.color = theme.waiting;
       else if (node.browserTab) node.color = "#6C71C4";
-      else if (observer && observer.stream === "builds") node.color = "#D33682";
+      else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       nodesById.set(node.id, node);
       nodes.push(node);
@@ -277,7 +277,7 @@
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
               waiting: !!(only && only.waiting),
-              ring: selected && (pane.focused || serviceOnly) }, paneParent, only);
+              ring: selected && (pane.focused || serviceOnly) }, paneParent, only || (hasOwnerBrowser ? agents[0] : null));
         if (only) return;
         surfaces.forEach(function (surface) {
           add({ id: surface.id, kind: "surface", label: surfaceLabel(surface),
