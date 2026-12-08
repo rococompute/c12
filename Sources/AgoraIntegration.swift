@@ -227,9 +227,13 @@ final class AgoraIntegration {
                     descriptor.browserID = id
                     guard !seen.contains(descriptor.key),
                           let command = descriptor.command(configuration: configuration) else { continue }
+                    let viewerURL = descriptor.browserViewerURL(configuration: configuration)
                     let agent = observer(run, participant, .agent)
                     if workspaces.contains(where: { workspace in
-                        workspace.panels.values.contains { ($0 as? TerminalPanel)?.agoraObserver == descriptor }
+                        workspace.panels.values.contains { panel in
+                            if let viewerURL { return (panel as? BrowserPanel)?.currentURL == viewerURL }
+                            return (panel as? TerminalPanel)?.agoraObserver == descriptor
+                        }
                     }) {
                         seen.insert(descriptor.key)
                         continue
@@ -240,9 +244,16 @@ final class AgoraIntegration {
                         let controller = workspace.bonsplitController
                         let selected = controller.selectedTab(inPane: pane)?.id
                         let focused = controller.focusedPaneId.flatMap { controller.selectedTab(inPane: $0)?.id }
-                        guard let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { continue }
-                        panel.agoraObserver = descriptor
-                        workspace.setPanelCustomTitle(panelId: panel.id, title: participant.name + " / Browser " + id.prefix(8))
+                        let panelID: UUID
+                        if let viewerURL {
+                            guard let panel = workspace.newBrowserSurface(inPane: pane, url: viewerURL, focus: false) else { continue }
+                            panelID = panel.id
+                        } else {
+                            guard let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { continue }
+                            panel.agoraObserver = descriptor
+                            panelID = panel.id
+                        }
+                        workspace.setPanelCustomTitle(panelId: panelID, title: participant.name + " / Browser " + id.prefix(8))
                         if let selected, controller.selectedTab(inPane: pane)?.id != selected {
                             controller.selectTab(selected)
                             if let focused, focused != selected { controller.selectTab(focused) }

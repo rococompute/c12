@@ -64,6 +64,14 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
         let base = participant.map { "market/\(market)/participant/\($0)" } ?? "market/\(market)"
         return (stream.map { base + "/" + $0.rawValue } ?? base) + (browserID.map { "/" + $0 } ?? "")
     }
+    func browserViewerURL(configuration: AgoraServiceConfiguration) -> URL? {
+        guard stream == .browser, root == configuration.stateDirectory.path,
+              let market, Self.validID(market), let participant, Self.validID(participant),
+              let browserID, Self.validBrowserID(browserID) else { return nil }
+        let url = configuration.stateDirectory.appendingPathComponent(
+            "runtime/\(market)/participants/\(participant)/browsers/\(browserID).html")
+        return FileManager.default.isReadableFile(atPath: url.path) ? url : nil
+    }
     func command(configuration: AgoraServiceConfiguration?) -> String? {
         guard let configuration, configuration.stateDirectory.path == root else { return nil }
         guard browserID == nil || stream == .browser else { return nil }

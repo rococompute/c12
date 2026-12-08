@@ -51,7 +51,13 @@ struct AgoraClientChecks {
         var browser = AgoraObserverDescriptor(root: state.path, market: "calc", participant: "codex-1", stream: .browser, browserID: browserID)
         check("browser observer reads its own telemetry", browser.command(configuration: config)!.hasSuffix("/calc/participants/codex-1/browsers/\(browserID).log'"))
         check("browser identity survives restore", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(browser)) == browser)
+        let viewer = state.appendingPathComponent("runtime/calc/participants/codex-1/browsers/\(browserID).html")
+        check("older browser sessions have telemetry only", browser.browserViewerURL(configuration: config) == nil)
+        try FileManager.default.createDirectory(at: viewer.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: viewer)
+        check("viewer belongs to this participant and session", browser.browserViewerURL(configuration: config) == viewer)
         browser.browserID = "../escape"
+        check("browser viewer rejects traversal", browser.browserViewerURL(configuration: config) == nil)
         check("browser observer rejects traversal", browser.command(configuration: config) == nil)
         let legacy = Data("{\"root\":\"\(state.path)\",\"market\":\"calc\",\"participant\":\"codex-1\"}".utf8)
         check("legacy observer descriptors still decode", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: legacy).stream == nil)
