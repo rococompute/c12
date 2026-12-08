@@ -229,8 +229,17 @@ final class AgoraIntegration {
 
     private func reconcileBuilds(_ snapshot: AgoraServiceSnapshot) {
         let workspaces = managers.flatMap(\.workspaces)
-        for run in snapshot.runs where run.hasBuilds == true && !run.state.contains("finished") {
+        for run in snapshot.runs where !run.state.contains("finished") {
+            guard let building = run.building else { continue }
             let descriptor = AgoraObserverDescriptor(root: snapshot.root, market: run.id, participant: nil, stream: .builds)
+            if !building {
+                for workspace in workspaces {
+                    let ended = workspace.panels.values.filter { ($0 as? TerminalPanel)?.agoraObserver == descriptor }
+                    for panel in ended { _ = workspace.closePanel(panel.id, force: true) }
+                }
+                seen.remove(descriptor.key)
+                continue
+            }
             guard !seen.contains(descriptor.key) else { continue }
             if workspaces.contains(where: { ws in ws.panels.values.contains { ($0 as? TerminalPanel)?.agoraObserver == descriptor } }) {
                 seen.insert(descriptor.key)

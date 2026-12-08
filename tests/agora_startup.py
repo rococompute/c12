@@ -5,6 +5,7 @@ Uses a separately signed test bundle and a model-free retained Agora market.
 No clicks, global keystrokes, real agents, or model calls are used.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -224,15 +225,19 @@ try:
           {"alpha", "alpha / Pantheon", browser_title} <= panel_titles() and alpha_browser()["id"] == replacement["id"])
     receipts = runtime / "verification"
     receipts.mkdir(exist_ok=True)
-    (receipts / "market-ci.fixture").write_text("Build started on remote-fixture\n")
+    active = (receipts / "market-ci.fixture").open("w")
+    fcntl.lockf(active, fcntl.LOCK_EX)
+    print("Build started on remote-fixture", file=active, flush=True)
     def build_panel():
         return next((p for a in market_tree()["areas"] for p in a["panels"] if p["title"] == "Builds"), None)
     build = wait(build_panel)
     def build_text():
         return json.dumps(rpc("panel.read_text", workspace_id=alpha_workspace()["id"], panel_id=build["id"], scrollback=True))
     wait(lambda: "remote-fixture" in build_text())
-    with (receipts / "market-ci.fixture").open("a") as output:
-        output.write("remote build passed\n")
+    concurrent = (receipts / "market-build.other").open("w")
+    fcntl.lockf(concurrent, fcntl.LOCK_EX)
+    print("remote build passed", file=active, flush=True)
+    active.close()
     wait(lambda: "remote build passed" in build_text())
     check("market Builds panel streams its runner output in the right grid",
           any(build["id"] in [p["id"] for p in a["panels"]] and a["layout"]["split_path"][0] == "H:right"
@@ -270,6 +275,13 @@ try:
     restored_tree = market_tree()
     check("native restore preserves every market panel and tab ID", {p["id"] for a in restored_tree["areas"] for p in a["panels"]} == original_panel_ids)
     check("native restore preserves the market layout including Builds", len(restored_tree["areas"]) == 6)
+    concurrent.close()
+    wait(lambda: build_panel() is None)
+    check("the final build exit removes the Builds panel", True)
+    with (receipts / "market-ci.retry").open("w") as retry:
+        fcntl.lockf(retry, fcntl.LOCK_EX)
+        check("a later build opens a new panel", wait(build_panel)["id"] != build["id"])
+    wait(lambda: build_panel() is None)
     check("retained stopped markets remain stopped", not list((runtime / "processes").glob("*.json")))
     market_id = alpha_workspace()["id"]
     cli("market", "teardown", "retained")

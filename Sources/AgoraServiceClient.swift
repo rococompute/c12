@@ -112,7 +112,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let id: String
         let state: [String]
         let participants: [Participant]
-        var hasBuilds: Bool? = nil
+        var building: Bool? = nil
 
         var workspaceTitle: String {
             let prefix = String(id.prefix { !$0.isNumber }).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
