@@ -185,13 +185,14 @@ try:
     browser_logs = runtime / "participants/alpha/browsers"
     browser_logs.mkdir()
     browser_id = "1234abcd" * 4
+    (browser_logs / (browser_id + ".html")).write_text("<title>Participant browser</title>")
     (browser_logs / (browser_id + ".log")).write_text("Chromium ready for agent QA\n")
     browser_title = "alpha / Browser " + browser_id[:8]
     def alpha_browser():
         area = next(a for a in market_tree()["areas"] if any(p["title"] == "alpha" for p in a["panels"]))
         return next((p for p in area["panels"] if p["title"] == browser_title), None)
     browser = wait(alpha_browser)
-    check("a spawned browser gets a telemetry tab in its owner's pane", browser["type"] == "terminal" and not browser["selected"])
+    check("a spawned browser gets a viewer in its owner's pane", browser["type"] == "browser" and not browser["selected"])
     original_panel_ids = {p["id"] for a in market_tree()["areas"] for p in a["panels"]}
     wait(lambda: "Preserve README.md." in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
     check("Markdown viewer reads actual plan content", True)
