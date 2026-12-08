@@ -58,8 +58,8 @@ svg.graph:active {
 }
 
 @keyframes waiting-pulse {
-  0%, 100% { fill-opacity: 1; }
-  50% { fill-opacity: 0.4; }
+  0%, 100% { fill-opacity: 1; stroke-opacity: 1; stroke-width: 3.5px; }
+  50% { fill-opacity: 0.4; stroke-opacity: 0.55; stroke-width: 1.5px; }
 }
 
 .node .dot.waiting {

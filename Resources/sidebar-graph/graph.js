@@ -448,7 +448,7 @@
       .classed("waiting", function (d) { return !!d.waiting; })
       .attr("fill", function (d) { return d.ring ? theme.accent : d.color; })
       .attr("fill-opacity", 1)
-      .attr("stroke", function (d) { return d.ring ? theme.accent : theme.surface; })
+      .attr("stroke", function (d) { return d.ring ? theme.accent : d.waiting ? theme.waiting : theme.surface; })
       .attr("stroke-width", 1.5);
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })

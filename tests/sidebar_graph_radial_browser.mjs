@@ -105,14 +105,16 @@ try {
   await render([ws('local', [waitingPane])]);
   assert.equal(await dot.getAttribute('fill'), '#268bd2');
   assert.equal(await animationName(), 'waiting-pulse');
+  assert.equal(await dot.getAttribute('stroke'), '#268bd2');
   assert.deepEqual(await dot.evaluate(el => {
     const pulse = el.getAnimations()[0];
     pulse.pause();
     return [0, 800].map(t => {
       pulse.currentTime = t;
-      return Number(getComputedStyle(el).fillOpacity);
+      const style = getComputedStyle(el);
+      return [Number(style.fillOpacity), Number(style.strokeOpacity), parseFloat(style.strokeWidth)];
     });
-  }), [1, 0.4]);
+  }), [[1, 1, 3.5], [0.4, 0.55, 1.5]]);
   await render([ws('local', [waitingPane])], true, 'local');
   assert.equal(await dot.getAttribute('fill'), '#1670ba');
   assert.equal(await animationName(), 'waiting-pulse');
