@@ -57,6 +57,23 @@ svg.graph:active {
   pointer-events: none;
 }
 
+@keyframes waiting-pulse {
+  0%, 100% { fill-opacity: 1; }
+  50% { fill-opacity: 0.4; }
+}
+
+.node .dot.waiting {
+  animation: waiting-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node .dot.waiting {
+    animation: none;
+    stroke-dasharray: 2 2;
+    stroke: currentColor;
+  }
+}
+
 .node.label-on-hover text {
   opacity: 0;
 }

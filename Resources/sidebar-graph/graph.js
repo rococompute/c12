@@ -240,7 +240,7 @@
       node.depth = parentNode ? parentNode.depth + 1 : 0;
       node.r = ROOT_RADIUS + RADIUS_STEP * node.depth;
       node.browserTab = !!(browser || (surface && surface.type === "browser"));
-      node.color = node.browserTab ? "#6C71C4" : node.waiting ? theme.waiting : nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
+      node.color = node.waiting ? theme.waiting : node.browserTab ? "#6C71C4" : nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       nodesById.set(node.id, node);
       nodes.push(node);
       if (parentNode) links.push({ source: parent, target: node.id, color: parentNode.color,
@@ -445,13 +445,14 @@
       .attr("r", function (d) { return d.r * 1.5; });
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
-      .attr("fill", function (d) { return d.ring && !d.browserTab ? theme.ink : d.color; })
+      .classed("waiting", function (d) { return !!d.waiting; })
+      .attr("fill", function (d) { return d.ring ? theme.accent : d.color; })
       .attr("fill-opacity", 1)
-      .attr("stroke", function (d) { return d.ring && d.browserTab ? theme.ink : theme.surface; })
+      .attr("stroke", function (d) { return d.ring ? theme.accent : theme.surface; })
       .attr("stroke-width", 1.5);
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })
-      .attr("fill", function (d) { return d.ring ? theme.ink : d.color; })
+      .attr("fill", function (d) { return d.ring ? theme.accent : d.color; })
       .attr("font-weight", function (d) { return d.kind === "group" || d.ring ? 600 : 500; });
     updateLabelSizes(d3.zoomTransform(svg.node()).k);
     nodeSel.filter(function (d) { return d.ring; }).raise();

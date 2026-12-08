@@ -33,7 +33,7 @@ try {
   const group = members => ({ kind: 'group', id: 'agora', name: 'Agora', members });
   async function render(items, settle = true, selectedId = null, recenter = null) {
     await page.evaluate(({ items, settle, selectedId, recenter }) => {
-      window.c12Graph.render({ theme: { fontSize: 12 }, items, selectedId, recenter });
+      window.c12Graph.render({ theme: { fontSize: 12, accent: "#1670ba" }, items, selectedId, recenter });
       if (settle && items.length) window.c12Graph.settle();
     }, { items, settle, selectedId, recenter });
     assert.deepEqual(errors, []);
@@ -96,8 +96,34 @@ try {
   await render([ws('market', [participant, { id: 'detached', surfaces: [browserTab] }])]);
   assert.deepEqual(await incoming('detached'), ['grok-pane', 'market']);
   await render([ws('local', [{ id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser' }] }])], true, 'local');
-  assert.equal(await page.locator('g.node[data-id="local-pane"] circle.dot').getAttribute('fill'), '#6C71C4');
+  const dot = page.locator('g.node[data-id="local-pane"] circle.dot');
+  assert.equal(await dot.getAttribute('fill'), '#1670ba');
   assert.equal((await datum('local-pane')).color, '#6C71C4');
+  const animationName = () => dot.evaluate(el => getComputedStyle(el).animationName);
+  assert.equal(await animationName(), 'none');
+  const waitingPane = { id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser', waiting: true }] };
+  await render([ws('local', [waitingPane])]);
+  assert.equal(await dot.getAttribute('fill'), '#268bd2');
+  assert.equal(await animationName(), 'waiting-pulse');
+  assert.deepEqual(await dot.evaluate(el => {
+    const pulse = el.getAnimations()[0];
+    pulse.pause();
+    return [0, 800].map(t => {
+      pulse.currentTime = t;
+      return Number(getComputedStyle(el).fillOpacity);
+    });
+  }), [1, 0.4]);
+  await render([ws('local', [waitingPane])], true, 'local');
+  assert.equal(await dot.getAttribute('fill'), '#1670ba');
+  assert.equal(await animationName(), 'waiting-pulse');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await animationName(), 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  waitingPane.surfaces[0].waiting = false;
+  await render([ws('local', [waitingPane])]);
+  assert.equal(await animationName(), 'none');
+  assert.equal(await dot.getAttribute('fill'), '#6C71C4');
+  checks.push('focus matches the pane accent and waiting pulses independently, respecting reduced motion');
   checks.push('Browser telemetry stays violet and linked to its agent across pane moves.');
   const serviceWorkspace = ws('service-workspace', [{
     id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
