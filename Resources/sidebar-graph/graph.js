@@ -225,16 +225,9 @@
     var links = [];
     var nodeColor = d3.interpolateRgb(theme.muted, "#ffffff");
     var selectedId = payload.selectedId;
-    var owners = new Map();
-    var browsers = [];
     function add(node, parent, surface) {
       var observer = surface && surface.agoraObserver;
       var browser = observer && observer.stream === "browser";
-      if (observer && observer.root && observer.market && observer.participant) {
-        var owner = JSON.stringify([observer.root, observer.market, observer.participant]);
-        if (browser) browsers.push({ owner: owner, node: node });
-        if (observer.stream === "agent") owners.set(owner, owners.has(owner) ? null : node);
-      }
       node.parent = parent;
       var parentNode = parent && nodesById.get(parent);
       node.depth = parentNode ? parentNode.depth + 1 : 0;
@@ -293,10 +286,6 @@
       } else {
         workspace(item, null, false);
       }
-    });
-    browsers.forEach(function (browser) {
-      var owner = owners.get(browser.owner);
-      if (owner) links.push({ source: owner.id, target: browser.node.id, color: browser.node.color, width: 1 });
     });
     // Focus can mark the workspace, pane and surface in the same branch.
     // Collapse rules have already run: highlight only its deepest visible node.

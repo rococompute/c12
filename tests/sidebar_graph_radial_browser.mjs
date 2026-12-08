@@ -91,10 +91,11 @@ try {
     lines.map(line => line.__data__).filter(edge => edge.target.id === id).map(edge => edge.source.id).sort(), id);
   await render(participantItems(qaPane));
   assert.equal((await datum('qa')).color, '#6C71C4');
-  assert.deepEqual(await incoming('qa'), ['grok-agent', 'grok-pane']);
+  assert.deepEqual(await incoming('qa'), ['grok-pane']);
+  assert.deepEqual(await incoming('grok-agent'), ['grok-pane']);
   assert.equal((await clicked('qa')).surfaceId, 'qa');
   await render([ws('market', [participant, { id: 'detached', surfaces: [browserTab] }])]);
-  assert.deepEqual(await incoming('detached'), ['grok-pane', 'market']);
+  assert.deepEqual(await incoming('detached'), ['market']);
   await render([ws('local', [{ id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser' }] }])], true, 'local');
   const dot = page.locator('g.node[data-id="local-pane"] circle.dot');
   assert.equal(await dot.getAttribute('fill'), '#1670ba');
@@ -126,7 +127,7 @@ try {
   assert.equal(await animationName(), 'none');
   assert.equal(await dot.getAttribute('fill'), '#6C71C4');
   checks.push('focus matches the pane accent and waiting pulses independently, respecting reduced motion');
-  checks.push('Browser telemetry stays violet and linked to its agent across pane moves.');
+  checks.push('The agent and violet browser are sibling leaves; moving the browser preserves only its new parent edge.');
   const serviceWorkspace = ws('service-workspace', [{
     id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
     surfaces: [{ id: 'service-surface', title: 'Agora service', type: 'terminal',
