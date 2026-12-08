@@ -268,11 +268,14 @@
         var only = surfaces.length === 1 ? surfaces[0] : null;
         var agents = surfaces.filter(function (s) { return s.agoraObserver && s.agoraObserver.stream === "agent"; });
         var owner = agents.length === 1 ? agents[0].agoraObserver : null;
-        var hasOwnerBrowser = owner && surfaces.some(function (s) {
+        function ownBrowser(s) {
           var b = s.agoraObserver;
-          return b && b.stream === "browser" && b.root === owner.root && b.market === owner.market && b.participant === owner.participant;
-        });
-        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : (hasOwnerBrowser ? owner.participant : ""),
+          return !!(owner && b && b.stream === "browser" && b.root === owner.root && b.market === owner.market && b.participant === owner.participant);
+        }
+        var hasOwnerBrowser = surfaces.some(ownBrowser);
+        // An agent and its browser: the pane is only their grouping node, so
+        // it stays unlabelled and both leaves keep their labels on.
+        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "",
               pantheonRole: marketRole(only, market), pantheonMarket: ws.id,
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
@@ -284,6 +287,7 @@
                 hoverLabel: surfaceHover(surface),
                 workspaceId: ws.id, surfaceId: surface.id,
                 waiting: !!surface.waiting,
+                labelAlways: hasOwnerBrowser && (surface === agents[0] || ownBrowser(surface)),
                 ring: selected && surface.focused }, pane.id, surface);
         });
       });
@@ -436,7 +440,7 @@
         return g;
       })
       .attr("data-id", function (d) { return d.id; })
-      .classed("label-on-hover", function (d) { return d.depth > 2; })
+      .classed("label-on-hover", function (d) { return d.depth > 2 && !d.labelAlways; })
       .classed("clickable", true);
 
     nodeSel.select("title")

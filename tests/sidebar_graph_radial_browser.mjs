@@ -97,8 +97,19 @@ try {
     lines.map(line => line.__data__).filter(edge => edge.target.id === id).map(edge => edge.source.id).sort(), id);
   await render(participantItems(qaPane));
   assert.equal((await datum('qa')).color, '#6C71C4');
-  assert.equal((await datum('grok-pane')).label, 'grok-1');
+  assert.equal((await datum('grok-pane')).label, '');
+  assert.equal(await page.locator('g.node[data-id="grok-pane"] text').textContent(), '');
   assert.equal((await datum('qa')).label, 'grok-1 browser');
+  const labelShown = id => page.locator(`g.node[data-id="${id}"]`).evaluate(g =>
+    !g.classList.contains('label-on-hover') && getComputedStyle(g.querySelector('text')).opacity === '1');
+  assert.ok(await labelShown('qa'), 'the browser leaf keeps its label on');
+  assert.ok(await labelShown('grok-agent'), 'the agent leaf keeps its label on');
+  assert.equal(await page.locator('g.node[data-id="grok-agent"] text').textContent(), 'grok-1');
+  await render(participantItems({ ...qaPane, surfaces: [...qaPane.surfaces, builds] }));
+  assert.ok(await labelShown('qa') && await labelShown('grok-agent'));
+  assert.ok(!(await labelShown('build-log')), 'other tabs in the pane stay hover-only');
+  await render(participantItems(qaPane));
+  checks.push('an agent and its browser: unlabelled grouping node, leaf labels always on');
   assert.deepEqual(await incoming('qa'), ['grok-pane']);
   assert.deepEqual(await incoming('grok-agent'), ['grok-pane']);
   assert.equal((await clicked('qa')).surfaceId, 'qa');
