@@ -25,7 +25,18 @@
     // and equal sectors. All descendants expand around this same origin.
     var rings = [];
     var rootSector = TURN / Math.max(1, roots.length);
-    function visit(entry, depth, angle, sector) {
+    // Tab order reads left to right on a subgraph pointing up or down and top
+    // to bottom on one pointing sideways. Measured counterclockwise from
+    // straight up, a subgraph in (0, 180] degrees lays its children out
+    // counterclockwise; one in (180, 360) or exactly up lays them out
+    // clockwise. Screen y grows downward, so a growing angle turns clockwise.
+    // The whole subgraph keeps its top node's winding, so leaves stay in tab
+    // order around the ring even where a branch crosses straight down.
+    function counterclockwise(angle) {
+      var fromUp = ((-Math.PI / 2 - angle) % TURN + TURN) % TURN;
+      return fromUp > 1e-9 && fromUp <= Math.PI + 1e-9;
+    }
+    function visit(entry, depth, angle, sector, ccw) {
       entry.angle = angle;
       (rings[depth] || (rings[depth] = [])).push(entry);
       var children = entry.children;
@@ -34,12 +45,14 @@
       var step = fan / Math.max(1, children.length);
       children.forEach(function (child, index) {
         var childAngle = atCentre ? -Math.PI / 2 + index * step :
+          ccw ? angle + fan / 2 - (index + 0.5) * step :
           angle - fan / 2 + (index + 0.5) * step;
-        visit(child, depth + 1, childAngle, step);
+        visit(child, depth + 1, childAngle, step, atCentre ? counterclockwise(childAngle) : ccw);
       });
     }
     roots.forEach(function (root, index) {
-      visit(root, 0, -Math.PI / 2 + index * rootSector, rootSector);
+      var angle = -Math.PI / 2 + index * rootSector;
+      visit(root, 0, angle, rootSector, counterclockwise(angle));
     });
 
     var rootOffset = roots.length > 1 ? 0.5 : 0;

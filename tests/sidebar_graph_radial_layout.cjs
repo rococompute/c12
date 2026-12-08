@@ -151,3 +151,49 @@ test('renames and waiting statuses do not reshuffle targets; replaced models lea
   near(replacement[0].targetX, 0); near(replacement[0].targetY, 0);
   assert.deepEqual(radial([]), []);
 });
+
+test('tabs read left to right on up and down subgraphs and top to bottom on side ones', () => {
+  // Four directions, as separate roots on the shared ring and as children of
+  // one centred root. Index 0 is up; the rest follow clockwise: right, down, left.
+  const expect = [['targetX', 1], ['targetY', 1], ['targetX', 1], ['targetY', 1]];
+  function check(nodes, tops, label) {
+    radial(nodes);
+    tops.forEach((top, direction) => {
+      const tabs = nodes.filter(n => n.parent === top);
+      const [axis, sign] = expect[direction];
+      for (let i = 1; i < tabs.length; i++) {
+        assert.ok(sign * (tabs[i][axis] - tabs[i - 1][axis]) > 0,
+          `${label}: ${top} tab ${i} should follow tab ${i - 1} along ${axis}`);
+      }
+      // Grandchildren keep the same winding so every leaf stays in tab order.
+      const leaves = tabs.flatMap(tab => nodes.filter(n => n.parent === tab.id));
+      for (let i = 1; i < leaves.length; i++) {
+        assert.ok(sign * (leaves[i][axis] - leaves[i - 1][axis]) > 0,
+          `${label}: ${top} leaf ${i} should follow leaf ${i - 1} along ${axis}`);
+      }
+    });
+  }
+  for (const count of [2, 4]) {
+    const nodes = [], tops = [];
+    for (let r = 0; r < count; r++) {
+      tops.push(`root${r}`);
+      nodes.push(node(`root${r}`));
+      for (let t = 0; t < 3; t++) {
+        nodes.push(node(`tab${r}-${t}`, `root${r}`));
+        for (let l = 0; l < 2; l++) nodes.push(node(`leaf${r}-${t}-${l}`, `tab${r}-${t}`));
+      }
+    }
+    // With two roots the second points down, which reads like direction 2.
+    check(nodes, count === 2 ? [tops[0], , tops[1]] : tops, `${count} roots`);
+  }
+  const nodes = [node('centre')], tops = [];
+  for (let w = 0; w < 4; w++) {
+    tops.push(`ws${w}`);
+    nodes.push(node(`ws${w}`, 'centre'));
+    for (let t = 0; t < 3; t++) {
+      nodes.push(node(`tab${w}-${t}`, `ws${w}`));
+      for (let l = 0; l < 2; l++) nodes.push(node(`leaf${w}-${t}-${l}`, `tab${w}-${t}`));
+    }
+  }
+  check(nodes, tops, 'centred root');
+});
