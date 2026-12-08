@@ -61,7 +61,10 @@ struct AgoraClientChecks {
         check("browser observer rejects traversal", browser.command(configuration: config) == nil)
         let legacy = Data("{\"root\":\"\(state.path)\",\"market\":\"calc\",\"participant\":\"codex-1\"}".utf8)
         check("legacy observer descriptors still decode", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: legacy).stream == nil)
-        check("a stream requires a participant", AgoraObserverDescriptor(root: state.path, market: "calc", participant: nil, stream: .node).command(configuration: config) == nil)
+        let builds = AgoraObserverDescriptor(root: state.path, market: "calc", participant: nil, stream: .builds)
+        check("build observer belongs to the market", builds.key == "market/calc/builds" && builds.command(configuration: config) == config.command(["market", "watch-builds", "calc"]))
+        check("a participant cannot own the market build observer", AgoraObserverDescriptor(root: state.path, market: "calc", participant: "alpha", stream: .builds).command(configuration: config) == nil)
+        check("a node stream requires a participant", AgoraObserverDescriptor(root: state.path, market: "calc", participant: nil, stream: .node).command(configuration: config) == nil)
         var bad = value; bad["version"] = 2
         check("unknown catalog versions are rejected", (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: bad), configuration: config)) == nil)
         bad = value; bad["root"] = root.path

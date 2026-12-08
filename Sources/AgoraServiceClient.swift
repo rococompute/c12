@@ -45,7 +45,7 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
     let root: String
     let market: String?
     let participant: String?
-    enum Stream: String, Codable, Sendable { case agent, node, browser }
+    enum Stream: String, Codable, Sendable { case agent, node, browser, builds }
     var stream: Stream? = nil
 
     var browserID: String? = nil
@@ -77,6 +77,10 @@ struct AgoraObserverDescriptor: Codable, Equatable, Sendable {
         guard browserID == nil || stream == .browser else { return nil }
         if let market {
             guard Self.validID(market) else { return nil }
+            if stream == .builds {
+                guard participant == nil else { return nil }
+                return configuration.command(["market", "watch-builds", market])
+            }
             if let participant {
                 guard Self.validID(participant) else { return nil }
                 if stream == .browser {
@@ -108,6 +112,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let id: String
         let state: [String]
         let participants: [Participant]
+        var hasBuilds: Bool? = nil
 
         var workspaceTitle: String {
             let prefix = String(id.prefix { !$0.isNumber }).trimmingCharacters(in: CharacterSet(charactersIn: "-"))

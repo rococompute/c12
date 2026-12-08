@@ -222,6 +222,21 @@ try:
     wait(lambda: stopped_title not in panel_titles())
     check("browser exit closes only its panel while the same agent VM is active",
           {"alpha", "alpha / Pantheon", browser_title} <= panel_titles() and alpha_browser()["id"] == replacement["id"])
+    receipts = runtime / "verification"
+    receipts.mkdir(exist_ok=True)
+    (receipts / "market-ci.fixture").write_text("Build started on remote-fixture\n")
+    def build_panel():
+        return next((p for a in market_tree()["areas"] for p in a["panels"] if p["title"] == "Builds"), None)
+    build = wait(build_panel)
+    def build_text():
+        return json.dumps(rpc("panel.read_text", workspace_id=alpha_workspace()["id"], panel_id=build["id"], scrollback=True))
+    wait(lambda: "remote-fixture" in build_text())
+    with (receipts / "market-ci.fixture").open("a") as output:
+        output.write("remote build passed\n")
+    wait(lambda: "remote build passed" in build_text())
+    check("market Builds panel streams its runner output in the right grid",
+          any(build["id"] in [p["id"] for p in a["panels"]] and a["layout"]["split_path"][0] == "H:right"
+              for a in market_tree()["areas"]))
     original_panel_ids = {p["id"] for a in market_tree()["areas"] for p in a["panels"]}
     wait(lambda: "Preserve README.md." in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
     check("Markdown viewer reads actual plan content", True)
@@ -254,7 +269,7 @@ try:
     check("restored observer terminals reattach to output", True)
     restored_tree = market_tree()
     check("native restore preserves every market panel and tab ID", {p["id"] for a in restored_tree["areas"] for p in a["panels"]} == original_panel_ids)
-    check("native restore preserves the five-area market layout", len(restored_tree["areas"]) == 5)
+    check("native restore preserves the market layout including Builds", len(restored_tree["areas"]) == 6)
     check("retained stopped markets remain stopped", not list((runtime / "processes").glob("*.json")))
     market_id = alpha_workspace()["id"]
     cli("market", "teardown", "retained")

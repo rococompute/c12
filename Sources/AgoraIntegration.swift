@@ -206,6 +206,7 @@ final class AgoraIntegration {
             save()
             if view.observer.market != nil { marketsChanged(in: owner) }
         }
+        reconcileBuilds(snapshot)
         reconcileBrowsers(snapshot)
         // Older versions made a workspace per participant. Retire only untouched
         // observer-only views, after the market's combined view exists. User
@@ -224,6 +225,28 @@ final class AgoraIntegration {
         }
         retireRemovedMarkets(snapshot, group: group)
         save()
+    }
+
+    private func reconcileBuilds(_ snapshot: AgoraServiceSnapshot) {
+        let workspaces = managers.flatMap(\.workspaces)
+        for run in snapshot.runs where run.hasBuilds == true && !run.state.contains("finished") {
+            let descriptor = AgoraObserverDescriptor(root: snapshot.root, market: run.id, participant: nil, stream: .builds)
+            guard !seen.contains(descriptor.key) else { continue }
+            if workspaces.contains(where: { ws in ws.panels.values.contains { ($0 as? TerminalPanel)?.agoraObserver == descriptor } }) {
+                seen.insert(descriptor.key)
+                continue
+            }
+            guard let workspace = workspaces.first(where: { $0.id == bindings.workspaces["market/" + run.id] }),
+                  let anchor = run.participants.reversed().compactMap({ participant in
+                      workspace.panels.values.first { ($0 as? TerminalPanel)?.agoraObserver == self.observer(run, participant, .agent) }
+                  }).first,
+                  let command = descriptor.command(configuration: configuration),
+                  let builds = workspace.newTerminalSplit(from: anchor.id, orientation: .vertical,
+                                                          focus: false, initialCommand: command) else { continue }
+            builds.agoraObserver = descriptor
+            workspace.setPanelCustomTitle(panelId: builds.id, title: "Builds")
+            seen.insert(descriptor.key)
+        }
     }
 
     private func reconcileBrowsers(_ snapshot: AgoraServiceSnapshot) {
