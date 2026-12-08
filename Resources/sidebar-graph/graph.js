@@ -233,7 +233,10 @@
       node.depth = parentNode ? parentNode.depth + 1 : 0;
       node.r = ROOT_RADIUS + RADIUS_STEP * node.depth;
       node.browserTab = !!(browser || (surface && surface.type === "browser"));
-      node.color = node.waiting ? theme.waiting : node.browserTab ? "#6C71C4" : nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
+      if (node.waiting) node.color = theme.waiting;
+      else if (node.browserTab) node.color = "#6C71C4";
+      else if (observer && observer.stream === "builds") node.color = "#D33682";
+      else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       nodesById.set(node.id, node);
       nodes.push(node);
       if (parentNode) links.push({ source: parent, target: node.id, color: parentNode.color,

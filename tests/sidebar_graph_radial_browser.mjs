@@ -85,6 +85,12 @@ try {
     await page.locator(`g.node[data-id="${id}"] circle.dot`).click();
     return page.evaluate(() => window.graphMessages.filter(m => m.type === 'select').at(-1));
   }
+  const builds = { id: 'build-log', type: 'terminal', title: 'Builds', agoraObserver: { root: '/local/agora', market: 'calc', stream: 'builds' } };
+  await render([ws('market', [{ id: 'build-pane', surfaces: [builds] }])]);
+  assert.equal(await page.locator('g.node[data-id="build-pane"] circle.dot').getAttribute('fill'), '#D33682');
+  await render(participantItems({ ...participant, surfaces: [...participant.surfaces, builds] }));
+  assert.equal((await datum('build-log')).color, '#D33682');
+  checks.push('Builds are magenta in a dedicated pane and as a tab.');
   const browserTab = { id: 'qa', type: 'terminal', title: 'renamed', agoraObserver: observer('browser') };
   const qaPane = { ...participant, surfaces: [...participant.surfaces, browserTab] };
   const incoming = id => page.locator('g.links line').evaluateAll((lines, id) =>
