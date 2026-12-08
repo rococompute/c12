@@ -165,6 +165,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let controller = workspace.bonsplitController
         let focusedPaneId = controller.focusedPaneId
         let focusedPanelId = workspace.focusedPanelId
+        let agora = AgoraServiceConfiguration.resolve()
         return controller.allPaneIds.map { paneId in
             let selectedTabId = controller.selectedTab(inPane: paneId)?.id
             var selectedSurfaceId: String?
@@ -172,13 +173,15 @@ struct SidebarGraphPayload: Encodable, Equatable {
                 guard let panelId = workspace.tabIdFromBonsplitTabId(tab.id),
                       let panel = workspace.panels[panelId] else { return nil }
                 if tab.id == selectedTabId { selectedSurfaceId = panelId.uuidString }
+                let observer = (panel as? TerminalPanel)?.agoraObserver ??
+                    AgoraObserverDescriptor.browserViewer(at: (panel as? BrowserPanel)?.currentURL, configuration: agora)
                 return Surface(
                     id: panelId.uuidString,
                     title: workspace.panelTitle(panelId: panelId) ?? panel.displayTitle,
                     type: panel.panelType.rawValue,
                     focused: panelId == focusedPanelId,
                     waiting: tab.activityState == .waiting,
-                    agoraObserver: (panel as? TerminalPanel)?.agoraObserver,
+                    agoraObserver: observer,
                     filePath: (panel as? MarkdownPanel)?.filePath
                 )
             }

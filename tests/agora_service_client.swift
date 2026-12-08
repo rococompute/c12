@@ -56,6 +56,8 @@ struct AgoraClientChecks {
         try FileManager.default.createDirectory(at: viewer.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data().write(to: viewer)
         check("viewer belongs to this participant and session", browser.browserViewerURL(configuration: config) == viewer)
+        check("native graph viewer resolves its owner", AgoraObserverDescriptor.browserViewer(at: viewer, configuration: config) == browser)
+        check("unrelated pages have no Agora browser owner", AgoraObserverDescriptor.browserViewer(at: viewer.deletingLastPathComponent().appendingPathComponent("page.html"), configuration: config) == nil)
         browser.browserID = "../escape"
         check("browser viewer rejects traversal", browser.browserViewerURL(configuration: config) == nil)
         check("browser observer rejects traversal", browser.command(configuration: config) == nil)

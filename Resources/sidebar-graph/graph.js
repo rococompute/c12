@@ -159,6 +159,8 @@
   // The model as nodes and links. Groups and ungrouped workspaces have no
   // parent; every other node is linked to its parent.
   function surfaceLabel(surface) {
+    var observer = surface.agoraObserver;
+    if (observer && observer.participant && observer.stream === "browser") return observer.participant + " browser";
     return surface.title || surface.type || "Surface";
   }
 
@@ -264,7 +266,13 @@
         // A pane with one surface is a leaf: one node, named after the
         // surface, with no child. Panes with several surfaces show them.
         var only = surfaces.length === 1 ? surfaces[0] : null;
-        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : "",
+        var agents = surfaces.filter(function (s) { return s.agoraObserver && s.agoraObserver.stream === "agent"; });
+        var owner = agents.length === 1 ? agents[0].agoraObserver : null;
+        var hasOwnerBrowser = owner && surfaces.some(function (s) {
+          var b = s.agoraObserver;
+          return b && b.stream === "browser" && b.root === owner.root && b.market === owner.market && b.participant === owner.participant;
+        });
+        add({ id: pane.id, kind: "pane", label: only ? surfaceLabel(only) : (hasOwnerBrowser ? owner.participant : ""),
               pantheonRole: marketRole(only, market), pantheonMarket: ws.id,
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",

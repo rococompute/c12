@@ -97,11 +97,14 @@ try {
     lines.map(line => line.__data__).filter(edge => edge.target.id === id).map(edge => edge.source.id).sort(), id);
   await render(participantItems(qaPane));
   assert.equal((await datum('qa')).color, '#6C71C4');
+  assert.equal((await datum('grok-pane')).label, 'grok-1');
+  assert.equal((await datum('qa')).label, 'grok-1 browser');
   assert.deepEqual(await incoming('qa'), ['grok-pane']);
   assert.deepEqual(await incoming('grok-agent'), ['grok-pane']);
   assert.equal((await clicked('qa')).surfaceId, 'qa');
   await render([ws('market', [participant, { id: 'detached', surfaces: [browserTab] }])]);
   assert.deepEqual(await incoming('detached'), ['market']);
+  assert.equal((await datum('detached')).label, 'grok-1 browser');
   await render([ws('local', [{ id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser' }] }])], true, 'local');
   const dot = page.locator('g.node[data-id="local-pane"] circle.dot');
   assert.equal(await dot.getAttribute('fill'), '#1670ba');
