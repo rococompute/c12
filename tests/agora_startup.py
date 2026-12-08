@@ -147,7 +147,7 @@ try:
     run("git", "init", "-q", cwd=seed); run("git", "add", ".", cwd=seed)
     run("git", "-c", "user.name=Agora", "-c", "user.email=agora@localhost", "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture", cwd=seed)
     cli("init")
-    cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--participant", "alpha=sh", "--participant", "beta=sh", "--participant", "gamma=sh", "--participant", "delta=sh")
+    cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--disposable-agents", "--participant", "alpha=sh", "--participant", "beta=sh", "--participant", "gamma=sh", "--participant", "delta=sh")
     cli("market", "start", "retained", "--no-agents")
     cli("market", "stop", "retained")
     launch(False)
@@ -193,6 +193,21 @@ try:
         return next((p for p in area["panels"] if p["title"] == browser_title), None)
     browser = wait(alpha_browser)
     check("a spawned browser gets a viewer in its owner's pane", browser["type"] == "browser" and not browser["selected"])
+    durable = browser_logs.parent / "durable"
+    durable.mkdir(exist_ok=True)
+    (durable / "session.env").write_text("")
+    # A late shutdown write belongs to the previous VM.
+    with (browser_logs / (browser_id + ".log")).open("a") as log:
+        log.write("Browser launcher stopped (status -15)\n")
+    wait(lambda: alpha_browser() is None)
+    check("a restart closes the previous browser before a replacement exists", True)
+    browser_id = "abcd1234" * 4
+    browser_title = "alpha / Browser " + browser_id[:8]
+    (browser_logs / (browser_id + ".html")).write_text("<title>Replacement browser</title>")
+    (browser_logs / (browser_id + ".log")).write_text("Chromium ready for agent QA\n")
+    replacement = wait(alpha_browser)
+    check("replacement browser appears once and leaves the agent selected",
+          replacement["id"] != browser["id"] and not replacement["selected"])
     original_panel_ids = {p["id"] for a in market_tree()["areas"] for p in a["panels"]}
     wait(lambda: "Preserve README.md." in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
     check("Markdown viewer reads actual plan content", True)

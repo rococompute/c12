@@ -232,12 +232,32 @@ final class AgoraIntegration {
             guard let marketID = bindings.workspaces["market/" + run.id],
                   workspaces.contains(where: { $0.id == marketID }) else { continue }
             for participant in run.participants {
+                let directory = configuration.stateDirectory.appendingPathComponent(
+                    "runtime/\(run.id)/participants/\(participant.name)")
+                // Agora recreates session.env before launching each durable VM.
+                // The old browser may append shutdown telemetry after that.
+                let sessionStart = try? directory.appendingPathComponent("durable/session.env")
+                    .resourceValues(forKeys: [.creationDateKey]).creationDate
                 for id in participant.browsers ?? [] {
                     var descriptor = observer(run, participant, .browser)
                     descriptor.browserID = id
-                    guard !seen.contains(descriptor.key),
-                          let command = descriptor.command(configuration: configuration) else { continue }
+                    guard let command = descriptor.command(configuration: configuration) else { continue }
                     let viewerURL = descriptor.browserViewerURL(configuration: configuration)
+                    if let sessionStart,
+                       let created = try? directory.appendingPathComponent("browsers/\(id).log")
+                           .resourceValues(forKeys: [.creationDateKey]).creationDate,
+                       created < sessionStart {
+                        for workspace in workspaces {
+                            let stale = workspace.panels.values.filter { panel in
+                                if (panel as? TerminalPanel)?.agoraObserver == descriptor { return true }
+                                guard let viewerURL, let browser = panel as? BrowserPanel else { return false }
+                                return browser.currentURL == viewerURL
+                            }
+                            for panel in stale { _ = workspace.closePanel(panel.id, force: true) }
+                        }
+                        continue
+                    }
+                    guard !seen.contains(descriptor.key) else { continue }
                     let agent = observer(run, participant, .agent)
                     if workspaces.contains(where: { workspace in
                         workspace.panels.values.contains { panel in
