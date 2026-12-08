@@ -102,6 +102,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let name: String
         let provider: String
         var browsers: [String]? = nil
+        var stoppedBrowsers: [String]? = nil
     }
     struct Run: Decodable, Sendable {
         let id: String

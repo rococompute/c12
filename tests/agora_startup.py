@@ -198,7 +198,7 @@ try:
     (durable / "session.env").write_text("")
     # A late shutdown write belongs to the previous VM.
     with (browser_logs / (browser_id + ".log")).open("a") as log:
-        log.write("Browser launcher stopped (status -15)\n")
+        log.write("Previous VM shut down\n")
     wait(lambda: alpha_browser() is None)
     check("a restart closes the previous browser before a replacement exists", True)
     browser_id = "abcd1234" * 4
@@ -208,6 +208,20 @@ try:
     replacement = wait(alpha_browser)
     check("replacement browser appears once and leaves the agent selected",
           replacement["id"] != browser["id"] and not replacement["selected"])
+    # A second browser in this VM exits while the agent and its first browser stay up.
+    stopped_id = "bad0cafe" * 4
+    stopped_title = "alpha / Browser " + stopped_id[:8]
+    stopped_log = browser_logs / (stopped_id + ".log")
+    (browser_logs / (stopped_id + ".html")).write_text("<title>Short-lived browser</title>")
+    stopped_log.write_text("2026-12-08T05:48:02+00:00 Browser launcher started\n")
+    def panel_titles():
+        return {p["title"] for a in market_tree()["areas"] for p in a["panels"]}
+    wait(lambda: stopped_title in panel_titles())
+    with stopped_log.open("a") as log:
+        log.write("2026-12-08T05:56:44+00:00 Browser launcher stopped (status 0)\n")
+    wait(lambda: stopped_title not in panel_titles())
+    check("browser exit closes only its panel while the same agent VM is active",
+          {"alpha", "alpha / Pantheon", browser_title} <= panel_titles() and alpha_browser()["id"] == replacement["id"])
     original_panel_ids = {p["id"] for a in market_tree()["areas"] for p in a["panels"]}
     wait(lambda: "Preserve README.md." in rpc("markdown.get_content", workspace_id=alpha_workspace()["id"], panel_id=plan_panel["id"])["content"])
     check("Markdown viewer reads actual plan content", True)

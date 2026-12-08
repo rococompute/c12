@@ -238,15 +238,18 @@ final class AgoraIntegration {
                 // The old browser may append shutdown telemetry after that.
                 let sessionStart = try? directory.appendingPathComponent("durable/session.env")
                     .resourceValues(forKeys: [.creationDateKey]).creationDate
+                let stopped = Set(participant.stoppedBrowsers ?? [])
                 for id in participant.browsers ?? [] {
                     var descriptor = observer(run, participant, .browser)
                     descriptor.browserID = id
                     guard let command = descriptor.command(configuration: configuration) else { continue }
                     let viewerURL = descriptor.browserViewerURL(configuration: configuration)
-                    if let sessionStart,
-                       let created = try? directory.appendingPathComponent("browsers/\(id).log")
-                           .resourceValues(forKeys: [.creationDateKey]).creationDate,
-                       created < sessionStart {
+                    let previousSession = sessionStart.map { start in
+                        let log = directory.appendingPathComponent("browsers/\(id).log")
+                        guard let created = try? log.resourceValues(forKeys: [.creationDateKey]).creationDate else { return false }
+                        return created < start
+                    } ?? false
+                    if stopped.contains(id) || previousSession {
                         for workspace in workspaces {
                             let stale = workspace.panels.values.filter { panel in
                                 if (panel as? TerminalPanel)?.agoraObserver == descriptor { return true }
