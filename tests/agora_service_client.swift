@@ -38,11 +38,13 @@ struct AgoraClientChecks {
         check("viewing stopped runs does not produce a start command", snapshot.views.allSatisfy { !($0.observer.command(configuration: config) ?? "").contains("'start'") })
         var threadCatalog = value
         let member = ["name": "claude", "provider": "claude"]
-        threadCatalog["runs"] = [["id": "thread-123", "kind": "thread", "state": ["running"], "participants": [member]]]
+        threadCatalog["runs"] = [["id": "thread-123", "kind": "thread", "state": ["running"], "participants": [member], "hasPendingLandings": true]]
         let threads = try AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: threadCatalog), configuration: config)
         let threadPlan = threads.views[1].observer
         let threadAgent = AgoraObserverDescriptor(root: state.path, market: "thread-123", participant: "claude", stream: .agent, thread: true)
-        check("thread workspace opens the interactive plan", threadPlan.command(configuration: config) == config.command(["thread", "panel", "thread-123"]))
+        check("thread workspace uses the live Markdown file", threads.planURL(for: threads.runs[0]).lastPathComponent == "PLAN.md")
+        check("discovering pending landings enables the review tab", threads.runs[0].hasPendingLandings == true)
+        check("thread review opens the interactive landing panel", threadPlan.command(configuration: config) == config.command(["thread", "panel", "thread-123"]))
         check("a running thread has a writable agent pane", threads.runs[0].showsThreadAgent && threadAgent.command(configuration: config) == config.command(["thread", "attach", "thread-123"]))
         for state in ["stopped", "finished"] {
             threadCatalog["runs"] = [["id": "thread-123", "kind": "thread", "state": [state], "participants": [member]]]

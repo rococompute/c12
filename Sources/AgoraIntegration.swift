@@ -132,7 +132,7 @@ final class AgoraIntegration {
             let key = view.observer.key
             let run = snapshot.runs.first { $0.id == view.observer.market }
             if let run, run.isThread {
-                reconcileThread(run, plan: view.observer, owner: owner, group: group)
+                reconcileThread(run, plan: view.observer, planPath: snapshot.planURL(for: run).path, owner: owner, group: group)
                 continue
             }
             let planPath = run.map { snapshot.planURL(for: $0).path }
@@ -238,27 +238,22 @@ final class AgoraIntegration {
     }
 
     private func reconcileThread(_ run: AgoraServiceSnapshot.Run, plan: AgoraObserverDescriptor,
-                                 owner: WorkspaceManager, group: UUID) {
-        guard let participant = run.participants.first, let planCommand = plan.command(configuration: configuration) else { return }
+                                 planPath: String, owner: WorkspaceManager, group: UUID) {
+        guard let participant = run.participants.first else { return }
         let agent = observer(run, participant, .agent)
         let workspaces = managers.flatMap(\.workspaces)
         let existing = workspaces.first { $0.id == bindings.workspaces[plan.key] } ?? workspaces.first { ws in
             ws.groupId == group && ws.panels.values.contains { panel in
                 let descriptor = (panel as? TerminalPanel)?.agoraObserver
-                return descriptor == plan || descriptor == agent
+                return descriptor == plan || descriptor == agent || (panel as? MarkdownPanel)?.filePath == planPath
             }
         }
         guard existing != nil || !seen.contains(plan.key) else { return }
-        let workspace = existing ?? owner.addWorkspace(
-            workingDirectory: configuration.executable.deletingLastPathComponent().path,
-            initialTerminalCommand: planCommand, select: false, eagerLoadTerminal: true, autoWelcomeIfNeeded: false)
+        let workspace = existing ?? owner.addWorkspace(select: false, autoWelcomeIfNeeded: false)
+        let initial = existing == nil ? workspace.focusedTerminalPanel : nil
         if existing == nil {
             workspace.groupId = group
             workspace.setCustomTitle(run.workspaceTitle)
-            workspace.focusedTerminalPanel?.agoraObserver = plan
-            if let initial = workspace.focusedTerminalPanel {
-                workspace.setPanelCustomTitle(panelId: initial.id, title: "Plan")
-            }
             marketsChanged(in: owner)
         }
         bindings.workspaces[plan.key] = workspace.id
@@ -266,15 +261,40 @@ final class AgoraIntegration {
 
         let terminals = workspace.panels.values.compactMap { $0 as? TerminalPanel }
         let agentPanel = terminals.first { $0.agoraObserver == agent }
-        var planPanel = terminals.first { $0.agoraObserver == plan }
-        if planPanel == nil, let anchor = agentPanel, !run.showsThreadAgent {
-            // Keep access to pending landings when the last agent pane is retired.
-            planPanel = workspace.newTerminalSplit(from: anchor.id, orientation: .horizontal, insertFirst: true,
-                                                   focus: false, initialCommand: planCommand)
-            planPanel?.agoraObserver = plan
-            if let planPanel { workspace.setPanelCustomTitle(panelId: planPanel.id, title: "Plan") }
+        let review = terminals.first { $0.agoraObserver == plan }
+        var markdown = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == planPath }
+        if markdown == nil {
+            if let placeholder = review ?? initial, let pane = workspace.paneId(forPanelId: placeholder.id) {
+                markdown = workspace.newMarkdownPanel(inPane: pane, filePath: planPath, focus: false)
+                if let markdown, let tab = workspace.bonsplitTabIdFromTabId(markdown.id) {
+                    workspace.bonsplitController.selectTab(tab)
+                }
+            } else if let agentPanel {
+                markdown = workspace.newMarkdownSplit(from: agentPanel.id, orientation: .horizontal,
+                                                      insertFirst: true, filePath: planPath, focus: false)
+            } else if let pane = workspace.bonsplitController.allPaneIds.first {
+                markdown = workspace.newMarkdownPanel(inPane: pane, filePath: planPath, focus: false)
+            }
         }
-        guard let planPanel else { return }
+        guard let planPanel = markdown else { return }
+        if let initial { _ = workspace.closePanel(initial.id, force: true) }
+
+        let reviewKey = plan.key + "/review"
+        if run.hasPendingLandings == true {
+            if let review {
+                if !seen.contains(reviewKey) { workspace.setPanelCustomTitle(panelId: review.id, title: "Review landings") }
+                seen.insert(reviewKey)
+            } else if !seen.contains(reviewKey), let pane = workspace.paneId(forPanelId: planPanel.id),
+                      let command = plan.command(configuration: configuration),
+                      let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) {
+                panel.agoraObserver = plan
+                workspace.setPanelCustomTitle(panelId: panel.id, title: "Review landings")
+                seen.insert(reviewKey)
+            }
+        } else {
+            if let review { _ = workspace.closePanel(review.id, force: true) }
+            seen.remove(reviewKey)
+        }
         if !run.showsThreadAgent {
             if let agentPanel { _ = workspace.closePanel(agentPanel.id, force: true) }
             seen.remove(agent.key)
@@ -409,7 +429,7 @@ final class AgoraIntegration {
             if let observer = (panel as? TerminalPanel)?.agoraObserver {
                 return observer.root == snapshot.root ? observer.market : nil
             }
-            if let path = (panel as? MarkdownPanel)?.filePath, path.hasPrefix(runtime), path.hasSuffix("/plan.md") {
+            if let path = (panel as? MarkdownPanel)?.filePath, path.hasPrefix(runtime), (path.hasSuffix("/plan.md") || path.hasSuffix("/PLAN.md")) {
                 let id = String(path.dropFirst(runtime.count).dropLast("/plan.md".count))
                 return AgoraObserverDescriptor.validID(id) ? id : nil
             }

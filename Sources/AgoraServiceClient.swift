@@ -137,6 +137,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let participants: [Participant]
         var building: Bool? = nil
         var kind: String? = nil
+        var hasPendingLandings: Bool? = nil
 
         var isThread: Bool { kind == "thread" }
         var showsThreadAgent: Bool { isThread && state.contains("running") }
@@ -178,7 +179,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
 
     func planURL(for run: Run) -> URL {
         URL(fileURLWithPath: root).appendingPathComponent("runtime", isDirectory: true)
-            .appendingPathComponent(run.id, isDirectory: true).appendingPathComponent("plan.md")
+            .appendingPathComponent(run.id, isDirectory: true).appendingPathComponent(run.isThread ? "PLAN.md" : "plan.md")
     }
 }
 

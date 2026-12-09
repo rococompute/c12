@@ -222,8 +222,7 @@
     if (!surface || !market) return null;
     var observer = surface.agoraObserver;
     if (observer && observer.stream === "agent" && observer.root === market.root && observer.market === market.market) return "agent";
-    if (observer && observer.thread && observer.participant == null && observer.root === market.root && observer.market === market.market) return "plan";
-    var planPath = market.root.replace(/\/+$/, "") + "/runtime/" + market.market + "/plan.md";
+    var planPath = market.root.replace(/\/+$/, "") + "/runtime/" + market.market + (market.thread ? "/PLAN.md" : "/plan.md");
     return surface.type === "markdown" && surface.filePath === planPath ? "plan" : null;
   }
 
