@@ -302,7 +302,7 @@
     (payload.items || []).forEach(function (item) {
       if (item.kind === "group") {
         var members = item.members || [];
-        add({ id: item.id, kind: "group", label: item.name || "Group",
+        add({ id: item.id, kind: "group", isAgora: item.isAgora === true, label: item.name || "Group",
               ring: members.some(function (m) { return m.id === selectedId; }) }, null);
         members.forEach(function (m) { workspace(m, item.id, members.length === 1); });
       } else {

@@ -110,6 +110,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         var name: String? = nil
         var title: String? = nil
         let color: String?
+        var isAgora: Bool? = nil
         var members: [Member]? = nil
         var panes: [Pane]? = nil
     }
@@ -143,7 +144,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                                   panes: panes(of: ws))
                 }
                 return Item(kind: "group", id: group.id.uuidString, name: memberIds.count == 1 ? numbered(group.name, id: memberIds[0]) : group.name,
-                            color: color(group.color), members: members)
+                            color: color(group.color), isAgora: group.isAgora, members: members)
             case .workspace(let id):
                 guard let ws = workspacesById[id] else { return nil }
                 return Item(kind: "workspace", id: id.uuidString, number: numbers[id], title: numbered(ws.title, id: ws.id), color: color(ws.customColor),

@@ -213,3 +213,24 @@ test('the second sibling around the centre sits on the left, for roots and centr
     assert.ok(centred[2].targetX < 0, `${count} children: the second child should be on the left`);
   }
 });
+
+test('Agora anchors twelve o’clock with regular roots counterclockwise and members clockwise', () => {
+  for (const regularCount of [0, 1, 3, 8]) {
+    const regular = Array.from({ length: regularCount }, (_, i) => node('ws' + i));
+    const agora = { ...node('managed-group'), isAgora: true };
+    const members = [node('backend', agora.id), node('thread', agora.id), node('market', agora.id)];
+    radial([...regular, agora, ...members]);
+    near(agora.targetX, 0);
+    if (regularCount) assert.ok(agora.targetY < 0);
+    regular.forEach((ws, i) => {
+      const angle = -Math.PI / 2 - (i + 1) * 2 * Math.PI / (regularCount + 1);
+      const radius = Math.hypot(ws.targetX, ws.targetY);
+      near(ws.targetX, radius * Math.cos(angle));
+      near(ws.targetY, radius * Math.sin(angle));
+    });
+    members.forEach((ws, i) => {
+      assert.ok(ws.targetY < agora.targetY);
+      if (i) assert.ok(ws.targetX > members[i - 1].targetX);
+    });
+  }
+});

@@ -20,6 +20,10 @@
       else roots.push(entry);
     });
 
+    // The managed Agora group anchors twelve o’clock regardless of its sidebar number.
+    var agoraIndex = roots.findIndex(function (entry) { return entry.node.isAgora; });
+    if (agoraIndex > 0) roots.unshift(roots.splice(agoraIndex, 1)[0]);
+
     // A layout-only common centre, never a rendered node or an extra edge.
     // One root sits at the centre; several roots share a compact inner ring
     // and equal sectors. All descendants expand around this same origin.
@@ -40,7 +44,7 @@
       entry.angle = angle;
       (rings[depth] || (rings[depth] = [])).push(entry);
       var children = entry.children;
-      var atCentre = roots.length === 1 && depth === 0;
+      var atCentre = roots.length === 1 && depth === 0 && !entry.node.isAgora;
       var fan = atCentre ? TURN : Math.min(sector, TURN / 3);
       var step = fan / Math.max(1, children.length);
       children.forEach(function (child, index) {
