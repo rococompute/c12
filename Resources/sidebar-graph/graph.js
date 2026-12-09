@@ -29,6 +29,11 @@
   var ROOT_RADIUS = 8;
   var RADIUS_STEP = 2;
   var NODE_COLOR_LEVELS = 4;
+  // The watch feed uses the same visible hierarchy and focus rules as the sidebar.
+  if (typeof module === "object" && module.exports) {
+    module.exports = model;
+    return;
+  }
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
   var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#268bd2", surface: "#1e1e1e", waiting: "#268bd2", fontSize: 12, fontFamilies: [] };
@@ -221,7 +226,7 @@
     return surface.type === "markdown" && surface.filePath === planPath ? "plan" : null;
   }
 
-  function model(payload) {
+  function model(payload, theme, d3) {
     var nodes = [];
     var nodesById = new Map();
     var links = [];
@@ -351,7 +356,7 @@
     empty.style.color = theme.muted;
     empty.style.fontSize = labelFontSize() + "px";
 
-    var graph = items.length ? model(payload) : { nodes: [], links: [] };
+    var graph = items.length ? model(payload, theme, d3) : { nodes: [], links: [] };
     c12RadialLayout(graph.nodes, nodeClearance);
     var shown = graph.nodes.filter(function (n) { return positions.has(n.id); });
     var moves = shown.some(function (n) {

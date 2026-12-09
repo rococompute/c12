@@ -643,13 +643,17 @@ extension TerminalController {
                             selected: workspace.id == manager.selectedWorkspaceId
                         )
                     }
-                    windowNodes.append(
-                        v2TreeWindowNode(
-                            summary: summary,
-                            index: windowIndex,
-                            workspaceNodes: workspaceNodesForWindow
-                        )
-                    )
+                    var node = v2TreeWindowNode(summary: summary, index: windowIndex, workspaceNodes: workspaceNodesForWindow)
+                    if v2Bool(params, "include_sidebar_graph") == true {
+                        let appearance = app.mainWindow(for: summary.windowId)?.effectiveAppearance ?? NSApp.effectiveAppearance
+                        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                        let payload = SidebarGraphPayload.make(manager: manager, colorScheme: dark ? .dark : .light)
+                        if let data = try? JSONEncoder().encode(payload),
+                           let graph = try? JSONSerialization.jsonObject(with: data) {
+                            node["sidebar_graph"] = graph
+                        }
+                    }
+                    windowNodes.append(node)
 
                 case "workspace":
                     // Find the caller's current workspace; only include the window that owns it.

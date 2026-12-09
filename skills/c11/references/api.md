@@ -1430,3 +1430,8 @@ Codex and other harnesses are unsupported pending recorded terminal signals.
 Mail to a limited recipient is copied unread; the delivery trace's `copied` row
 adds `recipient_usage_limit`. Detection never acknowledges the envelope.
 See [supported shapes and recovery](../../../docs/agent-usage-limits.md).
+
+For a read-only copy of the active window's sidebar graph model, call
+`c11 --id-format both rpc system.tree '{"scope":"window","include_sidebar_graph":true}'`.
+The returned window includes `sidebar_graph` with the sidebar's theme, selection
+and ordered items. Older builds omit this optional field.
