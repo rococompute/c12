@@ -9,6 +9,27 @@ import Combine
 #endif
 
 final class WorkspaceGroupSidebarProjectionTests: XCTestCase {
+    func testAgoraNumbersComeLastEvenWhenPinnedOrRenamed() {
+        var agora = WorkspaceGroup(name: "Renamed", isAgora: true, isPinned: true)
+        let regular = WorkspaceGroup(name: "Agora", isCollapsed: true)
+        let entries = [agora.id, regular.id, nil, agora.id].map {
+            WorkspaceOrderEntry(id: UUID(), isPinned: false, groupId: $0)
+        }
+        func check() {
+            let groups = [agora, regular]
+            let items = WorkspaceGroupProjection.items(groups: groups, workspaces: entries)
+            let ids = WorkspaceGroupProjection.numberedIDs(items)
+            XCTAssertEqual(ids, [1, 2, 0, 3].map { entries[$0].id })
+            let sidebar = WorkspaceGroupSidebarProjection.make(groups: groups, workspaces: entries)
+            for case .workspace(let row) in sidebar.rows {
+                XCTAssertEqual(ids[row.number - 1], row.workspaceId)
+            }
+        }
+        check()
+        agora.isCollapsed = true
+        check()
+    }
+
     func testTileRunsKeepFolderBoundariesAndCanonicalRowMajorOrder() {
         let group = WorkspaceGroup(name: "Three members")
         let empty = WorkspaceGroup(name: "Empty")

@@ -9273,6 +9273,7 @@ struct WorkspaceSidebar: View {
             notificationStore: notificationStore,
             workspace: ws,
             index: index,
+            number: item.number,
             visibleWorkspaceIds: groupCoordinator.projection.visibleWorkspaceIds,
             availableGroups: workspaceManager.workspaceGroups,
             isActive: isActive,
@@ -12172,6 +12173,7 @@ private struct WorkspaceRowView: View, Equatable {
         lhs.groupColorHex == rhs.groupColorHex &&
         lhs.workspacePulse == rhs.workspacePulse &&
         lhs.rowSpacing == rhs.rowSpacing &&
+        lhs.number == rhs.number &&
         lhs.showsWorkspaceId == rhs.showsWorkspaceId &&
         lhs.themedBackgroundColor?.hexString(includeAlpha: true) == rhs.themedBackgroundColor?.hexString(includeAlpha: true) &&
         lhs.themedRailColor?.hexString(includeAlpha: true) == rhs.themedRailColor?.hexString(includeAlpha: true) &&
@@ -12191,6 +12193,7 @@ private struct WorkspaceRowView: View, Equatable {
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var workspace: Workspace
     let index: Int
+    let number: Int
     let visibleWorkspaceIds: [UUID]
     let availableGroups: [WorkspaceGroup]
     let isActive: Bool
@@ -12789,13 +12792,10 @@ private struct WorkspaceRowView: View, Equatable {
                 // title never shifts.
                 ZStack(alignment: .trailing) {
                     if showsWorkspaceId {
-                        // "WS" is a fixed technical label for the
-                        // `workspace:N` ref (like the ref itself, not
-                        // localized); it keeps the number from reading as a
-                        // count or a ⌘-digit.
+                        // Window-local position, including collapsed group members.
                         (
-                            Text(verbatim: "WS ").foregroundColor(workspaceIdColor.opacity(0.6))
-                            + Text(verbatim: "\(workspace.displayOrdinal)").foregroundColor(workspaceIdColor)
+                            Text(verbatim: "#").foregroundColor(workspaceIdColor.opacity(0.6))
+                            + Text(verbatim: "\(number)").foregroundColor(workspaceIdColor)
                         )
                             .font(.c12(size: chromeTokens.sidebarWorkspaceDetail, weight: .medium, design: .monospaced))
                             .monospacedDigit()
@@ -13328,7 +13328,7 @@ private struct WorkspaceRowView: View, Equatable {
     }
 
     private var accessibilityTitle: String {
-        String(localized: "accessibility.workspacePosition", defaultValue: "\(workspace.title), workspace \(index + 1) of \(accessibilityWorkspaceCount)")
+        String(localized: "accessibility.workspacePosition", defaultValue: "\(workspace.title), workspace \(number) of \(accessibilityWorkspaceCount)")
     }
 
     private func moveBy(_ delta: Int) {

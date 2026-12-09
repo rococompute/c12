@@ -940,7 +940,7 @@ struct cmuxApp: App {
                     Button(String(localized: "menu.workspace.numbered", defaultValue: "Workspace \(number)")) {
                         let manager = activeWorkspaceManager
                         if let targetIndex = WorkspaceShortcutMapper.workspaceIndex(forCommandDigit: number, workspaceCount: manager.workspaces.count) {
-                            SocketCommandContext.withContext(nil) { manager.selectWorkspace(at: targetIndex, cause: "shortcut") }
+                            SocketCommandContext.withContext(nil) { manager.selectNumberedWorkspace(at: targetIndex) }
                         }
                     }
                     .keyboardShortcut(KeyEquivalent(Character("\(number)")), modifiers: .command)

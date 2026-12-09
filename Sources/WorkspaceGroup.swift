@@ -6,6 +6,7 @@ struct WorkspaceGroup: Identifiable, Equatable, Codable, Sendable {
     var name: String
     var color: String? = nil
     var icon: String? = nil
+    var isAgora: Bool? = nil
     var isCollapsed: Bool = false
     var isPinned: Bool = false
 }
@@ -38,16 +39,29 @@ enum WorkspaceSidebarItem: Equatable, Sendable {
 
 enum WorkspaceGroupProjection {
     static func items(groups: [WorkspaceGroup], workspaces: [WorkspaceOrderEntry]) -> [WorkspaceSidebarItem] {
+        let groupIDs = Set(groups.map(\.id))
         func segment(pinned: Bool) -> [WorkspaceSidebarItem] {
-            let folders: [WorkspaceSidebarItem] = groups.filter { $0.isPinned == pinned }.map { group in
+            let folders: [WorkspaceSidebarItem] = groups.filter { $0.isPinned == pinned && $0.isAgora != true }.map { group in
                 .group(group, memberWorkspaceIds: workspaces.filter { $0.groupId == group.id }.map(\.id))
             }
             let ungrouped: [WorkspaceSidebarItem] = workspaces.filter {
-                $0.groupId == nil && $0.isPinned == pinned
+                !($0.groupId.map(groupIDs.contains) ?? false) && $0.isPinned == pinned
             }.map { .workspace($0.id) }
             return folders + ungrouped
         }
-        return segment(pinned: true) + segment(pinned: false)
+        let agora: [WorkspaceSidebarItem] = groups.filter { $0.isAgora == true }.map { group in
+            .group(group, memberWorkspaceIds: workspaces.filter { $0.groupId == group.id }.map(\.id))
+        }
+        return segment(pinned: true) + segment(pinned: false) + agora
+    }
+
+    static func numberedIDs(_ items: [WorkspaceSidebarItem]) -> [UUID] {
+        items.flatMap { item -> [UUID] in
+            switch item {
+            case .workspace(let id): return [id]
+            case .group(_, let members): return members
+            }
+        }
     }
 
     /// Old and corrupt snapshots retain their workspaces; first duplicate folder wins.

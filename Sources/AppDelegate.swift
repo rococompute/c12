@@ -12608,7 +12608,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 "shortcut.action name=workspaceDigit digit=\(num) targetIndex=\(targetIndex) manager=\(debugManagerToken(manager)) \(debugShortcutRouteSnapshot(event: event))"
             )
 #endif
-            withOperatorShortcutIntent(operatorIntent) { manager.selectWorkspace(at: targetIndex, cause: "shortcut") }
+            withOperatorShortcutIntent(operatorIntent) { manager.selectNumberedWorkspace(at: targetIndex) }
             return true
         }
 

@@ -63,6 +63,7 @@ struct WorkspaceGroupSidebarWorkspaceRow: Equatable {
     let groupId: UUID?
     let canonicalIndex: Int
     let isPinned: Bool
+    var number: Int = 0
     var moveUpTarget: UUID? = nil
     var moveDownTarget: UUID? = nil
     var isLastGroupMember: Bool = false
@@ -185,9 +186,12 @@ struct WorkspaceGroupSidebarProjection: Equatable {
         var rows: [WorkspaceGroupSidebarRow] = []
         var visibleWorkspaceIds: [UUID] = []
         var headersById: [UUID: WorkspaceGroupSidebarHeader] = [:]
+        var nextNumber = 1
         func appendWorkspaces(_ workspaces: [WorkspaceGroupSidebarWorkspaceRow]) {
             for (index, original) in workspaces.enumerated() {
                 var row = original
+                row.number = nextNumber
+                nextNumber += 1
                 if index > 0, workspaces[index - 1].isPinned == row.isPinned {
                     row.moveUpTarget = workspaces[index - 1].workspaceId
                 }
@@ -199,16 +203,19 @@ struct WorkspaceGroupSidebarProjection: Equatable {
                 visibleWorkspaceIds.append(row.workspaceId)
             }
         }
+        func appendGroup(_ group: WorkspaceGroup) {
+            let header = WorkspaceGroupSidebarHeader(group: group, summary: summaries[group.id] ?? .zero,
+                                                     isActive: activeGroups.contains(group.id))
+            headersById[group.id] = header
+            rows.append(.group(header))
+            let groupRows = members[group.id] ?? []
+            if group.isCollapsed { nextNumber += groupRows.count } else { appendWorkspaces(groupRows) }
+        }
         for pinned in [true, false] {
-            for group in groups where group.isPinned == pinned {
-                let header = WorkspaceGroupSidebarHeader(group: group, summary: summaries[group.id] ?? .zero,
-                                                         isActive: activeGroups.contains(group.id))
-                headersById[group.id] = header
-                rows.append(.group(header))
-                if !group.isCollapsed { appendWorkspaces(members[group.id] ?? []) }
-            }
+            for group in groups where group.isPinned == pinned && group.isAgora != true { appendGroup(group) }
             appendWorkspaces(pinned ? pinnedUngrouped : unpinnedUngrouped)
         }
+        for group in groups where group.isAgora == true { appendGroup(group) }
         return Self(rows: rows, visibleWorkspaceIds: visibleWorkspaceIds, headersById: headersById,
                     attentionCountByWorkspace: attentionCounts)
     }

@@ -6246,6 +6246,17 @@ extension Notification.Name {
 
 // MARK: - Window-local workspace folders
 extension WorkspaceManager {
+    func markAgoraGroup(_ id: UUID) {
+        guard let index = workspaceGroups.firstIndex(where: { $0.id == id }), workspaceGroups[index].isAgora != true else { return }
+        workspaceGroups[index].isAgora = true
+    }
+
+    func selectNumberedWorkspace(at index: Int) {
+        let ids = WorkspaceGroupProjection.numberedIDs(workspaceSidebarProjection)
+        guard ids.indices.contains(index), let workspace = workspaces.first(where: { $0.id == ids[index] }) else { return }
+        selectWorkspace(workspace, cause: "shortcut")
+    }
+
     var workspaceOrderEntries: [WorkspaceOrderEntry] {
         workspaces.map { WorkspaceOrderEntry(id: $0.id, isPinned: $0.isPinned, groupId: $0.groupId) }
     }
