@@ -80,21 +80,81 @@ if [[ -n "$TARGET_TRIPLE" ]]; then
   esac
 fi
 
-if ! command -v zig >/dev/null 2>&1; then
-  echo "error: zig is required to build the Ghostty CLI helper" >&2
-  exit 1
-fi
-
 if [[ ! -f "$GHOSTTY_DIR/build.zig" ]]; then
   echo "error: Ghostty submodule is missing at $GHOSTTY_DIR" >&2
   exit 1
+fi
+
+# Ghostty accepts only the Zig major.minor in build.zig.zon. Use the first zig
+# in that series: $ZIG, zig on PATH, then Homebrew's versioned keg
+# (brew install zig@0.15), so a newer default zig doesn't break this build.
+REQUIRED_ZIG="$(sed -n 's/.*minimum_zig_version *= *"\([0-9.]*\)".*/\1/p' "$GHOSTTY_DIR/build.zig.zon")"
+REQUIRED_SERIES="${REQUIRED_ZIG%.*}"
+ZIG_BIN=""
+for candidate in "${ZIG:-}" "$(command -v zig 2>/dev/null || true)" \
+  "/opt/homebrew/opt/zig@$REQUIRED_SERIES/bin/zig" "/usr/local/opt/zig@$REQUIRED_SERIES/bin/zig"; do
+  [[ -n "$candidate" && -x "$candidate" ]] || continue
+  if [[ "$("$candidate" version 2>/dev/null)" == "$REQUIRED_SERIES".* ]]; then
+    ZIG_BIN="$candidate"
+    break
+  fi
+done
+if [[ -z "$ZIG_BIN" ]]; then
+  echo "error: the Ghostty CLI helper needs Zig $REQUIRED_SERIES.x (at least $REQUIRED_ZIG); none found." >&2
+  echo "  Install it next to your default zig: brew install zig@$REQUIRED_SERIES" >&2
+  echo "  Or name a matching binary: ZIG=/path/to/zig $0 ..." >&2
+  exit 1
+fi
+
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cmux-ghostty-helper.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# Zig 0.15 links only against an SDK whose libSystem.tbd lists arm64-macos.
+# The macOS 26.5 and 27 SDKs list only arm64e, so the link fails with
+# undefined _abort, _free, ... When the default SDK is like that, answer
+# zig's `xcrun --sdk macosx --show-sdk-path` with the newest installed SDK
+# that still lists arm64. Every other xcrun call passes through.
+ZIG_PATH="$PATH"
+# Read only the top-level targets list; re-exported libraries list their own.
+sdk_has_arm64() {
+  awk '/^install-name:/ { exit } { print }' "$1/usr/lib/libSystem.tbd" 2>/dev/null | grep -q 'arm64-macos'
+}
+if [[ "$REQUIRED_SERIES" == 0.1[0-5] ]]; then
+  default_sdk="$(/usr/bin/xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
+  if [[ -n "$default_sdk" ]] && ! sdk_has_arm64 "$default_sdk"; then
+    fallback_sdk=""
+    while IFS= read -r sdk; do
+      if sdk_has_arm64 "$sdk"; then
+        fallback_sdk="$sdk"
+        break
+      fi
+    done < <(ls -d /Library/Developer/CommandLineTools/SDKs/MacOSX*.sdk \
+      "$(xcode-select -p 2>/dev/null)"/Platforms/MacOSX.platform/Developer/SDKs/MacOSX*.sdk 2>/dev/null | sort -rV)
+    if [[ -z "$fallback_sdk" ]]; then
+      echo "error: Zig $REQUIRED_SERIES can't link against $default_sdk (no arm64-macos in libSystem.tbd)" >&2
+      echo "  and no installed macOS SDK lists arm64. Install a Command Line Tools package with the macOS 15 SDK." >&2
+      exit 1
+    fi
+    echo "Using $fallback_sdk for zig (default SDK lists only arm64e)"
+    mkdir -p "$TMP_DIR/xcrun-shim"
+    cat > "$TMP_DIR/xcrun-shim/xcrun" <<EOF
+#!/bin/sh
+if [ "\$*" = "--sdk macosx --show-sdk-path" ]; then
+  echo "$fallback_sdk"
+  exit 0
+fi
+exec /usr/bin/xcrun "\$@"
+EOF
+    chmod +x "$TMP_DIR/xcrun-shim/xcrun"
+    ZIG_PATH="$TMP_DIR/xcrun-shim:$PATH"
+  fi
 fi
 
 build_helper() {
   local prefix="$1"
   local target="${2:-}"
   local args=(
-    zig build
+    "$ZIG_BIN" build
     cli-helper
     -Dapp-runtime=none
     -Demit-macos-app=false
@@ -110,12 +170,9 @@ build_helper() {
 
   (
     cd "$GHOSTTY_DIR"
-    "${args[@]}"
+    PATH="$ZIG_PATH" "${args[@]}"
   )
 }
-
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cmux-ghostty-helper.XXXXXX")"
-trap 'rm -rf "$TMP_DIR"' EXIT
 
 mkdir -p "$(dirname "$OUTPUT_PATH")"
 
