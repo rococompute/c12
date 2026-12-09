@@ -257,6 +257,16 @@ extension CMUXCLI {
         if isUUID(trimmed) || isHandleRef(trimmed) {
             return trimmed
         }
+        if trimmed.hasPrefix("#") {
+            let params = windowHandle.map { ["window_id": $0] } ?? [:]
+            guard let number = Int(trimmed.dropFirst()), number > 0,
+                  let rows = try client.sendV2(method: "workspace.list", params: params)["workspaces"] as? [[String: Any]],
+                  let row = rows.first(where: { intFromAny($0["sidebar_number"]) == number }),
+                  let id = row["id"] as? String else {
+                throw CLIError(message: "not_found: Sidebar workspace not found: \(trimmed)")
+            }
+            return id
+        }
         guard let wantedIndex = Int(trimmed) else {
             throw CLIError(message: "not_found: Invalid workspace handle: \(trimmed) (expected UUID, ref like workspace:1, or index)")
         }

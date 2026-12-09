@@ -84,11 +84,13 @@ extension TerminalController {
 
         var workspaces: [[String: Any]] = []
         v2MainSync {
+            let numbers = workspaceManager.sidebarNumbers
             workspaces = workspaceManager.workspaces.enumerated().map { index, ws in
                 return [
                     "id": ws.id.uuidString,
                     "ref": v2Ref(kind: .workspace, uuid: ws.id),
                     "index": index,
+                    "sidebar_number": v2OrNull(numbers[ws.id]),
                     "title": ws.title,
                     "selected": ws.id == workspaceManager.selectedWorkspaceId,
                     "pinned": ws.isPinned,

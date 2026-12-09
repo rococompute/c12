@@ -5224,7 +5224,7 @@ struct SettingsView: View {
             SettingsCardRow(
                 String(localized: "settings.app.showWorkspaceIdsInSidebar", defaultValue: "Show Workspace Numbers in Sidebar"),
                 subtitle: showWorkspaceIdsInSidebar
-                    ? String(localized: "settings.app.showWorkspaceIdsInSidebar.subtitleOn", defaultValue: "Workspace cards display their workspace number in the top-right corner. Say the number to address a workspace; agents target it as workspace:N.")
+                    ? String(localized: "settings.app.showWorkspaceIdsInSidebar.subtitleOn", defaultValue: "Workspace cards display their workspace number in the top-right corner. Use '#N' to target that position in the current window.")
                     : String(localized: "settings.app.showWorkspaceIdsInSidebar.subtitleOff", defaultValue: "Workspace cards display their title only. Turn on to show each workspace's addressable number.")
             ) {
                 Toggle("", isOn: $showWorkspaceIdsInSidebar)

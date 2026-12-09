@@ -46986,43 +46986,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Workspace cards display their workspace number in the top-right corner. Say the number to address a workspace; agents target it as workspace:N."
+            "value": "Workspace cards display their workspace number in the top-right corner. Use '#N' to target that position in the current window."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ワークスペースのカードの右上にワークスペース番号が表示されます。番号を伝えてワークスペースを指定できます。エージェントは workspace:N として指定します。"
+            "value": "ワークスペースのカードの右上にワークスペース番号が表示されます。番号を伝えてワークスペースを指定できます。エージェントは '#N' として指定します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "工作区卡片的右上角会显示其工作区编号。说出编号即可指定某个工作区；代理以 workspace:N 定位它。"
+            "value": "工作区卡片的右上角会显示其工作区编号。说出编号即可指定某个工作区；代理以 '#N' 定位它。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "工作區卡片的右上角會顯示其工作區編號。說出編號即可指定某個工作區；代理以 workspace:N 定位它。"
+            "value": "工作區卡片的右上角會顯示其工作區編號。說出編號即可指定某個工作區；代理以 '#N' 定位它。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "작업 공간 카드의 오른쪽 위에 작업 공간 번호가 표시됩니다. 번호를 말해 작업 공간을 지정하세요. 에이전트는 workspace:N으로 대상을 지정합니다."
+            "value": "작업 공간 카드의 오른쪽 위에 작업 공간 번호가 표시됩니다. 번호를 말해 작업 공간을 지정하세요. 에이전트는 '#N'으로 대상을 지정합니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Карточки рабочих пространств показывают номер рабочего пространства в правом верхнем углу. Назовите номер, чтобы указать рабочее пространство; агенты обращаются к нему как workspace:N."
+            "value": "Карточки рабочих пространств показывают номер рабочего пространства в правом верхнем углу. Назовите номер, чтобы указать рабочее пространство; агенты обращаются к нему как '#N'."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Картки робочих просторів показують номер робочого простору у правому верхньому куті. Назвіть номер, щоб указати робочий простір; агенти адресують його як workspace:N."
+            "value": "Картки робочих просторів показують номер робочого простору у правому верхньому куті. Назвіть номер, щоб указати робочий простір; агенти адресують його як '#N'."
           }
         }
       }

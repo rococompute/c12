@@ -132,7 +132,7 @@ enum PanelOrdinalDisplaySettings {
 }
 
 /// "Show Workspace Numbers in Sidebar": when on, each workspace card shows its
-/// `workspace:N` number in the title row's top-right corner.
+/// one-based sidebar position in the title row.
 enum WorkspaceOrdinalDisplaySettings {
     static let showWorkspaceIdsKey = "showWorkspaceIdsInSidebar"
     /// c12: off, so sidebar cards show no "WS N" label unless turned on in
@@ -6249,6 +6249,10 @@ extension WorkspaceManager {
     func markAgoraGroup(_ id: UUID) {
         guard let index = workspaceGroups.firstIndex(where: { $0.id == id }), workspaceGroups[index].isAgora != true else { return }
         workspaceGroups[index].isAgora = true
+    }
+
+    var sidebarNumbers: [UUID: Int] {
+        Dictionary(uniqueKeysWithValues: WorkspaceGroupProjection.numberedIDs(workspaceSidebarProjection).enumerated().map { ($1, $0 + 1) })
     }
 
     func selectNumberedWorkspace(at index: Int) {
