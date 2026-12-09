@@ -151,6 +151,11 @@ final class AgoraIntegration {
         if remoteAgents != AgoraGraphPlacement.shared.remoteAgents {
             AgoraGraphPlacement.shared.remoteAgents = remoteAgents
         }
+        let completedPlans = Set(snapshot.runs.filter { $0.isThread && $0.state.contains("finished") }
+            .map { snapshot.planURL(for: $0).path })
+        if completedPlans != AgoraGraphPlacement.shared.completedThreadPlans {
+            AgoraGraphPlacement.shared.completedThreadPlans = completedPlans
+        }
         for view in snapshot.views {
             let key = view.observer.key
             let run = snapshot.runs.first { $0.id == view.observer.market }

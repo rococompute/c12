@@ -85,6 +85,21 @@ try {
     await page.locator(`g.node[data-id="${id}"] circle.dot`).click();
     return page.evaluate(() => window.graphMessages.filter(m => m.type === 'select').at(-1));
   }
+  const plan = { id: 'thread-plan', title: 'PLAN.md', type: 'markdown', focused: true };
+  for (const extraTab of [false, true]) {
+    const id = extraTab ? plan.id : 'plan-pane';
+    for (const done of [false, true, false]) {
+      const tabs = [{ ...plan, completedThreadPlan: done }];
+      if (extraTab) tabs.push({ id: 'notes', type: 'markdown', title: 'PLAN.md' });
+      await render([ws('thread', [{ id: 'plan-pane', focused: true, surfaces: tabs }])], true, 'thread');
+      const leaf = page.locator(`g.node[data-id="${id}"]`);
+      assert.equal(await leaf.locator('text').textContent(), done ? 'Done' : 'PLAN.md');
+      assert.equal(await leaf.locator('.dot').getAttribute('fill'), done ? '#b58900' : '#1670ba');
+      assert.equal(await leaf.locator('.dot').getAttribute('stroke'), '#1670ba');
+      if (extraTab) assert.equal((await datum('notes')).label, 'PLAN.md');
+    }
+  }
+  checks.push('Completed thread plans turn yellow and retain their focus outline.');
   const builds = { id: 'build-log', type: 'terminal', title: 'Builds', agoraObserver: { root: '/local/agora', market: 'calc', stream: 'builds' } };
   await render([ws('market', [{ id: 'build-pane', surfaces: [builds] }])]);
   assert.equal(await page.locator('g.node[data-id="build-pane"] circle.dot').getAttribute('fill'), '#D33682');

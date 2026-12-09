@@ -36,7 +36,7 @@
   }
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#268bd2", surface: "#1e1e1e", waiting: "#268bd2", fontSize: 12, fontFamilies: [] };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#268bd2", surface: "#1e1e1e", done: "#b58900", waiting: "#268bd2", fontSize: 12, fontFamilies: [] };
   // Labels use the terminal's font. Ghostty's default, JetBrains Mono, is
   // bundled (vendor/fonts.css); start loading it before the first fit
   // measures label widths.
@@ -240,7 +240,11 @@
       node.depth = parentNode ? parentNode.depth + 1 : 0;
       node.r = ROOT_RADIUS + RADIUS_STEP * node.depth;
       node.browserTab = !!(browser || (surface && surface.type === "browser"));
-      if (node.waiting) node.color = theme.waiting;
+      node.completedThreadPlan = !!(surface && surface.completedThreadPlan);
+      if (node.completedThreadPlan) {
+        node.label = "Done";
+        node.color = theme.done;
+      } else if (node.waiting) node.color = theme.waiting;
       else if (node.browserTab) node.color = "#6C71C4";
       else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
@@ -316,7 +320,10 @@
     nodes.forEach(function (node) {
       if (node.ring && (!highlighted || node.depth > highlighted.depth)) highlighted = node;
     });
-    nodes.forEach(function (node) { node.ring = node === highlighted; });
+    nodes.forEach(function (node) {
+      node.ring = node === highlighted;
+      node.fillColor = node.ring && !node.completedThreadPlan ? theme.accent : node.color;
+    });
     return { nodes: nodes, links: links };
   }
 
@@ -458,13 +465,13 @@
     nodeSel.select("circle.dot")
       .attr("r", function (d) { return d.r; })
       .classed("waiting", function (d) { return !!d.waiting; })
-      .attr("fill", function (d) { return d.ring ? theme.accent : d.color; })
+      .attr("fill", function (d) { return d.fillColor; })
       .attr("fill-opacity", 1)
       .attr("stroke", function (d) { return d.ring ? theme.accent : d.waiting ? theme.waiting : theme.surface; })
       .attr("stroke-width", 1.5);
     nodeSel.select("text")
       .text(function (d) { return shortLabel(d.label); })
-      .attr("fill", function (d) { return d.ring ? theme.accent : d.color; })
+      .attr("fill", function (d) { return d.fillColor; })
       .attr("font-weight", function (d) { return d.kind === "group" || d.ring ? 600 : 500; });
     updateLabelSizes(d3.zoomTransform(svg.node()).k);
     nodeSel.filter(function (d) { return d.ring; }).raise();

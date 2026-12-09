@@ -57,6 +57,7 @@ extension Notification.Name {
 final class AgoraGraphPlacement {
     static let shared = AgoraGraphPlacement()
     var remoteAgents = Set<AgoraObserverDescriptor>()
+    var completedThreadPlans = Set<String>()
 }
 
 struct SidebarGraphPayload: Encodable, Equatable {
@@ -66,6 +67,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let edge: String
         let accent: String
         let surface: String
+        var done = BrandColors.goldHex
         let waiting: String
         let fontSize: Double
         /// The terminal's `font-family` list; empty for Ghostty's default
@@ -85,6 +87,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         var remoteCompute: Bool = false
         /// Bind plan layout to the actual document, including renamed tabs.
         var filePath: String? = nil
+        var completedThreadPlan: Bool = false
     }
 
     struct Pane: Encodable, Equatable {
@@ -190,6 +193,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                 if tab.id == selectedTabId { selectedSurfaceId = panelId.uuidString }
                 let observer = (panel as? TerminalPanel)?.agoraObserver ??
                     AgoraObserverDescriptor.browserViewer(at: (panel as? BrowserPanel)?.currentURL, configuration: agora)
+                let filePath = (panel as? MarkdownPanel)?.filePath
                 return Surface(
                     id: panelId.uuidString,
                     title: workspace.panelTitle(panelId: panelId) ?? panel.displayTitle,
@@ -198,7 +202,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     waiting: tab.activityState == .waiting,
                     agoraObserver: observer,
                     remoteCompute: observer.map { AgoraGraphPlacement.shared.remoteAgents.contains($0) } ?? false,
-                    filePath: (panel as? MarkdownPanel)?.filePath
+                    filePath: filePath,
+                    completedThreadPlan: filePath.map { AgoraGraphPlacement.shared.completedThreadPlans.contains($0) } ?? false
                 )
             }
             return Pane(id: paneId.id.uuidString,
