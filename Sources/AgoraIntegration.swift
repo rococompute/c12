@@ -1,9 +1,8 @@
 import AppKit
 import Bonsplit
 
-/// C12 is a view of Agora-owned runs. Neither UI restore nor closing a view
-/// starts/stops a market or changes its participants' lifecycle. A market
-/// Agora removes from its catalog has its workspace closed.
+/// C12 observes Agora-owned runs. Explicit workspace removal tears down its
+/// bound run. Session restoration and window shutdown only affect the view.
 @MainActor
 final class AgoraIntegration {
     private struct Bindings: Codable {
@@ -20,6 +19,54 @@ final class AgoraIntegration {
     private var stopped = false
     private var presentedGroup = false
     private var seen = Set<String>()
+    private var removing = Set<String>()
+
+    /// Only the registered workspace for a whole run can request teardown.
+    /// Workspace names, working directories and user-opened plan files do not authorize it.
+    func removalID(for workspace: Workspace) -> String? {
+        guard let group = bindings.group, group == workspace.groupId else { return nil }
+        return bindings.workspaces.first { key, value in
+            guard value == workspace.id, key.hasPrefix("market/") else { return false }
+            return AgoraObserverDescriptor.validID(String(key.dropFirst("market/".count)))
+        }.map { String($0.key.dropFirst("market/".count)) }
+    }
+
+    func removeRun(_ id: String, workspace: Workspace, completion: @escaping @MainActor () -> Void) {
+        guard removalID(for: workspace) == id, removing.insert(id).inserted else { return }
+        let configuration = configuration
+        queue.async {
+            let result = Result {
+                let snapshot = try AgoraServiceClient.snapshot(configuration: configuration, ensure: false)
+                if let run = snapshot.runs.first(where: { $0.id == id }) {
+                    try AgoraServiceClient.teardown(run: run, configuration: configuration)
+                }
+                let directory = configuration.stateDirectory.appendingPathComponent("runtime").appendingPathComponent(id)
+                if FileManager.default.fileExists(atPath: directory.path) {
+                    throw NSError(domain: "Agora", code: 1, userInfo: [
+                        NSLocalizedDescriptionKey: "Agora still has a runtime folder at " + directory.path
+                    ])
+                }
+            }
+            DispatchQueue.main.async {
+                self.removing.remove(id)
+                switch result {
+                case .success:
+                    let key = "market/" + id
+                    self.bindings.workspaces = self.bindings.workspaces.filter { $0.key != key && !$0.key.hasPrefix(key + "/") }
+                    self.seen = self.seen.filter { $0 != key && !$0.hasPrefix(key + "/") }
+                    self.save()
+                    completion()
+                    self.refresh()
+                case .failure(let error):
+                    let alert = NSAlert()
+                    alert.messageText = "Could not remove Agora run “" + id + "”"
+                    alert.informativeText = error.localizedDescription
+                    if let window = workspace.owningWorkspaceManager?.window { alert.beginSheetModal(for: window) }
+                    else { alert.runModal() }
+                }
+            }
+        }
+    }
 
     init(configuration: AgoraServiceConfiguration) {
         self.configuration = configuration

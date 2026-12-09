@@ -3229,11 +3229,13 @@ class WorkspaceManager: ObservableObject {
                 localized: "dialog.closeWorkspaces.cardMessage",
                 defaultValue: "This will close %lld workspaces and every panel in them."
             )
-        let cardMessage = String(format: cardFormat, locale: .current, Int64(workspaces.count))
+        let runIDs = workspaces.compactMap { AppDelegate.shared?.agoraIntegration?.removalID(for: $0) }
+        let warning = runIDs.isEmpty ? "" : "\nThis also permanently removes the runtime folders, local repositories and plans for: " + runIDs.joined(separator: ", ")
+        let cardMessage = String(format: cardFormat, locale: .current, Int64(workspaces.count)) + warning
         return CloseWorkspacesPlan(
             workspaces: workspaces,
             title: title,
-            message: message,
+            message: message + warning,
             cardMessage: cardMessage
         )
     }
@@ -3256,7 +3258,8 @@ class WorkspaceManager: ObservableObject {
         explicit: Bool = true,
         lastSurface: Bool = false
     ) {
-        if requiresConfirmation, workspaceNeedsConfirmClose(workspace) {
+        let run = AppDelegate.shared?.agoraIntegration?.removalID(for: workspace)
+        if requiresConfirmation, run != nil || workspaceNeedsConfirmClose(workspace) {
             CloseLog.request(
                 panel: panelId,
                 workspace: workspace.id,
@@ -3274,7 +3277,7 @@ class WorkspaceManager: ObservableObject {
                 localized: "dialog.closeWorkspace.messageNamed",
                 defaultValue: "This will close the workspace \u{201C}%@\u{201D} and all of its areas."
             )
-            let message = String(format: format, locale: .current, displayName)
+            let message = run.map { "Removing Agora run “" + $0 + "” stops it and permanently deletes its runtime folder, including its local repository and plan." } ?? String(format: format, locale: .current, displayName)
             // Off-screen workspaces are isHidden=true (perf #127), so their anchor
             // view doesn't report a window-coord frame and the overlay would bail
             // on `guard let anchor`. When the operator clicks the X on a background
@@ -3301,7 +3304,7 @@ class WorkspaceManager: ObservableObject {
                     title: title,
                     message: message,
                     inventory: WorkspaceCloseInventory(workspaces: [workspace]),
-                    defaultsToClose: WorkspaceManager.workspaceCloseTakesOnePanel(workspace),
+                    defaultsToClose: run == nil && WorkspaceManager.workspaceCloseTakesOnePanel(workspace),
                     source: .local
                 )
                 guard accepted else { return }
@@ -3326,7 +3329,25 @@ class WorkspaceManager: ObservableObject {
     }
 
     @MainActor
+    func requestAgoraTeardown(_ workspace: Workspace) -> Bool {
+        if let integration = AppDelegate.shared?.agoraIntegration,
+           let id = integration.removalID(for: workspace) {
+            integration.removeRun(id, workspace: workspace) {
+                if let manager = workspace.owningWorkspaceManager,
+                   manager.workspaces.contains(where: { $0 === workspace }) {
+                    manager.finishClosingWorkspaceView(workspace)
+                }
+            }
+            return true
+        }
+        return false
+    }
+
     private func finishCloseWorkspace(_ workspace: Workspace) {
+        if !requestAgoraTeardown(workspace) { finishClosingWorkspaceView(workspace) }
+    }
+
+    private func finishClosingWorkspaceView(_ workspace: Workspace) {
         if workspaces.count <= 1 {
             // Last workspace in this window: close the window (Cmd+Shift+W behavior).
             if let window {

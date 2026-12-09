@@ -354,9 +354,11 @@ extension TerminalController {
         }
 
         var found = false
+        var teardownPending = false
         v2MainSync {
             if let ws = workspaceManager.workspaces.first(where: { $0.id == wsId }) {
-                workspaceManager.closeWorkspace(ws)
+                teardownPending = workspaceManager.requestAgoraTeardown(ws)
+                if !teardownPending { workspaceManager.closeWorkspace(ws) }
                 found = true
             }
         }
@@ -364,6 +366,7 @@ extension TerminalController {
         let windowId = v2ResolveWindowId(workspaceManager: workspaceManager)
         return found
             ? .ok([
+                "teardown_pending": teardownPending,
                 "window_id": v2OrNull(windowId?.uuidString),
                 "window_ref": v2Ref(kind: .window, uuid: windowId),
                 "workspace_id": wsId.uuidString,
@@ -1494,17 +1497,19 @@ extension TerminalController {
             let windowId = v2ResolveWindowId(workspaceManager: workspaceManager)
 
             @MainActor
-            func closeWorkspaces(_ workspaces: [Workspace]) -> Int {
+            func closeWorkspaces(_ workspaces: [Workspace]) -> [String: Any] {
                 var closed = 0
+                var pending = 0
                 for candidate in workspaces where candidate.id != workspace.id {
                     let existedBefore = workspaceManager.workspaces.contains(where: { $0.id == candidate.id })
                     guard existedBefore else { continue }
+                    if workspaceManager.requestAgoraTeardown(candidate) { pending += 1; continue }
                     workspaceManager.closeWorkspace(candidate)
                     if !workspaceManager.workspaces.contains(where: { $0.id == candidate.id }) {
                         closed += 1
                     }
                 }
-                return closed
+                return ["closed": closed, "teardown_pending_count": pending]
             }
 
             @MainActor
@@ -1571,8 +1576,7 @@ extension TerminalController {
                     return
                 }
                 let candidates = Array(workspaceManager.workspaces.prefix(index)).filter { !$0.isPinned }
-                let closed = closeWorkspaces(candidates)
-                finish(["closed": closed])
+                finish(closeWorkspaces(candidates))
 
             case "close_below":
                 guard let index = workspaceManager.workspaces.firstIndex(where: { $0.id == workspace.id }) else {
@@ -1585,8 +1589,7 @@ extension TerminalController {
                 } else {
                     candidates = []
                 }
-                let closed = closeWorkspaces(candidates)
-                finish(["closed": closed])
+                finish(closeWorkspaces(candidates))
 
             case "mark_read":
                 AppDelegate.shared?.notificationStore?.markRead(forWorkspaceId: workspace.id)

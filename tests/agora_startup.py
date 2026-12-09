@@ -290,6 +290,24 @@ try:
     check("a torn-down market's workspace closes", len(left) == 1 and market_id not in left[0]["member_workspace_ids"])
     check("the Agora backend stays after a teardown", left[0]["member_count"] == 1 and
           any(w["title"] == "Agora backend" for w in rpc("workspace.list")["workspaces"]))
+
+    # Closing a C12 run workspace uses Agora teardown for both run types.
+    # Give both runs the same local seed and leave the thread waiting while
+    # the market closes, so a mistaken deletion of shared state is observable.
+    cli("thread", "new", "--id", "local-thread", "--repo", seed, "--goal", goal, "--agent", "sh")
+    cli("market", "create", "local-market", "--repo", seed, "--goal", goal, "--disposable-agents", "--participant", "alpha=sh")
+    thread_repo = folder / "state/runtime/local-thread/repo"
+    for run_id in ("local-market", "local-thread"):
+        def managed_workspace():
+            return next((w for w in rpc("workspace.list")["workspaces"] if w["title"] == run_id and w.get("group_id") == group["id"]), None)
+        ws = wait(managed_workspace)
+        path = folder / "state/runtime" / run_id
+        check(run_id + " has a runtime before removal", path.is_dir() and thread_repo.is_dir())
+        response = rpc("workspace.close", workspace_id=ws["id"])
+        check(run_id + " queues an Agora teardown", response.get("teardown_pending") is True)
+        wait(lambda: not path.exists() and not managed_workspace())
+        check(run_id + " disappeared from the catalog", all(r["id"] != run_id for r in json.loads(cli("service", "snapshot", "--json"))["runs"]))
+    check("workspace removal preserves the original Git seed", (seed / ".git").is_dir() and (seed / "README.md").is_file())
 finally:
     if process is not None:
         process.terminate()

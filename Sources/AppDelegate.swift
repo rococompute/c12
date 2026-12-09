@@ -2541,7 +2541,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var lastBackgroundedAt: Date?
     private var didHandleExplicitOpenIntentAtStartup = false
     private(set) var isTerminatingApp = false
-    private var agoraIntegration: AgoraIntegration?
+    private(set) var agoraIntegration: AgoraIntegration?
     private var didPersistCleanShutdownSnapshot = false
     /// The snapshot on disk was written, conversations suspended, as the last
     /// main window closed; cleared when a window registers again.

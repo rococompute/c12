@@ -464,6 +464,7 @@ final class ScriptWorkspace: NSObject {
             return nil
         }
 
+        if state.workspaceManager.requestAgoraTeardown(workspace) { return nil }
         if state.workspaceManager.workspaces.count > 1 {
             state.workspaceManager.closeWorkspace(workspace)
             return nil

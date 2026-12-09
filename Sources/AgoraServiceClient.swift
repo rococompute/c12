@@ -189,14 +189,23 @@ enum AgoraServiceClient {
     /// Run only on the integration's background queue. A bounded subprocess
     /// cannot block AppKit or the terminal input/rendering paths.
     static func snapshot(configuration: AgoraServiceConfiguration, ensure: Bool) throws -> AgoraServiceSnapshot {
+        let data = try execute(configuration: configuration, arguments: ["service", ensure ? "ensure" : "snapshot", "--json"], timeout: 25)
+        return try AgoraServiceSnapshot.decode(data, configuration: configuration)
+    }
+
+    static func teardown(run: AgoraServiceSnapshot.Run, configuration: AgoraServiceConfiguration) throws {
+        _ = try execute(configuration: configuration, arguments: [run.isThread ? "thread" : "market", "teardown", run.id], timeout: 600, captureErrors: true)
+    }
+
+    private static func execute(configuration: AgoraServiceConfiguration, arguments: [String], timeout: TimeInterval, captureErrors: Bool = false) throws -> Data {
         let process = Process()
         process.executableURL = configuration.executable
-        process.arguments = ["service", ensure ? "ensure" : "snapshot", "--json"]
+        process.arguments = arguments
         process.currentDirectoryURL = configuration.executable.deletingLastPathComponent()
         process.environment = configuration.environment()
         let output = Pipe()
         process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
+        process.standardError = captureErrors ? output.fileHandleForWriting : FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
         let finished = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in finished.signal() }
@@ -211,7 +220,7 @@ enum AgoraServiceClient {
                 if !captured.append(bytes) { process.terminate(); break }
             }
         }
-        if finished.wait(timeout: .now() + 25) == .timedOut {
+        if finished.wait(timeout: .now() + timeout) == .timedOut {
             process.terminate()
             if finished.wait(timeout: .now() + 2) == .timedOut { kill(process.processIdentifier, SIGKILL) }
             output.fileHandleForReading.closeFile()
@@ -222,8 +231,14 @@ enum AgoraServiceClient {
         }
         let (data, overflow) = captured.value
         if overflow { throw AgoraServiceError.outputLimit }
-        guard process.terminationStatus == 0 else { throw AgoraServiceError.failed(process.terminationStatus) }
-        return try AgoraServiceSnapshot.decode(data, configuration: configuration)
+        guard process.terminationStatus == 0 else {
+            if captureErrors {
+                let detail = String(decoding: data.suffix(2048), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                if !detail.isEmpty { throw NSError(domain: "Agora", code: Int(process.terminationStatus), userInfo: [NSLocalizedDescriptionKey: detail]) }
+            }
+            throw AgoraServiceError.failed(process.terminationStatus)
+        }
+        return data
     }
 }
 

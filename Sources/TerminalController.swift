@@ -7601,7 +7601,7 @@ class TerminalController {
         var success = false
         v2MainSync {
             if let workspace = workspaceManager.workspaces.first(where: { $0.id == uuid }) {
-                workspaceManager.closeWorkspace(workspace)
+                if !workspaceManager.requestAgoraTeardown(workspace) { workspaceManager.closeWorkspace(workspace) }
                 success = true
             }
         }
