@@ -108,6 +108,14 @@ try {
   await render(participantItems({ ...qaPane, surfaces: [...qaPane.surfaces, builds] }));
   assert.ok(await labelShown('qa') && await labelShown('grok-agent'));
   assert.ok(!(await labelShown('build-log')), 'other tabs in the pane stay hover-only');
+  await render([{ ...group([ws('backend', [{ id: 'services', surfaces: [
+    { id: 'service', title: 'Agora service', type: 'terminal' },
+    { id: 'feed', title: 'Watch feed', type: 'terminal' },
+  ] }]), ws('market', [])]), isAgora: true }]);
+  for (const [id, title] of [['service', 'Agora service'], ['feed', 'Watch feed']]) {
+    assert.ok(await labelShown(id));
+    assert.equal(await page.locator(`g.node[data-id="${id}"] text`).textContent(), title);
+  }
   await render(participantItems(qaPane));
   checks.push('an agent and its browser: unlabelled grouping node, leaf labels always on');
   assert.deepEqual(await incoming('qa'), ['grok-pane']);

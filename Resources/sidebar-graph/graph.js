@@ -244,6 +244,7 @@
       else if (node.browserTab) node.color = "#6C71C4";
       else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
+      node.agoraGroup = node.isAgora === true || !!(parentNode && parentNode.agoraGroup);
       nodesById.set(node.id, node);
       nodes.push(node);
       if (parentNode) links.push({ source: parent, target: node.id, color: parentNode.color,
@@ -447,7 +448,7 @@
         return g;
       })
       .attr("data-id", function (d) { return d.id; })
-      .classed("label-on-hover", function (d) { return d.depth > 2 && !d.labelAlways; })
+      .classed("label-on-hover", function (d) { return d.depth > 2 && !d.agoraGroup && !d.labelAlways; })
       .classed("clickable", true);
 
     nodeSel.select("title")
