@@ -14,6 +14,7 @@ final class AgoraIntegration {
     private let queue = DispatchQueue(label: "com.rococompute.c12.agora", qos: .utility)
     private var bindings: Bindings
     private var timer: Timer?
+    private var watchFeed: Process?
     private var inFlight = false
     private var didEnsure = false
     private var stopped = false
@@ -38,6 +39,8 @@ final class AgoraIntegration {
     func stop() {
         stopped = true
         timer?.invalidate(); timer = nil
+        if let watchFeed, watchFeed.isRunning { watchFeed.terminate() }
+        watchFeed = nil
         // The service and its workers deliberately outlive this frontend.
     }
     private var managers: [WorkspaceManager] {
@@ -88,8 +91,28 @@ final class AgoraIntegration {
             return owner
         } catch { NSLog("Agora group: %@", String(describing: error)); return nil }
     }
+    /// The mirror needs a live C12 ancestor for the protected graph socket.
+    private func ensureWatchFeed() {
+        guard watchFeed?.isRunning != true,
+              let path = UserDefaults.standard.string(forKey: "agoraWatchFeedLauncher"),
+              path.hasPrefix("/") else { return }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        var env = configuration.environment()
+        env["C11_SOCKET"] = TerminalController.shared.activeSocketPath(preferredPath: SocketControlSettings.socketPath())
+        env["AGORA_WATCH_PARENT_PID"] = String(ProcessInfo.processInfo.processIdentifier)
+        process.environment = env
+        process.standardInput = FileHandle.nullDevice
+        do {
+            try process.run()
+            watchFeed = process
+        } catch {
+            NSLog("Agora watch feed: %@", error.localizedDescription)
+        }
+    }
     private func refresh() {
         guard !stopped, !inFlight else { return }
+        ensureWatchFeed()
         inFlight = true
         let ensure = !didEnsure
         let configuration = configuration
