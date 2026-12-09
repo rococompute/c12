@@ -27,7 +27,7 @@ test('root siblings divide the full circle evenly for one, two and many children
       near(Math.hypot(...vector(n, nodes[0])), radius);
       if (count > 1) {
         const next = (i + 1) % count;
-        near((angles[next] - angles[i] + Math.PI * 2) % (Math.PI * 2), Math.PI * 2 / count);
+        near((angles[i] - angles[next] + Math.PI * 2) % (Math.PI * 2), Math.PI * 2 / count);
         assert.ok(Math.hypot(...vector(n, nodes[next + 1])) >= 71.999);
       }
     });
@@ -83,7 +83,7 @@ test('disconnected roots share a central ring and their descendants expand outwa
       near(Math.hypot(r.targetX, r.targetY), radius);
       const next = roots[(i + 1) % count];
       const angle = n => Math.atan2(n.targetY, n.targetX);
-      near((angle(next) - angle(r) + Math.PI * 2) % (Math.PI * 2), Math.PI * 2 / count);
+      near((angle(r) - angle(next) + Math.PI * 2) % (Math.PI * 2), Math.PI * 2 / count);
       assert.ok(Math.hypot(...vector(r, next)) >= 71.999);
     });
     for (const n of nodes.filter(n => n.parent)) {
@@ -154,7 +154,8 @@ test('renames and waiting statuses do not reshuffle targets; replaced models lea
 
 test('tabs read left to right on up and down subgraphs and top to bottom on side ones', () => {
   // Four directions, as separate roots on the shared ring and as children of
-  // one centred root. Index 0 is up; the rest follow clockwise: right, down, left.
+  // one centred root. Index 0 is up; the rest follow counterclockwise: left,
+  // down, right. Both side directions read top to bottom.
   const expect = [['targetX', 1], ['targetY', 1], ['targetX', 1], ['targetY', 1]];
   function check(nodes, tops, label) {
     radial(nodes);
@@ -196,4 +197,19 @@ test('tabs read left to right on up and down subgraphs and top to bottom on side
     }
   }
   check(nodes, tops, 'centred root');
+});
+
+test('the second sibling around the centre sits on the left, for roots and centred children', () => {
+  for (const count of [3, 4, 5]) {
+    const roots = Array.from({ length: count }, (_, i) => node(`r${i}`));
+    radial(roots);
+    near(roots[0].targetX, 0);
+    assert.ok(roots[0].targetY < 0, 'the first root is straight up');
+    assert.ok(roots[1].targetX < 0, `${count} roots: the second root should be on the left`);
+    assert.ok(roots[count - 1].targetX > 0, `${count} roots: the last root should be on the right`);
+    const centred = [node('centre'), ...Array.from({ length: count }, (_, i) => node(`c${i}`, 'centre'))];
+    radial(centred);
+    assert.ok(centred[1].targetY < 0 && Math.abs(centred[1].targetX) < 1e-7, 'the first child is straight up');
+    assert.ok(centred[2].targetX < 0, `${count} children: the second child should be on the left`);
+  }
 });

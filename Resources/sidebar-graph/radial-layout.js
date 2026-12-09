@@ -44,14 +44,16 @@
       var fan = atCentre ? TURN : Math.min(sector, TURN / 3);
       var step = fan / Math.max(1, children.length);
       children.forEach(function (child, index) {
-        var childAngle = atCentre ? -Math.PI / 2 + index * step :
+        var childAngle = atCentre ? -Math.PI / 2 - index * step :
           ccw ? angle + fan / 2 - (index + 0.5) * step :
           angle - fan / 2 + (index + 0.5) * step;
         visit(child, depth + 1, childAngle, step, atCentre ? counterclockwise(childAngle) : ccw);
       });
     }
+    // Siblings around the centre start straight up and continue
+    // counterclockwise, so the item after the first sits on the left.
     roots.forEach(function (root, index) {
-      var angle = -Math.PI / 2 + index * rootSector;
+      var angle = -Math.PI / 2 - index * rootSector;
       visit(root, 0, angle, rootSector, counterclockwise(angle));
     });
 
