@@ -39,8 +39,7 @@ struct AgoraServiceConfiguration: Equatable, Sendable {
     static func quote(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }
 }
 
-/// Typed observers can only read Agora. Session restore never replays arbitrary
-/// shell commands or starts markets, coding agents, or VMs from a snapshot.
+/// Restore only Agora-owned views and terminals. The descriptor carries no shell command.
 struct AgoraObserverDescriptor: Codable, Hashable, Sendable {
     let root: String
     let market: String?
@@ -49,6 +48,7 @@ struct AgoraObserverDescriptor: Codable, Hashable, Sendable {
     var stream: Stream? = nil
 
     var browserID: String? = nil
+    var thread: Bool? = nil
 
     static func validBrowserID(_ value: String) -> Bool {
         value.utf8.count == 32 && value.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
@@ -89,6 +89,14 @@ struct AgoraObserverDescriptor: Codable, Hashable, Sendable {
     func command(configuration: AgoraServiceConfiguration?) -> String? {
         guard let configuration, configuration.stateDirectory.path == root else { return nil }
         guard browserID == nil || stream == .browser else { return nil }
+        if thread == true {
+            guard let market, Self.validID(market), browserID == nil else { return nil }
+            if participant == nil && stream == nil {
+                return configuration.command(["thread", "panel", market])
+            }
+            guard let participant, Self.validID(participant), stream == .agent else { return nil }
+            return configuration.command(["thread", "attach", market])
+        }
         if let market {
             guard Self.validID(market) else { return nil }
             if stream == .builds {
@@ -128,8 +136,13 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let state: [String]
         let participants: [Participant]
         var building: Bool? = nil
+        var kind: String? = nil
+
+        var isThread: Bool { kind == "thread" }
+        var showsThreadAgent: Bool { isThread && state.contains("running") }
 
         var workspaceTitle: String {
+            if isThread { return id }
             let prefix = String(id.prefix { !$0.isNumber }).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             return prefix.isEmpty ? id : prefix
         }
@@ -145,6 +158,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
               Set(value.runs.map(\.id)).count == value.runs.count,
               value.runs.allSatisfy({ run in
                   AgoraObserverDescriptor.validID(run.id) &&
+                  (!run.isThread || run.participants.count == 1) &&
                   Set(run.participants.map(\.name)).count == run.participants.count &&
                   run.participants.allSatisfy { AgoraObserverDescriptor.validID($0.name) }
               }) else { throw AgoraServiceError.invalidSnapshot }
@@ -157,7 +171,7 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
     var views: [View] {
         var result = [View(title: "Agora", observer: .init(root: root, market: nil, participant: nil))]
         for run in runs {
-            result.append(View(title: run.workspaceTitle, observer: .init(root: root, market: run.id, participant: nil)))
+            result.append(View(title: run.workspaceTitle, observer: .init(root: root, market: run.id, participant: nil, thread: run.isThread ? true : nil)))
         }
         return result
     }

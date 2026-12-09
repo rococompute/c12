@@ -131,6 +131,10 @@ final class AgoraIntegration {
         for view in snapshot.views {
             let key = view.observer.key
             let run = snapshot.runs.first { $0.id == view.observer.market }
+            if let run, run.isThread {
+                reconcileThread(run, plan: view.observer, owner: owner, group: group)
+                continue
+            }
             let planPath = run.map { snapshot.planURL(for: $0).path }
             if let run, run.state.contains("finished"), let planPath {
                 let workspaces = all.flatMap(\.workspaces)
@@ -231,6 +235,58 @@ final class AgoraIntegration {
         }
         retireRemovedMarkets(snapshot, group: group)
         save()
+    }
+
+    private func reconcileThread(_ run: AgoraServiceSnapshot.Run, plan: AgoraObserverDescriptor,
+                                 owner: WorkspaceManager, group: UUID) {
+        guard let participant = run.participants.first, let planCommand = plan.command(configuration: configuration) else { return }
+        let agent = observer(run, participant, .agent)
+        let workspaces = managers.flatMap(\.workspaces)
+        let existing = workspaces.first { $0.id == bindings.workspaces[plan.key] } ?? workspaces.first { ws in
+            ws.groupId == group && ws.panels.values.contains { panel in
+                let descriptor = (panel as? TerminalPanel)?.agoraObserver
+                return descriptor == plan || descriptor == agent
+            }
+        }
+        guard existing != nil || !seen.contains(plan.key) else { return }
+        let workspace = existing ?? owner.addWorkspace(
+            workingDirectory: configuration.executable.deletingLastPathComponent().path,
+            initialTerminalCommand: planCommand, select: false, eagerLoadTerminal: true, autoWelcomeIfNeeded: false)
+        if existing == nil {
+            workspace.groupId = group
+            workspace.setCustomTitle(run.workspaceTitle)
+            workspace.focusedTerminalPanel?.agoraObserver = plan
+            if let initial = workspace.focusedTerminalPanel {
+                workspace.setPanelCustomTitle(panelId: initial.id, title: "Plan")
+            }
+            marketsChanged(in: owner)
+        }
+        bindings.workspaces[plan.key] = workspace.id
+        seen.insert(plan.key)
+
+        let terminals = workspace.panels.values.compactMap { $0 as? TerminalPanel }
+        let agentPanel = terminals.first { $0.agoraObserver == agent }
+        var planPanel = terminals.first { $0.agoraObserver == plan }
+        if planPanel == nil, let anchor = agentPanel, !run.showsThreadAgent {
+            // Keep access to pending landings when the last agent pane is retired.
+            planPanel = workspace.newTerminalSplit(from: anchor.id, orientation: .horizontal, insertFirst: true,
+                                                   focus: false, initialCommand: planCommand)
+            planPanel?.agoraObserver = plan
+            if let planPanel { workspace.setPanelCustomTitle(panelId: planPanel.id, title: "Plan") }
+        }
+        guard let planPanel else { return }
+        if !run.showsThreadAgent {
+            if let agentPanel { _ = workspace.closePanel(agentPanel.id, force: true) }
+            seen.remove(agent.key)
+        } else if agentPanel != nil {
+            seen.insert(agent.key)
+        } else if !seen.contains(agent.key), let command = agent.command(configuration: configuration),
+                  let panel = workspace.newTerminalSplit(from: planPanel.id, orientation: .horizontal,
+                                                         focus: false, initialCommand: command) {
+            panel.agoraObserver = agent
+            workspace.setPanelCustomTitle(panelId: panel.id, title: participant.name)
+            seen.insert(agent.key)
+        }
     }
 
     private func reconcileBuilds(_ snapshot: AgoraServiceSnapshot) {
@@ -419,7 +475,8 @@ final class AgoraIntegration {
 
     private func observer(_ run: AgoraServiceSnapshot.Run, _ participant: AgoraServiceSnapshot.Participant,
                           _ stream: AgoraObserverDescriptor.Stream) -> AgoraObserverDescriptor {
-        .init(root: configuration.stateDirectory.path, market: run.id, participant: participant.name, stream: stream)
+        .init(root: configuration.stateDirectory.path, market: run.id, participant: participant.name, stream: stream,
+              thread: run.isThread ? true : nil)
     }
 
     private func arrangeParticipants(in workspace: Workspace, run: AgoraServiceSnapshot.Run, anchor: TerminalPanel) {

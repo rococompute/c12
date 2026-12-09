@@ -36,6 +36,21 @@ struct AgoraClientChecks {
         check("market plan has a stable native Markdown path", snapshot.planURL(for: snapshot.runs[0]).path == state.appendingPathComponent("runtime/calc/plan.md").path)
         check("view keys are stable across decoding", snapshot.views.map(\.observer.key) == (try! AgoraServiceSnapshot.decode(data, configuration: config)).views.map(\.observer.key))
         check("viewing stopped runs does not produce a start command", snapshot.views.allSatisfy { !($0.observer.command(configuration: config) ?? "").contains("'start'") })
+        var threadCatalog = value
+        let member = ["name": "claude", "provider": "claude"]
+        threadCatalog["runs"] = [["id": "thread-123", "kind": "thread", "state": ["running"], "participants": [member]]]
+        let threads = try AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: threadCatalog), configuration: config)
+        let threadPlan = threads.views[1].observer
+        let threadAgent = AgoraObserverDescriptor(root: state.path, market: "thread-123", participant: "claude", stream: .agent, thread: true)
+        check("thread workspace opens the interactive plan", threadPlan.command(configuration: config) == config.command(["thread", "panel", "thread-123"]))
+        check("a running thread has a writable agent pane", threads.runs[0].showsThreadAgent && threadAgent.command(configuration: config) == config.command(["thread", "attach", "thread-123"]))
+        for state in ["stopped", "finished"] {
+            threadCatalog["runs"] = [["id": "thread-123", "kind": "thread", "state": [state], "participants": [member]]]
+            let ended = try AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: threadCatalog), configuration: config)
+            check("the " + state + " thread retains its plan and retires its agent", ended.views[1].observer == threadPlan && !ended.runs[0].showsThreadAgent)
+        }
+        check("restoring the writable terminal preserves its thread identity", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(threadAgent)) == threadAgent)
+        check("a thread cannot restore a Pantheon node", AgoraObserverDescriptor(root: state.path, market: "thread-123", participant: "claude", stream: .node, thread: true).command(configuration: config) == nil)
         let descriptor = snapshot.views.last!.observer
         check("observer descriptors survive session serialization", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(descriptor)) == descriptor)
         check("observer refuses another registry", descriptor.command(configuration: .init(executable: executable, stateDirectory: root)) == nil)
