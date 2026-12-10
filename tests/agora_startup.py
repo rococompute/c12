@@ -303,9 +303,35 @@ try:
         return rpc("panel.list", workspace_id=thread_ws["id"])["panels"]
     viewer = wait(lambda: next((p for p in thread_panels() if p["type"] == "browser"), None))
     check("a thread opens its live viewer as an agent browser tab", viewer["title"].startswith("sh / Browser "))
+    thread_logs = folder / "state/runtime/local-thread/participants/sh/browsers"
+    old_id = "badc0ffe" * 4
+    old_page = thread_logs / (old_id + ".html")
+    old_log = thread_logs / (old_id + ".log")
+    old_page.write_text("<title>Earlier session</title>")
+    old_log.write_text("Chromium ready\n")
+    orphan = wait(lambda: next((p for p in thread_panels() if p["title"] == "sh / Browser " + old_id[:8]), None))
+    old_page.unlink()
+    old_log.unlink()
+    wait(lambda: all(p["id"] != orphan["id"] for p in thread_panels()))
+    check("an uncatalogued viewer closes while the current viewer stays", any(p["id"] == viewer["id"] for p in thread_panels()))
     cli("thread", "stop", "local-thread")
     wait(lambda: not any(p["id"] == viewer["id"] for p in thread_panels()))
     check("stopping the thread retires its browser tab", True)
+    cli("thread", "start", "local-thread")
+    viewer = wait(lambda: next((p for p in thread_panels() if p["type"] == "browser"), None))
+    agent = next(p for p in thread_panels() if p["title"] == "sh")
+    rpc("panel.close", workspace_id=thread_ws["id"], panel_id=agent["id"])
+    wait(lambda: all(p["id"] != viewer["id"] for p in thread_panels()))
+    check("closing only the agent panel retires its browser", any(p["type"] == "markdown" for p in thread_panels()))
+    cli("thread", "teardown", "local-thread")
+    cli("thread", "new", "--id", "local-thread", "--repo", seed, "--goal", goal, "--agent", "sh")
+    cli("thread", "start", "local-thread")
+    def replacement_agent():
+        workspace = next((w for w in rpc("workspace.list")["workspaces"] if w["title"] == "local-thread"), None)
+        if workspace:
+            return next((p for p in rpc("panel.list", workspace_id=workspace["id"])["panels"]
+                         if p["title"] == "sh" and p["id"] != agent["id"]), None)
+    check("a recreated thread gets a fresh agent panel under the same ID", wait(replacement_agent))
     cli("market", "create", "local-market", "--repo", seed, "--goal", goal, "--disposable-agents", "--participant", "alpha=sh")
     thread_repo = folder / "state/runtime/local-thread/repo"
     for run_id in ("local-market", "local-thread"):

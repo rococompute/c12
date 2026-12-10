@@ -19,6 +19,7 @@ final class AgoraIntegration {
     private var stopped = false
     private var presentedGroup = false
     private var seen = Set<String>()
+    private var threadCreatedAt: [String: Date] = [:]
     private var removing = Set<String>()
 
     /// Only the registered workspace for a whole run can request teardown.
@@ -323,6 +324,17 @@ final class AgoraIntegration {
                 return descriptor == plan || descriptor == agent || (panel as? MarkdownPanel)?.filePath == planPath
             }
         }
+        // Teardown and recreation under the same ID can occur between polls.
+        let directory = configuration.stateDirectory.appendingPathComponent("runtime/" + run.id)
+        if let created = try? directory.resourceValues(forKeys: [.creationDateKey]).creationDate,
+           let previous = threadCreatedAt.updateValue(created, forKey: run.id), previous != created {
+            seen.remove(agent.key)
+            if let existing {
+                for panel in existing.panels.values.compactMap({ $0 as? TerminalPanel }) where panel.agoraObserver == agent {
+                    _ = existing.closePanel(panel.id, force: true)
+                }
+            }
+        }
         guard existing != nil || !seen.contains(plan.key) else { return }
         let workspace = existing ?? owner.addWorkspace(select: false, autoWelcomeIfNeeded: false)
         let initial = existing == nil ? workspace.focusedTerminalPanel : nil
@@ -417,6 +429,24 @@ final class AgoraIntegration {
 
     private func reconcileBrowsers(_ snapshot: AgoraServiceSnapshot) {
         let workspaces = managers.flatMap(\.workspaces)
+        let threads = snapshot.runs.filter(\.isThread)
+        threadCreatedAt = threadCreatedAt.filter { id, _ in threads.contains { $0.id == id } }
+        let owners = Set(workspaces.flatMap { $0.panels.values.compactMap { ($0 as? TerminalPanel)?.agoraObserver } })
+        let threadsByID = Dictionary(uniqueKeysWithValues: threads.map { ($0.id, $0) })
+        // Start from open viewers too: a deleted session's ID and HTML may
+        // both be absent from the replacement session's catalog.
+        for workspace in workspaces {
+            for browser in workspace.panels.values.compactMap({ $0 as? BrowserPanel }) {
+                guard let viewer = AgoraObserverDescriptor.browserViewer(at: browser.currentURL, configuration: configuration),
+                      let id = viewer.market, let run = threadsByID[id], let browserID = viewer.browserID else { continue }
+                if run.showsThreadAgent, let participant = run.participants.first(where: { $0.name == viewer.participant }),
+                   owners.contains(observer(run, participant, .agent)), participant.browsers?.contains(browserID) == true {
+                    continue
+                }
+                _ = workspace.closePanel(browser.id, force: true)
+                seen.remove(viewer.key)
+            }
+        }
         for run in snapshot.runs where run.isThread || !run.state.contains("finished") {
             guard let marketID = bindings.workspaces["market/" + run.id],
                   workspaces.contains(where: { $0.id == marketID }) else { continue }
