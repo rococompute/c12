@@ -417,7 +417,7 @@ final class AgoraIntegration {
 
     private func reconcileBrowsers(_ snapshot: AgoraServiceSnapshot) {
         let workspaces = managers.flatMap(\.workspaces)
-        for run in snapshot.runs where !run.state.contains("finished") {
+        for run in snapshot.runs where run.isThread || !run.state.contains("finished") {
             guard let marketID = bindings.workspaces["market/" + run.id],
                   workspaces.contains(where: { $0.id == marketID }) else { continue }
             for participant in run.participants {
@@ -425,7 +425,10 @@ final class AgoraIntegration {
                     "runtime/\(run.id)/participants/\(participant.name)")
                 // Agora recreates session.env before launching each durable VM.
                 // The old browser may append shutdown telemetry after that.
-                let sessionStart = try? directory.appendingPathComponent("durable/session.env")
+                let sessionMarker = run.isThread
+                    ? configuration.stateDirectory.appendingPathComponent("runtime/\(run.id)/token")
+                    : directory.appendingPathComponent("durable/session.env")
+                let sessionStart = try? sessionMarker
                     .resourceValues(forKeys: [.creationDateKey]).creationDate
                 let stopped = Set(participant.stoppedBrowsers ?? [])
                 for id in participant.browsers ?? [] {
@@ -438,7 +441,7 @@ final class AgoraIntegration {
                         guard let created = try? log.resourceValues(forKeys: [.creationDateKey]).creationDate else { return false }
                         return created < start
                     } ?? false
-                    if stopped.contains(id) || previousSession {
+                    if stopped.contains(id) || previousSession || (run.isThread && !run.showsThreadAgent) {
                         for workspace in workspaces {
                             let stale = workspace.panels.values.filter { panel in
                                 if (panel as? TerminalPanel)?.agoraObserver == descriptor { return true }
@@ -449,7 +452,8 @@ final class AgoraIntegration {
                         }
                         continue
                     }
-                    guard !seen.contains(descriptor.key) else { continue }
+                    // A thread always provisions a viewer. Its log may arrive a refresh earlier.
+                    guard !seen.contains(descriptor.key), !run.isThread || viewerURL != nil else { continue }
                     let agent = observer(run, participant, .agent)
                     if workspaces.contains(where: { workspace in
                         workspace.panels.values.contains { panel in
@@ -571,7 +575,7 @@ final class AgoraIntegration {
     private func observer(_ run: AgoraServiceSnapshot.Run, _ participant: AgoraServiceSnapshot.Participant,
                           _ stream: AgoraObserverDescriptor.Stream) -> AgoraObserverDescriptor {
         .init(root: configuration.stateDirectory.path, market: run.id, participant: participant.name, stream: stream,
-              thread: run.isThread ? true : nil)
+              thread: run.isThread && stream != .browser ? true : nil)
     }
 
     private func arrangeParticipants(in workspace: Workspace, run: AgoraServiceSnapshot.Run, anchor: TerminalPanel) {

@@ -294,7 +294,18 @@ try:
     # Closing a C12 run workspace uses Agora teardown for both run types.
     # Give both runs the same local seed and leave the thread waiting while
     # the market closes, so a mistaken deletion of shared state is observable.
-    cli("thread", "new", "--id", "local-thread", "--repo", seed, "--goal", goal, "--agent", "sh")
+    cli("thread", "new", "--id", "local-thread", "--repo", seed, "--goal", goal, "--agent", "sh",
+        "--browser", "--sh-command", "browser && sleep 180")
+    cli("thread", "start", "local-thread")
+    thread_ws = wait(lambda: next((w for w in rpc("workspace.list")["workspaces"]
+                                   if w["title"] == "local-thread"), None))
+    def thread_panels():
+        return rpc("panel.list", workspace_id=thread_ws["id"])["panels"]
+    viewer = wait(lambda: next((p for p in thread_panels() if p["type"] == "browser"), None))
+    check("a thread opens its live viewer as an agent browser tab", viewer["title"].startswith("sh / Browser "))
+    cli("thread", "stop", "local-thread")
+    wait(lambda: not any(p["id"] == viewer["id"] for p in thread_panels()))
+    check("stopping the thread retires its browser tab", True)
     cli("market", "create", "local-market", "--repo", seed, "--goal", goal, "--disposable-agents", "--participant", "alpha=sh")
     thread_repo = folder / "state/runtime/local-thread/repo"
     for run_id in ("local-market", "local-thread"):
