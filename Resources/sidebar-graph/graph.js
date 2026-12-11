@@ -299,7 +299,6 @@
                 hoverLabel: surfaceHover(surface),
                 workspaceId: ws.id, surfaceId: surface.id,
                 waiting: !!surface.waiting,
-                labelAlways: hasOwnerBrowser && (surface === agents[0] || ownBrowser(surface)),
                 ring: selected && surface.focused }, pane.id, surface);
         });
       });
@@ -323,6 +322,13 @@
     nodes.forEach(function (node) {
       node.ring = node === highlighted;
       node.fillColor = node.ring && !node.completedThreadPlan ? theme.accent : node.color;
+    });
+    // A group, and a workspace that is not in a group, are the roots. Leaves
+    // are the ends of each branch. Labels stay on those nodes; every node
+    // between them appears only while the pointer is over it.
+    var branch = new Set(links.map(function (link) { return link.source; }));
+    nodes.forEach(function (node) {
+      node.labelOnHover = !!(node.parent && branch.has(node.id));
     });
     return { nodes: nodes, links: links };
   }
@@ -455,7 +461,7 @@
         return g;
       })
       .attr("data-id", function (d) { return d.id; })
-      .classed("label-on-hover", function (d) { return d.depth > 2 && !d.agoraGroup && !d.labelAlways; })
+      .classed("label-on-hover", function (d) { return !!d.labelOnHover; })
       .classed("clickable", true);
 
     nodeSel.select("title")

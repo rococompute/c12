@@ -121,8 +121,11 @@ try {
   assert.ok(await labelShown('grok-agent'), 'the agent leaf keeps its label on');
   assert.equal(await page.locator('g.node[data-id="grok-agent"] text').textContent(), 'grok-1');
   await render(participantItems({ ...qaPane, surfaces: [...qaPane.surfaces, builds] }));
-  assert.ok(await labelShown('qa') && await labelShown('grok-agent'));
-  assert.ok(!(await labelShown('build-log')), 'other tabs in the pane stay hover-only');
+  assert.ok(await labelShown('qa') && await labelShown('grok-agent') && await labelShown('build-log'));
+  assert.ok(!(await labelShown('market')), 'a workspace inside a group hides its label');
+  assert.ok(!(await labelShown('grok-pane')), 'a pane between a workspace and its tabs hides its label');
+  assert.ok(await labelShown('agora'), 'the group root keeps its label');
+  assert.ok(await labelShown('backend'), 'a workspace with nothing under it keeps its label');
   await render([{ ...group([ws('backend', [{ id: 'services', surfaces: [
     { id: 'service', title: 'Agora service', type: 'terminal' },
     { id: 'feed', title: 'Watch feed', type: 'terminal' },

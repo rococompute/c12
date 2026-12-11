@@ -1,0 +1,59 @@
+// Roots and leaves keep their labels. Nodes between them are hover-only.
+const assert = require('assert');
+const model = require('../Resources/sidebar-graph/graph.js');
+const d3 = { interpolateRgb: () => () => '#fff' };
+const theme = { muted: '#888', accent: '#268bd2', waiting: '#268bd2', done: '#b58900' };
+
+const surface = (id, title) => ({ id, title, type: 'terminal' });
+const pane = (id, surfaces) => ({ id, surfaces });
+const workspace = (id, panes) => ({ id, kind: 'workspace', title: id, panes });
+const hidden = node => assert.equal(node.labelOnHover, true, node.id);
+const shown = node => assert.equal(node.labelOnHover, false, node.id);
+
+const grouped = model({
+  items: [{
+    kind: 'group', id: 'agora', name: 'Agora', isAgora: true,
+    members: [
+      workspace('market', [pane('agent', [surface('term', 'grok'), surface('plan', 'PLAN.md')])]),
+      workspace('idle', []),
+    ],
+  }],
+}, theme, d3);
+const byId = Object.fromEntries(grouped.nodes.map(node => [node.id, node]));
+shown(byId.agora);
+hidden(byId.market);
+hidden(byId.agent);
+shown(byId.term);
+shown(byId.plan);
+shown(byId.idle);
+
+const loose = model({
+  items: [workspace('notes', [pane('page', [surface('doc', 'Notes')])])],
+}, theme, d3);
+const looseById = Object.fromEntries(loose.nodes.map(node => [node.id, node]));
+shown(looseById.notes);
+shown(looseById.page);
+
+const branched = model({
+  items: [workspace('notes', [pane('page', [surface('doc', 'Notes'), surface('extra', 'More')])])],
+}, theme, d3);
+const branchedById = Object.fromEntries(branched.nodes.map(node => [node.id, node]));
+shown(branchedById.notes);
+hidden(branchedById.page);
+shown(branchedById.doc);
+shown(branchedById.extra);
+
+const sole = model({
+  items: [{
+    kind: 'group', id: 'desk', name: 'Desk',
+    members: [workspace('only', [pane('agent', [surface('a', 'one'), surface('b', 'two')])])],
+  }],
+}, theme, d3);
+const soleById = Object.fromEntries(sole.nodes.map(node => [node.id, node]));
+assert.equal(soleById.only, undefined);
+shown(soleById.desk);
+hidden(soleById.agent);
+shown(soleById.a);
+shown(soleById.b);
+
+console.log('sidebar graph labels: roots and leaves stay visible');
