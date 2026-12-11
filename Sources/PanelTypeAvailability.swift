@@ -46,6 +46,7 @@ enum PanelTypeAvailability {
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) -> Bool {
         switch type {
+        case .gizmo: return false // Created only by Agora reconciliation.
         case .terminal:
             return true
         case .browser:
@@ -96,6 +97,7 @@ enum PanelTypeAvailability {
     /// surface as CLI/socket error envelopes, not localized in-app UI strings.
     static func disabledMessage(for type: PanelType) -> String {
         switch type {
+        case .gizmo: return "Gizmo chat is managed by Agora"
         case .browser:
             return "browser panels are disabled (Settings → General → Areas & Panels → Internal Browser)"
         case .markdown:

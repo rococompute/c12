@@ -61,6 +61,17 @@ struct PanelContentView: View {
                     onRequestPanelFocus: onRequestPanelFocus
                 )
             }
+        case .gizmo:
+            if let chat = panel as? GizmoChatPanel {
+                GizmoChatView(panel: chat, focused: isFocused, requestFocus: onRequestPanelFocus)
+                    // The same rounded border as a terminal pane.
+                    .clipShape(paneShape)
+                    .overlay {
+                        if !WorkspaceFrame.isDrawn {
+                            GizmoChatFocusBorder(panel: chat, workspace: workspace, areaId: paneId.id)
+                        }
+                    }
+            }
         case .markdown:
             if let markdownPanel = panel as? MarkdownPanel {
                 MarkdownPanelView(
@@ -72,13 +83,7 @@ struct PanelContentView: View {
                     paneInteractionRuntime: workspace.paneInteractionRuntime
                 )
                 // Content stays inside the border's rounded corners.
-                .clipShape(UnevenRoundedRectangle(
-                    topLeadingRadius: paneTopCorners.leading ? WorkspacePaneSpacing.cornerRadius : 0,
-                    bottomLeadingRadius: WorkspacePaneSpacing.cornerRadius,
-                    bottomTrailingRadius: WorkspacePaneSpacing.cornerRadius,
-                    topTrailingRadius: paneTopCorners.trailing ? WorkspacePaneSpacing.cornerRadius : 0,
-                    style: .circular
-                ))
+                .clipShape(paneShape)
                 .overlay {
                     if !WorkspaceFrame.isDrawn {
                         MarkdownPanelFocusBorder(panel: markdownPanel, workspace: workspace, areaId: paneId.id)
@@ -86,5 +91,27 @@ struct PanelContentView: View {
                 }
             }
         }
+    }
+
+    /// The pane's rounded outline, inside which SwiftUI panels clip their content.
+    private var paneShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: paneTopCorners.leading ? WorkspacePaneSpacing.cornerRadius : 0,
+            bottomLeadingRadius: WorkspacePaneSpacing.cornerRadius,
+            bottomTrailingRadius: WorkspacePaneSpacing.cornerRadius,
+            topTrailingRadius: paneTopCorners.trailing ? WorkspacePaneSpacing.cornerRadius : 0,
+            style: .circular
+        )
+    }
+}
+
+/// The Gizmo chat panel's border, flashing with the panel.
+private struct GizmoChatFocusBorder: View {
+    @ObservedObject var panel: GizmoChatPanel
+    let workspace: Workspace
+    let areaId: UUID
+
+    var body: some View {
+        PanelFocusBorderOverlay(workspace: workspace, areaId: areaId, flashToken: panel.focusFlashToken)
     }
 }

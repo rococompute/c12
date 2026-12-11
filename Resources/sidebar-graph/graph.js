@@ -287,7 +287,6 @@
         // An agent and its browser: the pane is only their grouping node, so
         // it stays unlabelled and both leaves keep their labels on.
         var paneLabel = only ? surfaceLabel(only) : "";
-        if (serviceOnly && !collapsed && ws.number != null) paneLabel = "#" + ws.number + " · " + paneLabel;
         add({ id: pane.id, kind: "pane", label: paneLabel,
               pantheonRole: marketRole(only, market), pantheonMarket: ws.id,
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,

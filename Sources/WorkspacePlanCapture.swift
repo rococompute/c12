@@ -162,10 +162,10 @@ enum WorkspacePlanCapture {
                 guard let panelId = panelID(forTabIDString: bonsplitTab.id),
                       let panel = workspace.panels[panelId],
                       let planId = planIDByPanelID[panelId] else { continue }
+                guard let kind = kind(for: panel) else { continue }
                 ids.append(planId)
 
                 let isFirstInPane = ids.count == 1
-                let kind = kind(for: panel)
                 let title = workspace.panelCustomTitles[panelId]
                 let metadata = strippingRedundantCanonicalFields(
                     surfaceMetadata(for: panelId),
@@ -235,8 +235,9 @@ enum WorkspacePlanCapture {
 
         // MARK: Kind + panel accessors
 
-        private func kind(for panel: any Panel) -> PanelSpecKind {
+        private func kind(for panel: any Panel) -> PanelSpecKind? {
             switch panel.panelType {
+            case .gizmo: return nil // Bound to one live registry; not portable.
             case .terminal: return .terminal
             case .browser:  return .browser
             case .markdown: return .markdown

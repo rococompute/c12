@@ -477,6 +477,7 @@ struct SessionPanelSnapshot: Codable, Sendable {
     /// Logical surface creation time. Optional so legacy snapshots remain
     /// honest: absence means "not recorded", never "created on restore".
     var createdAt: Date? = nil
+    var gizmoRegistry: String? = nil
     var type: PanelType
     var title: String?
     var customTitle: String?
@@ -536,6 +537,7 @@ struct SessionPanelSnapshot: Codable, Sendable {
         case id, type, title, customTitle, customColor, directory, isPinned,
              isManuallyUnread, gitBranch, listeningPorts, ttyName,
              terminal, browser, markdown, metadata, metadataSources
+        case gizmoRegistry = "gizmo_registry"
         case createdAt = "created_at"
         case surfaceConversations = "surface_conversations"
         case lastActivityAt = "last_activity_at"

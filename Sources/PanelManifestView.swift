@@ -5,9 +5,11 @@ enum PanelManifestKind: String {
     case terminal
     case browser
     case markdown
+    case gizmo
 
     var localizedLabel: String {
         switch self {
+        case .gizmo: return "Gizmo chat"
         case .terminal:
             return String(localized: "surfaceManifest.kind.terminal", defaultValue: "Terminal")
         case .browser:

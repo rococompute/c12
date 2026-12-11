@@ -271,6 +271,7 @@ extension TerminalController {
                 targetPaneForPanel = paneId
                 newPanelId = PanelLineage.shared.withCreator(self.v2UUID(params, "caller_panel_id")) {
                     switch panelType {
+                    case .gizmo: return nil
                     case .browser:
                         return ws.newBrowserSurface(
                             inPane: paneId,
@@ -293,6 +294,7 @@ extension TerminalController {
                 let insertFirst = actualDirection.insertFirst
                 newPanelId = PanelLineage.shared.withCreator(self.v2UUID(params, "caller_panel_id")) {
                     switch panelType {
+                    case .gizmo: return nil
                     case .browser:
                         return ws.newBrowserSplit(
                             from: sourcePanelId,

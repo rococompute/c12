@@ -159,6 +159,7 @@ enum PanelSheetDetailBuilder {
     /// The tab's kind for the sheet's Type column, shown when it hosts no agent.
     static func typeLabel(_ panelType: PanelType) -> String {
         switch panelType {
+        case .gizmo: return "Gizmo chat"
         case .terminal:
             return String(localized: "tabSheet.type.terminal", defaultValue: "Terminal")
         case .browser:
@@ -175,6 +176,7 @@ enum PanelSheetDetailBuilder {
         if let description = oneLine(input.description) { base = description }
         else {
             switch input.panelType {
+            case .gizmo: base = nil
             case .terminal:
                 base = abbreviatedPath(input.directory)
             case .browser:
@@ -511,6 +513,7 @@ extension Workspace {
         terminalKind: String?
     ) -> (activeAt: Date?, touchedAt: Date?, turnStartedAt: Date?, turnToolCalls: Int?, tokens: Int?, lastAgentEventAt: Date?) {
         switch panel.panelType {
+        case .gizmo: return (nil, nil, nil, nil, nil, nil)
         case .terminal:
             let surface = (panel as? TerminalPanel)?.surface
             let touched = surface?.lastOperatorInputAt

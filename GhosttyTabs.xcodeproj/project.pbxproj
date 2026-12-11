@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		06F01C59DEC89123E6ABF085 /* AgoraIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59199A12ACA7DF4E381EF86 /* AgoraIntegration.swift */; };
+		CF003AA90000004100000001 /* GizmoChatPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF003AA90000004100000002 /* GizmoChatPanel.swift */; };
 		98E972948384ECAAD26C14E4 /* AgoraServiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA651E43E5AE2E2767ADB149 /* AgoraServiceClient.swift */; };
 		022A09F1BE71E4DC6867B9FA /* ThemeRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F1002001A1B2C3D4E5F012 /* ThemeRegistryTests.swift */; };
 		05251A54C599458CAD99E315 /* markdown-viewer in Resources */ = {isa = PBXBuildFile; fileRef = 0D0D85360E4743C8A64E4740 /* markdown-viewer */; };
@@ -813,6 +814,7 @@
 
 /* Begin PBXFileReference section */
 		A59199A12ACA7DF4E381EF86 /* AgoraIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgoraIntegration.swift; sourceTree = "<group>"; };
+		CF003AA90000004100000002 /* GizmoChatPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GizmoChatPanel.swift; sourceTree = "<group>"; };
 		DA651E43E5AE2E2767ADB149 /* AgoraServiceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgoraServiceClient.swift; sourceTree = "<group>"; };
 		0054553DCE5D3CED90037B0C /* SidebarActivityProjectorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarActivityProjectorTests.swift; sourceTree = "<group>"; };
 		0095C3D72A7722FFA42A7ED1 /* AreaSizePolicy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AreaSizePolicy.swift; sourceTree = "<group>"; };
@@ -1658,6 +1660,7 @@
 				C11259000000000000000101 /* WorkspaceReorderPlanner.swift */,
 				C11259000000000000000001 /* WorkspaceGroup.swift */,
 				A59199A12ACA7DF4E381EF86 /* AgoraIntegration.swift */,
+				CF003AA90000004100000002 /* GizmoChatPanel.swift */,
 				DA651E43E5AE2E2767ADB149 /* AgoraServiceClient.swift */,
 				A5001011 /* c11App.swift */,
 				A5001012 /* ContentView.swift */,
@@ -2974,6 +2977,7 @@
 				A5001610 /* SessionPersistence.swift in Sources */,
 				A500DA01 /* QALaunchPolicy.swift in Sources */,
 				06F01C59DEC89123E6ABF085 /* AgoraIntegration.swift in Sources */,
+				CF003AA90000004100000001 /* GizmoChatPanel.swift in Sources */,
 				98E972948384ECAAD26C14E4 /* AgoraServiceClient.swift in Sources */,
 				A5005B02 /* BrandColors.swift in Sources */,
 				A5FA5702 /* FlashAppearance.swift in Sources */,

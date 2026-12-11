@@ -1082,6 +1082,10 @@ extension Workspace {
         let browserSnapshot: SessionBrowserPanelSnapshot?
         let markdownSnapshot: SessionMarkdownPanelSnapshot?
         switch panel.panelType {
+        case .gizmo:
+            terminalSnapshot = nil
+            browserSnapshot = nil
+            markdownSnapshot = nil
         case .terminal:
             guard let terminalPanel = panel as? TerminalPanel else { return nil }
             let shouldPersistScrollback = terminalPanel.shouldPersistScrollbackForSessionSnapshot()
@@ -1192,6 +1196,7 @@ extension Workspace {
         return SessionPanelSnapshot(
             id: panelId,
             createdAt: panel.createdAt,
+            gizmoRegistry: (panel as? GizmoChatPanel)?.root.path,
             type: panel.panelType,
             title: panelTitle,
             customTitle: customTitle,
@@ -1344,6 +1349,14 @@ extension Workspace {
         let restoredPanelId: UUID? = snapshot.id
 
         switch snapshot.type {
+        case .gizmo:
+            guard let config = AgoraServiceConfiguration.resolve(),
+                  snapshot.gizmoRegistry == config.stateDirectory.path,
+                  GizmoChatPanel.isRPC(in: config.stateDirectory),
+                  let chat = newGizmoPanel(inPane: paneId, root: config.stateDirectory,
+                                           panelId: restoredPanelId, createdAt: snapshot.createdAt) else { return nil }
+            applySessionPanelMetadata(snapshot, toPanelId: chat.id)
+            return chat.id
         case .terminal:
             let workingDirectory = snapshot.terminal?.workingDirectory ?? snapshot.directory ?? currentDirectory
             let replayEnvironment = SessionScrollbackReplayStore.replayEnvironment(
@@ -6118,6 +6131,7 @@ final class Workspace: Identifiable, ObservableObject {
                     switch panel.panelType {
                     case .terminal: counts.terminals += 1
                     case .browser: counts.browsers += 1
+                    case .gizmo: break
                     case .markdown: counts.markdown += 1
                     }
                 }
@@ -8371,6 +8385,7 @@ final class Workspace: Identifiable, ObservableObject {
             return PanelKind.terminal
         case .browser:
             return PanelKind.browser
+        case .gizmo: return PanelType.gizmo.rawValue
         case .markdown:
             return PanelKind.markdown
         }
@@ -11151,6 +11166,28 @@ final class Workspace: Identifiable, ObservableObject {
 
         installMarkdownPanelSubscription(markdownPanel)
         return markdownPanel
+    }
+
+    func newGizmoPanel(inPane pane: PaneID, root: URL, panelId: UUID? = nil,
+                      createdAt: Date? = Date()) -> GizmoChatPanel? {
+        let previous = focusedPanelId
+        let hosted = focusedTerminalPanel?.hostedView
+        let chat = GizmoChatPanel(root: root, id: panelId ?? UUID(), createdAt: createdAt)
+        panels[chat.id] = chat
+        panelTitles[chat.id] = chat.displayTitle
+        guard let tab = bonsplitController.createTab(
+            title: chat.displayTitle, icon: chat.displayIcon, kind: chat.panelType.rawValue,
+            isDirty: false, isLoading: false, isPinned: false,
+            displayOrdinal: TerminalController.shared.surfaceOrdinal(forSurfaceUUID: chat.id), inPane: pane
+        ) else {
+            panels.removeValue(forKey: chat.id)
+            panelTitles.removeValue(forKey: chat.id)
+            return nil
+        }
+        bonsplitTabIdToTabId[tab] = chat.id
+        preserveFocusAfterNonFocusSplit(preferredPanelId: previous, splitPanelId: chat.id, previousHostedView: hosted)
+        chat.connect()
+        return chat
     }
 
     @discardableResult
@@ -15638,7 +15675,7 @@ extension Workspace: BonsplitDelegate {
             _ = newBrowserSurface(inPane: pane)
         case .markdown where PanelTypeAvailability.isEnabled(.markdown):
             _ = newMarkdownPanel(inPane: pane)
-        case .terminal, .browser, .markdown, .none:
+        case .terminal, .browser, .markdown, .gizmo, .none:
             // Terminal kinds, and any disabled non-terminal kind whose surface
             // is still open, fall back to a terminal so "+" stays useful.
             _ = newTerminalSurface(inPane: pane)
@@ -15748,6 +15785,7 @@ extension Workspace: BonsplitDelegate {
     func showSurfaceDetails(for panel: any Panel) {
         let kind: PanelManifestKind
         switch panel.panelType {
+        case .gizmo: kind = .gizmo
         case .terminal:
             kind = .terminal
         case .browser:

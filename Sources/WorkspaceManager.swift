@@ -2829,6 +2829,7 @@ class WorkspaceManager: ObservableObject {
                 switch panel.panelType {
                 case .terminal: counts.terminals += 1
                 case .browser: counts.browsers += 1
+                case .gizmo: break
                 case .markdown: counts.markdown += 1
                 }
             }

@@ -110,7 +110,6 @@ struct SidebarGraphPayload: Encodable, Equatable {
 
     struct Member: Encodable, Equatable {
         let id: String
-        var number: Int? = nil
         let title: String
         let color: String?
         let panes: [Pane]
@@ -119,7 +118,6 @@ struct SidebarGraphPayload: Encodable, Equatable {
     struct Item: Encodable, Equatable {
         let kind: String
         let id: String
-        var number: Int? = nil
         var name: String? = nil
         var title: String? = nil
         let color: String?
@@ -144,23 +142,19 @@ struct SidebarGraphPayload: Encodable, Equatable {
             return ns.hexString()
         }
         let projection = manager.workspaceSidebarProjection
-        let numbers = Dictionary(uniqueKeysWithValues: WorkspaceGroupProjection.numberedIDs(projection).enumerated().map { ($1, $0 + 1) })
-        func numbered(_ title: String, id: UUID) -> String {
-            numbers[id].map { "#\($0) · " + title } ?? title
-        }
         let items: [Item] = projection.compactMap { item in
             switch item {
             case .group(let group, let memberIds):
                 let members = memberIds.compactMap { id -> Member? in
                     guard let ws = workspacesById[id] else { return nil }
-                    return Member(id: id.uuidString, number: numbers[id], title: numbered(ws.title, id: ws.id), color: color(ws.customColor),
+                    return Member(id: id.uuidString, title: ws.title, color: color(ws.customColor),
                                   panes: panes(of: ws))
                 }
-                return Item(kind: "group", id: group.id.uuidString, name: memberIds.count == 1 ? numbered(group.name, id: memberIds[0]) : group.name,
+                return Item(kind: "group", id: group.id.uuidString, name: group.name,
                             color: color(group.color), isAgora: group.isAgora, members: members)
             case .workspace(let id):
                 guard let ws = workspacesById[id] else { return nil }
-                return Item(kind: "workspace", id: id.uuidString, number: numbers[id], title: numbered(ws.title, id: ws.id), color: color(ws.customColor),
+                return Item(kind: "workspace", id: id.uuidString, title: ws.title, color: color(ws.customColor),
                             panes: panes(of: ws))
             }
         }
@@ -201,7 +195,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                 guard let panelId = workspace.tabIdFromBonsplitTabId(tab.id),
                       let panel = workspace.panels[panelId] else { return nil }
                 if tab.id == selectedTabId { selectedSurfaceId = panelId.uuidString }
-                let observer = (panel as? TerminalPanel)?.agoraObserver ??
+                let observer = panel.agoraPanelObserver ??
                     AgoraObserverDescriptor.browserViewer(at: (panel as? BrowserPanel)?.currentURL, configuration: agora)
                 let filePath = (panel as? MarkdownPanel)?.filePath
                 return Surface(

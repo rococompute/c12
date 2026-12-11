@@ -225,7 +225,7 @@ extension TerminalController {
                         metrics["sampled_at"] = NSNull()
                     }
                     item["metrics"] = metrics
-                case .markdown:
+                case .markdown, .gizmo:
                     break
                 }
                 return item
@@ -654,6 +654,7 @@ extension TerminalController {
             let newPanelId: UUID?
             newPanelId = PanelLineage.shared.withCreator(self.v2UUID(params, "caller_panel_id")) {
                 switch panelType {
+                case .gizmo: return nil
                 case .browser:
                     return ws.newBrowserSurface(
                         inPane: paneId,

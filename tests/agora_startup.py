@@ -5,6 +5,7 @@ Uses a separately signed test bundle and a model-free retained Agora market.
 No clicks, global keystrokes, real agents, or model calls are used.
 """
 import argparse
+from contextlib import chdir
 import fcntl
 import hashlib
 import json
@@ -14,14 +15,17 @@ import plistlib
 import signal
 import socket
 import subprocess
+import sys
 import time
 import AppKit
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--app", type=Path, required=True)
+parser.add_argument("--gizmo-agora", type=Path, metavar="AGORA",
+                    help="test the Gizmo RPC workspace using this Agora executable")
 args = parser.parse_args()
 here = Path(__file__).resolve().parents[1]
-agora = here.parent / "agora/agora"
+agora = args.gizmo_agora.resolve() if args.gizmo_agora else here.parent / "agora/agora"
 folder = here / ".build" / f"agora-startup-{time.time_ns()}"
 folder.mkdir(parents=True)
 app = folder / "c12 Agora Test.app"
@@ -133,6 +137,50 @@ def has_text(text):
     result = rpc("panel.read_text", workspace_id=alpha_workspace()["id"], panel_id=alpha_panel()["id"], scrollback=True)
     return text in json.dumps(result)
 
+def check_gizmo():
+    global process
+    kept = folder / "gizmo"
+    kept.mkdir()
+    (kept / "GOAL.md").write_text("Wait for operator input.\n")
+    cli("thread", "new", "--id", "gizmo", "--workspace", kept, "--orchestrator", "--agent", "pi", "--browser")
+    launch(False)
+    def workspace():
+        return next((w for w in rpc("workspace.list")["workspaces"] if w["title"] == "gizmo"), None)
+    def panels():
+        ws = workspace()
+        return rpc("panel.list", workspace_id=ws["id"])["panels"] if ws else []
+    def only(kind):
+        ps = panels()
+        return len(ps) == 1 and ps[0]["type"] == kind
+    check("stopped Gizmo begins in an Agora workspace", wait(lambda: only("markdown")))
+    cli("thread", "start", "gizmo", "--rpc")
+    check("RPC session replaces the placeholder with one native Gizmo chat", wait(lambda: only("gizmo") and panels()[0]["title"] == "Gizmo"))
+    sock = folder / "state/runtime/gizmo/gizmo-rpc.sock"
+    def owns_relay():
+        # macOS sockaddr_un paths are short; connect relative to the fixture.
+        with socket.socket(socket.AF_UNIX) as stream:
+            stream.settimeout(1)
+            with chdir(sock.parent):
+                stream.connect(sock.name)
+            return b"already attached" in stream.recv(4096)
+    check("chat holds the private relay connection", wait(owns_relay))
+    previous = panels()[0]["id"]
+    rpc("session.save")
+    process.terminate(); process.wait(timeout=15); process = None
+    launch(True)
+    check("app restore reconnects the same native panel", wait(lambda: only("gizmo") and panels()[0]["id"] == previous and owns_relay()))
+    viewers = folder / "state/runtime/gizmo/participants/pi/browsers"
+    viewers.mkdir(parents=True, exist_ok=True)
+    viewer_id = "aabbccdd" * 4
+    (viewers / (viewer_id + ".html")).write_text("<title>Fixture viewer</title>")
+    (viewers / (viewer_id + ".log")).write_text("Chromium ready\n")
+    check("Gizmo owns its browser viewer", wait(lambda: any(p["type"] == "browser" for p in panels())))
+    cli("thread", "stop", "gizmo")
+    check("stopping the VM retires the chat and viewer", wait(lambda: only("markdown")))
+    cli("thread", "start", "gizmo")
+    check("terminal mode still opens the writable Pi terminal", wait(lambda: only("terminal")))
+
+
 try:
     run("ditto", args.app, app)
     info = app / "Contents/Info.plist"
@@ -140,6 +188,13 @@ try:
     value.update(CFBundleIdentifier=bundle, CFBundleName="c12 Agora Test", CFBundleDisplayName="c12 Agora Test")
     info.write_bytes(plistlib.dumps(value))
     run("codesign", "--force", "--sign", "-", "--timestamp=none", "--preserve-metadata=entitlements,requirements,flags,runtime", app)
+    if args.gizmo_agora:
+        cli("init")
+        try:
+            check_gizmo()
+        finally:
+            subprocess.run([agora, "thread", "teardown", "gizmo"], env=env, check=False)
+        sys.exit(0)
     seed = folder / "seed"
     seed.mkdir()
     (seed / "README.md").write_text("Retained desktop fixture.\n")

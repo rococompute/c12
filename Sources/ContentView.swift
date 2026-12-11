@@ -5066,6 +5066,7 @@ struct ContentView: View {
 
     private func commandPaletteSurfaceKindLabel(for panelType: PanelType) -> String {
         switch panelType {
+        case .gizmo: return "Gizmo chat"
         case .terminal:
             return String(localized: "commandPalette.kind.terminal", defaultValue: "Terminal")
         case .browser:
@@ -5077,6 +5078,7 @@ struct ContentView: View {
 
     private func commandPaletteSurfaceKeywords(for panelType: PanelType) -> [String] {
         switch panelType {
+        case .gizmo: return ["gizmo", "pi", "chat"]
         case .terminal:
             return ["terminal", "shell", "console"]
         case .browser:
@@ -9208,7 +9210,7 @@ struct WorkspaceSidebar: View {
                     switch ws.panels[panelId]?.panelType {
                     case .terminal: terminalCount += 1
                     case .browser: browserCount += 1
-                    case .markdown: documentCount += 1
+                    case .gizmo, .markdown: documentCount += 1
                     case nil: break
                     }
                     continue

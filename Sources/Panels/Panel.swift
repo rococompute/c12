@@ -7,6 +7,7 @@ public enum PanelType: String, Codable, Sendable {
     case terminal
     case browser
     case markdown
+    case gizmo
 }
 
 public enum TerminalPanelFocusIntent: Equatable {

@@ -319,25 +319,31 @@ final class AgoraIntegration {
                                  planPath: String, owner: WorkspaceManager, group: UUID) {
         guard let participant = run.participants.first else { return }
         let agent = observer(run, participant, .agent)
+        let directory = configuration.stateDirectory.appendingPathComponent("runtime/" + run.id)
+        let systemPrompt = directory.appendingPathComponent("SYSTEM.md").path
+        let isChat = FileManager.default.fileExists(atPath: systemPrompt)
         let workspaces = managers.flatMap(\.workspaces)
         let existing = workspaces.first { $0.id == bindings.workspaces[plan.key] } ?? workspaces.first { ws in
             ws.groupId == group && ws.panels.values.contains { panel in
                 let descriptor = (panel as? TerminalPanel)?.agoraObserver
-                return descriptor == plan || descriptor == agent || (panel as? MarkdownPanel)?.filePath == planPath
+                let path = (panel as? MarkdownPanel)?.filePath
+                return descriptor == plan || descriptor == agent || path == planPath || (isChat && path == systemPrompt)
+                    || (run.id == "gizmo" && (panel as? GizmoChatPanel)?.root == configuration.stateDirectory)
             }
         }
         // Teardown and recreation under the same ID can occur between polls.
-        let directory = configuration.stateDirectory.appendingPathComponent("runtime/" + run.id)
         if let created = try? directory.resourceValues(forKeys: [.creationDateKey]).creationDate,
            let previous = threadCreatedAt.updateValue(created, forKey: run.id), previous != created {
             seen.remove(agent.key)
+            seen.remove(agent.key + "/rpc")
             if let existing {
                 for panel in existing.panels.values.compactMap({ $0 as? TerminalPanel }) where panel.agoraObserver == agent {
                     _ = existing.closePanel(panel.id, force: true)
                 }
             }
         }
-        guard existing != nil || !seen.contains(plan.key) else { return }
+        // The last chat terminal can exit before the next snapshot reports the stop.
+        guard existing != nil || !seen.contains(plan.key) || (isChat && !removing.contains(run.id)) else { return }
         let workspace = existing ?? owner.addWorkspace(select: false, autoWelcomeIfNeeded: false)
         let initial = existing == nil ? workspace.focusedTerminalPanel : nil
         if existing == nil {
@@ -352,6 +358,49 @@ final class AgoraIntegration {
         let agentPanel = terminals.first { $0.agoraObserver == agent }
         let review = terminals.first { $0.agoraObserver == plan }
         var markdown = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == planPath }
+        let chat = workspace.panels.values.compactMap { $0 as? GizmoChatPanel }.first
+        if run.id == "gizmo", participant.name == "pi", run.showsThreadAgent,
+           GizmoChatPanel.isRPC(in: configuration.stateDirectory) {
+            if chat == nil {
+                guard existing == nil || !seen.contains(agent.key + "/rpc"),
+                      let pane = agentPanel.flatMap({ workspace.paneId(forPanelId: $0.id) })
+                        ?? workspace.bonsplitController.allPaneIds.first,
+                      workspace.newGizmoPanel(inPane: pane, root: configuration.stateDirectory) != nil else { return }
+            }
+            let prompt = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == systemPrompt }
+            for id in [agentPanel?.id, prompt?.id, markdown?.id, initial?.id, review?.id].compactMap({ $0 }) {
+                _ = workspace.closePanel(id, force: true)
+            }
+            seen.insert(agent.key + "/rpc")
+            seen.remove(agent.key)
+            return
+        }
+        seen.remove(agent.key + "/rpc")
+        if isChat {
+            // A stopped chat shows its prompt until its terminal is available.
+            let prompt = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == systemPrompt }
+            guard let pane = workspace.bonsplitController.allPaneIds.first else { return }
+            if run.showsThreadAgent {
+                if agentPanel == nil {
+                    guard existing == nil || !seen.contains(agent.key), let command = agent.command(configuration: configuration),
+                          let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { return }
+                    panel.agoraObserver = agent
+                    workspace.setPanelCustomTitle(panelId: panel.id, title: participant.name)
+                }
+                seen.insert(agent.key)
+                if let prompt { _ = workspace.closePanel(prompt.id, force: true) }
+            } else {
+                if prompt == nil {
+                    guard workspace.newMarkdownPanel(inPane: pane, filePath: systemPrompt, focus: false) != nil else { return }
+                }
+                if let agentPanel { _ = workspace.closePanel(agentPanel.id, force: true) }
+                seen.remove(agent.key)
+            }
+            for panelID in [markdown?.id, initial?.id, review?.id, chat?.id].compactMap({ $0 }) {
+                _ = workspace.closePanel(panelID, force: true)
+            }
+            return
+        }
         if markdown == nil {
             if let placeholder = review ?? initial, let pane = workspace.paneId(forPanelId: placeholder.id) {
                 markdown = workspace.newMarkdownPanel(inPane: pane, filePath: planPath, focus: false)
@@ -433,7 +482,7 @@ final class AgoraIntegration {
         let workspaces = managers.flatMap(\.workspaces)
         let threads = snapshot.runs.filter(\.isThread)
         threadCreatedAt = threadCreatedAt.filter { id, _ in threads.contains { $0.id == id } }
-        let owners = Set(workspaces.flatMap { $0.panels.values.compactMap { ($0 as? TerminalPanel)?.agoraObserver } })
+        let owners = Set(workspaces.flatMap { $0.panels.values.compactMap { $0.agoraPanelObserver } })
         let threadsByID = Dictionary(uniqueKeysWithValues: threads.map { ($0.id, $0) })
         // Start from open viewers too: a deleted session's ID and HTML may
         // both be absent from the replacement session's catalog.
@@ -497,7 +546,7 @@ final class AgoraIntegration {
                         continue
                     }
                     for workspace in workspaces {
-                        guard let owner = workspace.panels.values.first(where: { ($0 as? TerminalPanel)?.agoraObserver == agent }),
+                        guard let owner = workspace.panels.values.first(where: { $0.agoraPanelObserver == agent }),
                               let pane = workspace.paneId(forPanelId: owner.id) else { continue }
                         let controller = workspace.bonsplitController
                         let selected = controller.selectedTab(inPane: pane)?.id
@@ -537,7 +586,7 @@ final class AgoraIntegration {
         let runtime = URL(fileURLWithPath: snapshot.root).appendingPathComponent("runtime", isDirectory: true).path + "/"
         /// The market a panel shows, or nil for anything else.
         func market(of panel: any Panel) -> String? {
-            if let observer = (panel as? TerminalPanel)?.agoraObserver {
+            if let observer = panel.agoraPanelObserver {
                 return observer.root == snapshot.root ? observer.market : nil
             }
             if let path = (panel as? MarkdownPanel)?.filePath, path.hasPrefix(runtime), (path.hasSuffix("/plan.md") || path.hasSuffix("/PLAN.md")) {
