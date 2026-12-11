@@ -245,8 +245,9 @@
         node.label = "Done";
         node.color = theme.done;
       } else if (node.waiting) node.color = theme.waiting;
-      else if (node.browserTab) node.color = "#6C71C4";
+      // Remote compute wins over the browser violet; builds are magenta wherever they run.
       else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
+      else if (node.browserTab) node.color = "#6C71C4";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       node.agoraGroup = node.isAgora === true || !!(parentNode && parentNode.agoraGroup);
       nodesById.set(node.id, node);

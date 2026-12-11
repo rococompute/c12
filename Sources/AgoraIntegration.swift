@@ -193,11 +193,13 @@ final class AgoraIntegration {
     private func reconcile(_ snapshot: AgoraServiceSnapshot) {
         guard let owner = groupManager(), let group = bindings.group else { return }
         let all = managers
-        let remoteAgents = Set(snapshot.runs.flatMap { run in
-            run.participants.filter { $0.remoteHost?.isEmpty == false }.map { self.observer(run, $0, .agent) }
+        let remoteParticipants = Set(snapshot.runs.flatMap { run in
+            run.participants.filter { $0.remoteHost?.isEmpty == false }.map {
+                AgoraObserverDescriptor(root: configuration.stateDirectory.path, market: run.id, participant: $0.name)
+            }
         })
-        if remoteAgents != AgoraGraphPlacement.shared.remoteAgents {
-            AgoraGraphPlacement.shared.remoteAgents = remoteAgents
+        if remoteParticipants != AgoraGraphPlacement.shared.remoteParticipants {
+            AgoraGraphPlacement.shared.remoteParticipants = remoteParticipants
         }
         let completedPlans = Set(snapshot.runs.filter { $0.isThread && $0.state.contains("finished") }
             .map { snapshot.planURL(for: $0).path })

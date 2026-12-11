@@ -56,8 +56,18 @@ extension Notification.Name {
 @MainActor @Observable
 final class AgoraGraphPlacement {
     static let shared = AgoraGraphPlacement()
-    var remoteAgents = Set<AgoraObserverDescriptor>()
+    /// Participants Agora placed on a remote compute host, keyed by root, run
+    /// and participant only.
+    var remoteParticipants = Set<AgoraObserverDescriptor>()
     var completedThreadPlans = Set<String>()
+
+    /// Whether a view shows something running on a remote host: any stream of
+    /// a remote participant (agent, Pantheon node or browser). Plans and
+    /// overviews have no stream and stay local.
+    func isRemote(_ observer: AgoraObserverDescriptor) -> Bool {
+        guard observer.stream != nil, let participant = observer.participant else { return false }
+        return remoteParticipants.contains(.init(root: observer.root, market: observer.market, participant: participant))
+    }
 }
 
 struct SidebarGraphPayload: Encodable, Equatable {
@@ -201,7 +211,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     focused: panelId == focusedPanelId,
                     waiting: tab.activityState == .waiting,
                     agoraObserver: observer,
-                    remoteCompute: observer.map { AgoraGraphPlacement.shared.remoteAgents.contains($0) } ?? false,
+                    remoteCompute: observer.map { AgoraGraphPlacement.shared.isRemote($0) } ?? false,
                     filePath: filePath,
                     completedThreadPlan: filePath.map { AgoraGraphPlacement.shared.completedThreadPlans.contains($0) } ?? false
                 )

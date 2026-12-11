@@ -180,13 +180,13 @@ try {
   await render(participantItems(remotePane));
   assert.equal((await datum('grok-pane')).color, '#D33682');
   assert.equal((await datum('grok-agent')).color, '#D33682');
-  assert.equal((await datum('qa')).color, '#6C71C4');
+  assert.equal((await datum('qa')).color, '#D33682');
   await render(participantItems({ ...participant, surfaces: [remoteAgent, participant.surfaces[1]] }));
   assert.equal((await datum('grok-pane')).color, '#D33682');
   remoteAgent.remoteCompute = false;
   await render(participantItems({ ...participant, surfaces: [remoteAgent, participant.surfaces[1]] }));
   assert.notEqual((await datum('grok-pane')).color, '#D33682');
-  checks.push('Remote agents are magenta, local placements reset, and remote browsers keep violet.');
+  checks.push('Remote agents and their browsers are magenta, and local placements reset.');
   const serviceWorkspace = ws('service-workspace', [{
     id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
     surfaces: [{ id: 'service-surface', title: 'Agora service', type: 'terminal',
