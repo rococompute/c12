@@ -46,7 +46,7 @@ enum SidebarGraphFont {
 }
 
 extension Notification.Name {
-    /// Agora added or removed a market (Pantheon) workspace in the window
+    /// Agora added or removed a market (Market) workspace in the window
     /// whose `WorkspaceManager` is the notification's object. That window's
     /// graph fits itself again, as a double click on empty space does, once
     /// the change has been drawn. Other graph updates leave the camera alone.
@@ -62,7 +62,7 @@ final class AgoraGraphPlacement {
     var completedThreadPlans = Set<String>()
 
     /// Whether a view shows something running on a remote host: any stream of
-    /// a remote participant (agent, Pantheon node or browser). Plans and
+    /// a remote participant (agent, Market node or browser). Plans and
     /// overviews have no stream and stay local.
     func isRemote(_ observer: AgoraObserverDescriptor) -> Bool {
         guard observer.stream != nil, let participant = observer.participant else { return false }

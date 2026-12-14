@@ -25,7 +25,7 @@ Completed checks:
   certified by this validation. Existing Ghostty/browser warnings remain.
 
 The isolated live test uses a separately signed bundle, its own socket and
-preferences, a real retained/stopped model-free Pantheon market, and a private
+preferences, a real retained/stopped model-free market, and a private
 Agora registry. All 28 live checks pass, including automatic creation of
 the Agora group with a backend and one combined market workspace; selection of an ungrouped home terminal;
 the **Agora backend** workspace and **Agora service** tab names; live terminal

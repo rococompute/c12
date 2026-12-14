@@ -52,7 +52,7 @@ struct AgoraClientChecks {
             check("the " + state + " thread retains its plan and retires its agent", ended.views[1].observer == threadPlan && !ended.runs[0].showsThreadAgent)
         }
         check("restoring the writable terminal preserves its thread identity", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(threadAgent)) == threadAgent)
-        check("a thread cannot restore a Pantheon node", AgoraObserverDescriptor(root: state.path, market: "thread-123", participant: "claude", stream: .node, thread: true).command(configuration: config) == nil)
+        check("a thread cannot restore a Market node", AgoraObserverDescriptor(root: state.path, market: "thread-123", participant: "claude", stream: .node, thread: true).command(configuration: config) == nil)
         let descriptor = snapshot.views.last!.observer
         check("observer descriptors survive session serialization", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(descriptor)) == descriptor)
         check("observer refuses another registry", descriptor.command(configuration: .init(executable: executable, stateDirectory: root)) == nil)
@@ -62,7 +62,7 @@ struct AgoraClientChecks {
         let node = AgoraObserverDescriptor(root: state.path, market: "calc", participant: "codex-1", stream: .node)
         check("agent and coordinator tabs have distinct stable identities", agent.key != node.key)
         check("agent tab follows only the coding-agent stream", agent.command(configuration: config)!.contains("'--agent'"))
-        check("Pantheon tab follows only the coordinator stream", node.command(configuration: config)!.contains("'--node'"))
+        check("Market tab follows only the coordinator stream", node.command(configuration: config)!.contains("'--node'"))
         check("stream selection survives native restoration", try! JSONDecoder().decode(AgoraObserverDescriptor.self, from: JSONEncoder().encode(node)) == node)
         let browserID = String(repeating: "a", count: 32)
         var browser = AgoraObserverDescriptor(root: state.path, market: "calc", participant: "codex-1", stream: .browser, browserID: browserID)

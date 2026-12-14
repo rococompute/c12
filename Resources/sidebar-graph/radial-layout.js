@@ -84,7 +84,7 @@
       });
     });
 
-    // Pantheon stars use one agent-edge length and a half-length plan edge.
+    // Market stars use one agent-edge length and a half-length plan edge.
     // Work from each parent's actual target position, not the common origin:
     // subtracting half a ring would give the wrong ratio off-centre. Preserve
     // each branch's direction and leave unrelated children on their rings.
@@ -93,10 +93,10 @@
       var markets = new Map();
       parent.children.forEach(function (child) {
         var node = child.node;
-        if (!node.pantheonMarket || (node.pantheonRole !== "agent" && node.pantheonRole !== "plan")) return;
-        var market = markets.get(node.pantheonMarket);
-        if (!market) { market = { agent: [], plan: [] }; markets.set(node.pantheonMarket, market); }
-        market[node.pantheonRole].push(node);
+        if (!node.marketParent || (node.marketRole !== "agent" && node.marketRole !== "plan")) return;
+        var market = markets.get(node.marketParent);
+        if (!market) { market = { agent: [], plan: [] }; markets.set(node.marketParent, market); }
+        market[node.marketRole].push(node);
       });
       markets.forEach(function (market) {
         if (!market.agent.length || !market.plan.length) return;
@@ -111,7 +111,7 @@
           var dx = node.targetX - p.targetX, dy = node.targetY - p.targetY;
           var distance = Math.hypot(dx, dy);
           if (!distance) return;
-          var scale = length * (node.pantheonRole === "plan" ? 0.5 : 1) / distance;
+          var scale = length * (node.marketRole === "plan" ? 0.5 : 1) / distance;
           node.targetX = p.targetX + dx * scale;
           node.targetY = p.targetY + dy * scale;
         });

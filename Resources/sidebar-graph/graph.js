@@ -288,7 +288,7 @@
         // it stays unlabelled and both leaves keep their labels on.
         var paneLabel = only ? surfaceLabel(only) : "";
         add({ id: pane.id, kind: "pane", label: paneLabel,
-              pantheonRole: marketRole(only, market), pantheonMarket: ws.id,
+              marketRole: marketRole(only, market), marketParent: ws.id,
               workspaceId: ws.id, surfaceId: only ? only.id : projected.selectedSurfaceId,
               hoverLabel: only ? surfaceHover(only) : (pane.surfaces || []).length + " tabs",
               waiting: !!(only && only.waiting),

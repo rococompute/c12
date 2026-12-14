@@ -76,7 +76,7 @@ try {
     id: 'grok-pane', selectedSurfaceId: 'grok-node', focused: true,
     surfaces: [
       { id: 'grok-agent', title: 'grok-1', type: 'terminal', focused: false, waiting: true, agoraObserver: observer('agent') },
-      { id: 'grok-node', title: 'grok-1 / Pantheon', type: 'terminal', focused: true, waiting: false, agoraObserver: observer('node') },
+      { id: 'grok-node', title: 'grok-1 / Market', type: 'terminal', focused: true, waiting: false, agoraObserver: observer('node') },
     ],
   };
   const participantItems = p => [group([ws('market', [p]), ws('backend', [])])];
@@ -246,7 +246,7 @@ try {
   assert.ok((await nodes()).some(n => n.id === 'first-market'));
   checks.push('service-only backend coalesces in mixed groups, singleton groups and ungrouped workspaces');
 
-  // A real first Pantheon market (plan view, paired agent/node tabs, listed
+  // A real first Market market (plan view, paired agent/node tabs, listed
   // first in the group) beside the service: its star used to start packed
   // around the workspace and recoil it past the group, where edge avoidance
   // held it (the group ended outside its market until dragged).
@@ -255,11 +255,11 @@ try {
   const marketObserverOf = (participant, stream) => ({ root: '/local/agora', market: 'calc-1', participant, stream });
   const marketAgent = name => ({ id: `${name}-pane`, selectedSurfaceId: `${name}-agent`, surfaces: [
     { id: `${name}-agent`, title: name, type: 'terminal', agoraObserver: marketObserverOf(name, 'agent') },
-    { id: `${name}-node`, title: `${name} / Pantheon`, type: 'terminal', agoraObserver: marketObserverOf(name, 'node') }] });
-  const pantheonMarket = ws('calc-1', [
+    { id: `${name}-node`, title: `${name} / Market`, type: 'terminal', agoraObserver: marketObserverOf(name, 'node') }] });
+  const marketParent = ws('calc-1', [
     { id: 'calc-plan', surfaces: [{ id: 'calc-plan-md', title: 'plan.md', type: 'markdown', filePath: '/local/agora/runtime/calc-1/plan.md' }] },
     ...['claude-1', 'grok-1', 'codex-1', 'muse-1'].map(marketAgent)]);
-  for (const order of [[pantheonMarket, serviceWorkspace], [serviceWorkspace, pantheonMarket]]) {
+  for (const order of [[marketParent, serviceWorkspace], [serviceWorkspace, marketParent]]) {
     await render([group([serviceWorkspace]), home]);
     await page.waitForTimeout(1500);
     await render([group(order), home], false);
@@ -271,7 +271,7 @@ try {
       `the market stays outside its group: ${JSON.stringify([at('agora'), at('calc-1')])}`);
     checkGeometry(grown);
   }
-  checks.push('a first Pantheon market grows in outside its group, in either member order');
+  checks.push('a first Market market grows in outside its group, in either member order');
 
   // Agora adding or removing a market changes payload.recenter: once the
   // change is drawn and cools, the camera fits as a double click does.
@@ -289,7 +289,7 @@ try {
   await page.waitForTimeout(1200);
   assert.equal(await page.evaluate(() => c12Graph.recentering()), false);
   assert.ok(sameCamera(await transform(), moved, 1e-9), 'an ordinary update keeps the camera');
-  for (const [items, recenter] of [[[group([serviceWorkspace, pantheonMarket]), home], 1], [[group([serviceWorkspace]), home], 2]]) {
+  for (const [items, recenter] of [[[group([serviceWorkspace, marketParent]), home], 1], [[group([serviceWorkspace]), home], 2]]) {
     await page.evaluate(() => window.c12Graph.zoomAt(40, 40, 400));
     const before = await transform();
     await render(items, false, null, recenter);
@@ -330,7 +330,7 @@ try {
   assert.equal(combined.depth, 2);
   assert.equal((await clicked('grok-pane')).surfaceId, 'grok-agent');
   assert.equal(await page.evaluate(() => c12Graph.lastPayload().items[0].members[0].panes[0].surfaces.length), 2);
-  checks.push('agent and Pantheon tabs coalesce; a focused log tab still clicks through to the waiting agent');
+  checks.push('agent and Market tabs coalesce; a focused log tab still clicks through to the waiting agent');
 
   const extra = structuredClone(participant);
   extra.surfaces.push({ id: 'notes', title: 'Notes', type: 'terminal', focused: false });
@@ -366,7 +366,7 @@ try {
   multiple.surfaces[1].focused = false;
   multiple.surfaces.push(
     { id: 'claude-agent', title: 'claude-1', type: 'terminal', waiting: false, agoraObserver: { ...observer('agent'), participant: 'claude-1' } },
-    { id: 'claude-node', title: 'claude-1 / Pantheon', type: 'terminal', focused: true, waiting: true, agoraObserver: { ...observer('node'), participant: 'claude-1' } },
+    { id: 'claude-node', title: 'claude-1 / Market', type: 'terminal', focused: true, waiting: true, agoraObserver: { ...observer('node'), participant: 'claude-1' } },
   );
   multiple.selectedSurfaceId = 'claude-node';
   await render(participantItems(multiple), true, 'market');
@@ -401,11 +401,11 @@ try {
       const parent = await datum(plan.parent);
       const targetLength = n => Math.hypot(n.targetX - parent.targetX, n.targetY - parent.targetY);
       const drawnLength = n => Math.hypot(n.x - parent.x, n.y - parent.y);
-      assert.equal(plan.pantheonRole, 'plan');
-      assert.equal((await datum(`ordinary-plan-${m}`)).pantheonRole, null);
+      assert.equal(plan.marketRole, 'plan');
+      assert.equal((await datum(`ordinary-plan-${m}`)).marketRole, null);
       for (let a = 0; a < 4; a++) {
         const agent = await datum(`worker-${m}-${a}`);
-        assert.equal(agent.pantheonRole, 'agent');
+        assert.equal(agent.marketRole, 'agent');
         assert.ok(Math.abs(targetLength(plan) / targetLength(agent) - 0.5) < 1e-7);
         assert.ok(Math.abs(drawnLength(plan) / drawnLength(agent) - 0.5) < 0.05, 'settled plan edge should remain close to half an agent edge');
       }
@@ -438,7 +438,7 @@ try {
   checkGeometry(await nodes());
   checks.push('first mount clears sibling edges before interaction');
 
-  // Agora's service plus 1, 2 and 3 Pantheon markets, each with four agents
+  // Agora's service plus 1, 2 and 3 Market markets, each with four agents
   // (two tabs) and a plan pane. Home and Agora share the same radial origin.
   for (const count of [1, 2, 3]) {
     const members = [ws('backend', [pane('service')])];

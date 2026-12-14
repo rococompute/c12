@@ -128,7 +128,7 @@ def alpha_workspace():
 
 def alpha_panel(node=False):
     panels = rpc("panel.list", workspace_id=alpha_workspace()["id"])["panels"]
-    return next(p for p in panels if p["title"] == ("alpha / Pantheon" if node else "alpha"))
+    return next(p for p in panels if p["title"] == ("alpha / Market" if node else "alpha"))
 
 def market_tree():
     return rpc("system.tree", workspace_id=alpha_workspace()["id"])["windows"][0]["workspaces"][0]
@@ -235,8 +235,8 @@ try:
     check("participant placement matches cmux's two-row layout", all(a["layout"]["split_path"] == expected_paths[a["panels"][0]["title"]] for a in agent_areas))
     for area in agent_areas:
         tabs = area["panels"]
-        check("agent pane has agent first, Pantheon node second, with agent selected: " + tabs[0]["title"],
-              len(tabs) == 2 and tabs[0]["type"] == tabs[1]["type"] == "terminal" and tabs[1]["title"] == tabs[0]["title"] + " / Pantheon" and tabs[0]["selected"] and not tabs[1]["selected"])
+        check("agent pane has agent first, Market node second, with agent selected: " + tabs[0]["title"],
+              len(tabs) == 2 and tabs[0]["type"] == tabs[1]["type"] == "terminal" and tabs[1]["title"] == tabs[0]["title"] + " / Market" and tabs[0]["selected"] and not tabs[1]["selected"])
     runtime = folder / "state/runtime/retained"
     browser_logs = runtime / "participants/alpha/browsers"
     browser_logs.mkdir()
@@ -277,7 +277,7 @@ try:
         log.write("2026-12-08T05:56:44+00:00 Browser launcher stopped (status 0)\n")
     wait(lambda: stopped_title not in panel_titles())
     check("browser exit closes only its panel while the same agent VM is active",
-          {"alpha", "alpha / Pantheon", browser_title} <= panel_titles() and alpha_browser()["id"] == replacement["id"])
+          {"alpha", "alpha / Market", browser_title} <= panel_titles() and alpha_browser()["id"] == replacement["id"])
     receipts = runtime / "verification"
     receipts.mkdir(exist_ok=True)
     active = (receipts / "market-ci.fixture").open("w")

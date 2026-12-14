@@ -628,6 +628,13 @@ final class AgoraIntegration {
         if (workspace.customTitle ?? workspace.title) == run.id, run.workspaceTitle != run.id {
             workspace.setCustomTitle(run.workspaceTitle, recordRename: false)
         }
+        for case let terminal as TerminalPanel in workspace.panels.values {
+            guard let observer = terminal.agoraObserver, observer.stream == .node,
+                  observer.root == configuration.stateDirectory.path, observer.market == run.id,
+                  let participant = observer.participant,
+                  workspace.panelCustomTitles[terminal.id] == participant + " / Pantheon" else { continue }
+            workspace.setPanelCustomTitle(panelId: terminal.id, title: participant + " / Market")
+        }
         // Native panel descriptors survive even when the preference cache did
         // not. A user's closed tabs and rearranged splits are not rebuilt on polls.
         let legacy = AgoraObserverDescriptor(root: configuration.stateDirectory.path, market: run.id, participant: nil)
@@ -660,7 +667,7 @@ final class AgoraIntegration {
     }
 
     private func arrangeParticipants(in workspace: Workspace, run: AgoraServiceSnapshot.Run, anchor: TerminalPanel) {
-        // Match pantheon-cmux's layout_plan: fill the top row left to right,
+        // Match market-cmux's layout_plan: fill the top row left to right,
         // then split below each corresponding top cell for the bottom row.
         let columns = (run.participants.count + 1) / 2
         var tops = [TerminalPanel]()
@@ -682,7 +689,7 @@ final class AgoraIntegration {
                   let command = observer(run, participant, .node).command(configuration: configuration),
                   let node = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { return }
             node.agoraObserver = observer(run, participant, .node)
-            workspace.setPanelCustomTitle(panelId: node.id, title: participant.name + " / Pantheon")
+            workspace.setPanelCustomTitle(panelId: node.id, title: participant.name + " / Market")
             if let tab = workspace.bonsplitTabIdFromTabId(agent.id) { workspace.bonsplitController.selectTab(tab) }
         }
         if let tab = workspace.bonsplitTabIdFromTabId(anchor.id) { workspace.bonsplitController.selectTab(tab) }
