@@ -125,7 +125,7 @@ final class GizmoChatPanel: Panel {
         let path = root.appendingPathComponent("runtime/gizmo/thread.json")
         guard let data = try? Data(contentsOf: path),
               let thread = try? JSONDecoder().decode(ThreadState.self, from: data),
-              thread.id == "gizmo", thread.agent == "pi", thread.orchestrator,
+              thread.id == "gizmo", ["pi","gremlin","mini-soma-agent"].contains(thread.agent), thread.orchestrator,
               thread.rpc == true, thread.state == "running" else { return false }
         let host = thread.orchestratorHost ?? "local"
         let digest = SHA256.hash(data: Data(host.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -212,7 +212,7 @@ final class GizmoChatPanel: Panel {
         case "response":
             let payload = record["data"] as? [String: Any]
             guard record["success"] as? Bool == true else {
-                status = record["error"] as? String ?? "Pi rejected the request."
+                status = record["error"] as? String ?? "Agent rejected the request."
                 if record["id"] as? String == "send" { busy = false; submitted = nil }
                 return
             }

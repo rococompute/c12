@@ -515,7 +515,7 @@ private final class AgoraRegistryIntegration {
         let review = terminals.first { $0.agoraObserver == plan }
         var markdown = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == planPath }
         let chat = workspace.panels.values.compactMap { $0 as? GizmoChatPanel }.first
-        if run.id == "gizmo", participant.name == "pi", run.showsThreadAgent,
+        if run.id == "gizmo", ["pi","gremlin"].contains(participant.provider), run.showsThreadAgent,
            GizmoChatPanel.isRPC(in: configuration.stateDirectory) {
             if let chat {
                 chat.connect()
