@@ -64,7 +64,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
 
     private var summaryLabel: String {
         String(localized: "workspaceGroup.accessibility.summary",
-               defaultValue: "\(group.name): \(summary.memberCount) workspaces, \(summary.flaggedCount) flagged panels, \(summary.waitingCount) waiting panels, \(summary.unreadCount) unread notifications")
+               defaultValue: "\(group.sidebarName): \(summary.memberCount) workspaces, \(summary.flaggedCount) flagged panels, \(summary.waitingCount) waiting panels, \(summary.unreadCount) unread notifications")
     }
 
     private var collapseLabel: String {
@@ -89,7 +89,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(collapseLabel))
-                .accessibilityValue(Text(verbatim: group.name))
+                .accessibilityValue(Text(verbatim: group.sidebarName))
                 .help(collapseLabel)
 
                 // c12: the group icon in outline (folder by default), uncoloured.
@@ -104,7 +104,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                     // something (flagged plus waiting), hidden at zero. The
                     // name truncates first.
                     HStack(spacing: 5 * scale) {
-                        Text(verbatim: group.name)
+                        Text(verbatim: group.sidebarName)
                             .font(.c12(size: 13 * scale, weight: isActive ? .semibold : .medium))
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -120,7 +120,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .accessibilityHint(Text(summary.memberCount == 0
                     ? String(localized: "workspaceGroup.accessibility.empty", defaultValue: "Empty group. Add a workspace to focus it.")
                     : String(localized: "workspaceGroup.accessibility.focus", defaultValue: "Focus a workspace in this group.")))
-                .help(group.name)
+                .help(group.sidebarName)
 
                 Image(c12Symbol: "pin.fill")
                     .font(.c12(size: 9 * scale))
@@ -138,7 +138,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .accessibilityLabel(Text(String(localized: "workspaceGroup.actions", defaultValue: "Group actions")))
-                .accessibilityValue(Text(verbatim: group.name))
+                .accessibilityValue(Text(verbatim: group.sidebarName))
                 .help(String(localized: "workspaceGroup.actions", defaultValue: "Group actions"))
             }
         }
@@ -153,10 +153,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
         // plate, accent-tinted while active); the sidebar's Ghostty
         // background shows through, as it does behind a terminal pane.
         .overlay {
-            RoundedRectangle(cornerRadius: SidebarCornerRadius.value * scale, style: .continuous)
-                .strokeBorder(borderColor,
-                              lineWidth: isActive ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt)
-                .allowsHitTesting(false)
+            WorkspaceGroupOutline(color: borderColor, active: isActive, scale: scale)
         }
         .contentShape(Rectangle())
         .contextMenu { menuContent }
@@ -238,6 +235,18 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1)).fill()
             return true
         }
+    }
+}
+
+struct WorkspaceGroupOutline: View {
+    let color: Color
+    let active: Bool
+    var scale: CGFloat = 1
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: SidebarCornerRadius.value * scale, style: .continuous)
+            .strokeBorder(color, lineWidth: active ? PanelFocusBorder.focusedThicknessPt : PanelFocusBorder.unfocusedThicknessPt)
+            .allowsHitTesting(false)
     }
 }
 

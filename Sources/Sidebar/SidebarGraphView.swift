@@ -112,6 +112,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let id: String
         let title: String
         let color: String?
+        var orchestrator = false
         let panes: [Pane]
     }
 
@@ -148,9 +149,10 @@ struct SidebarGraphPayload: Encodable, Equatable {
                 let members = memberIds.compactMap { id -> Member? in
                     guard let ws = workspacesById[id] else { return nil }
                     return Member(id: id.uuidString, title: ws.title, color: color(ws.customColor),
+                                  orchestrator: AppDelegate.shared?.agoraIntegration?.isOrchestratorWorkspace(id) == true,
                                   panes: panes(of: ws))
                 }
-                return Item(kind: "group", id: group.id.uuidString, name: group.name,
+                return Item(kind: "group", id: group.id.uuidString, name: group.sidebarName,
                             color: color(group.color), isAgora: group.isAgora, members: members)
             case .workspace(let id):
                 guard let ws = workspacesById[id] else { return nil }
@@ -187,7 +189,6 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let controller = workspace.bonsplitController
         let focusedPaneId = controller.focusedPaneId
         let focusedPanelId = workspace.focusedPanelId
-        let agora = AgoraServiceConfiguration.resolve()
         return controller.allPaneIds.map { paneId in
             let selectedTabId = controller.selectedTab(inPane: paneId)?.id
             var selectedSurfaceId: String?
@@ -196,7 +197,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                       let panel = workspace.panels[panelId] else { return nil }
                 if tab.id == selectedTabId { selectedSurfaceId = panelId.uuidString }
                 let observer = panel.agoraPanelObserver ??
-                    AgoraObserverDescriptor.browserViewer(at: (panel as? BrowserPanel)?.currentURL, configuration: agora)
+                    AppDelegate.shared?.agoraIntegration?.browserObserver(at: (panel as? BrowserPanel)?.currentURL)
                 let filePath = (panel as? MarkdownPanel)?.filePath
                 return Surface(
                     id: panelId.uuidString,

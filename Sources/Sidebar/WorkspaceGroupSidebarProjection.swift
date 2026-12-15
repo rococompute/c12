@@ -186,7 +186,10 @@ struct WorkspaceGroupSidebarProjection: Equatable {
         var rows: [WorkspaceGroupSidebarRow] = []
         var visibleWorkspaceIds: [UUID] = []
         var headersById: [UUID: WorkspaceGroupSidebarHeader] = [:]
-        var nextNumber = 1
+        // Agora leads the list, but its members occupy the final shortcut numbers.
+        let agoraGroups = groups.filter { $0.isAgora == true }
+        let agoraCount = agoraGroups.reduce(0) { $0 + (members[$1.id]?.count ?? 0) }
+        var nextNumber = workspaces.count - agoraCount + 1
         func appendWorkspaces(_ workspaces: [WorkspaceGroupSidebarWorkspaceRow]) {
             for (index, original) in workspaces.enumerated() {
                 var row = original
@@ -211,11 +214,12 @@ struct WorkspaceGroupSidebarProjection: Equatable {
             let groupRows = members[group.id] ?? []
             if group.isCollapsed { nextNumber += groupRows.count } else { appendWorkspaces(groupRows) }
         }
+        for group in agoraGroups { appendGroup(group) }
+        nextNumber = 1
         for pinned in [true, false] {
             for group in groups where group.isPinned == pinned && group.isAgora != true { appendGroup(group) }
             appendWorkspaces(pinned ? pinnedUngrouped : unpinnedUngrouped)
         }
-        for group in groups where group.isAgora == true { appendGroup(group) }
         return Self(rows: rows, visibleWorkspaceIds: visibleWorkspaceIds, headersById: headersById,
                     attentionCountByWorkspace: attentionCounts)
     }

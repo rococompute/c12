@@ -265,10 +265,10 @@
       // Preserve any workspace with added tabs/panes or a different observer.
       var serviceOnly = !!(observer && observer.root && observer.market == null &&
         observer.participant == null && observer.stream == null);
-      var hideWorkspace = collapsed || serviceOnly;
+      var hideWorkspace = (collapsed && !ws.orchestrator) || serviceOnly;
       var paneParent = hideWorkspace ? parent : ws.id;
       if (!hideWorkspace) {
-        add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace",
+        add({ id: ws.id, kind: "workspace", label: ws.title || "Workspace", orchestrator: ws.orchestrator,
               ring: selected }, parent);
       }
       panes.forEach(function (pane) {
@@ -328,7 +328,7 @@
     // between them appears only while the pointer is over it.
     var branch = new Set(links.map(function (link) { return link.source; }));
     nodes.forEach(function (node) {
-      node.labelOnHover = !!(node.parent && branch.has(node.id));
+      node.labelOnHover = !!(node.parent && branch.has(node.id) && !node.orchestrator);
     });
     return { nodes: nodes, links: links };
   }

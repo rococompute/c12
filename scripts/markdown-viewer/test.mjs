@@ -30,6 +30,29 @@ files.push(path.join(root,'docs/c11-messaging-primitive-design.md'),path.join(ro
 const report={browser:await browser.version(),matrices:[],scenarios:[],screenshots:[],consoleErrors:errors,networkRequests:requests,blockedInlineHandlers:blockedHandlers};
 const scenario=(name,details={})=>{report.scenarios.push({name,...details});console.log('PASS '+name);};
 try {
+  await page.goto(pathToFileURL(path.join(bundle,'gizmo.html')).href);
+  const transcriptPositions = await page.evaluate(() => {
+    const scroll = document.scrollingElement;
+    const atBottom = () => scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
+    const message = {user: '# Question', reply: '**Answer**', label: 'Thought for 2s', steps: [], partial: ''};
+    updateTranscript(0, Array(40).fill(message));
+    const openedAtBottom = scroll.scrollTop > 0 && atBottom();
+    updateTranscript(40, [message]);
+    const followed = atBottom();
+    scroll.scrollTop = 100;
+    updateTranscript(41, [message]);
+    const stayed = scroll.scrollTop === 100;
+    scroll.scrollTop = scroll.scrollHeight;
+    const details = document.querySelector('article:last-child details');
+    updateTranscript(41, [{label: 'Thinking...', partial: 'More'}]);
+    details.open = true;
+    scroll.scrollTop = scroll.scrollHeight;
+    updateTranscript(41, [{label: 'Thinking...', partial: 'More paragraphs.\n\n'.repeat(20)}]);
+    return [openedAtBottom, followed, stayed, atBottom(), details.open,
+      !!document.querySelector('article h1'), !!document.querySelector('article strong')];
+  });
+  assert.ok(transcriptPositions.every(Boolean), 'Gizmo retains scroll intent and renders Markdown during updates');
+  scenario('Gizmo transcript follows the bottom and preserves scrollback');
   await page.goto(pathToFileURL(path.join(bundle,'index.html')).href);
   await page.waitForFunction(()=>window.testMessages.some(m=>m.type==='ready'));
   const policy=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

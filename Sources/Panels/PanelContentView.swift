@@ -63,7 +63,9 @@ struct PanelContentView: View {
             }
         case .gizmo:
             if let chat = panel as? GizmoChatPanel {
-                GizmoChatView(panel: chat, focused: isFocused, requestFocus: onRequestPanelFocus)
+                GizmoChatView(panel: chat, focused: isFocused,
+                              actionBorderColor: Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: false)),
+                              requestFocus: onRequestPanelFocus)
                     // The same rounded border as a terminal pane.
                     .clipShape(paneShape)
                     .overlay {

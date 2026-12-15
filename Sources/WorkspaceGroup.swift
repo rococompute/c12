@@ -7,6 +7,12 @@ struct WorkspaceGroup: Identifiable, Equatable, Codable, Sendable {
     var color: String? = nil
     var icon: String? = nil
     var isAgora: Bool? = nil
+    var agoraRegistryRoot: String? = nil
+    var agoraOffline: Bool? = nil
+    var sidebarName: String {
+        guard agoraOffline == true else { return name }
+        return String(format: String(localized: "agora.registry.offline", defaultValue: "%@ (offline)"), name)
+    }
     var isCollapsed: Bool = false
     var isPinned: Bool = false
 }

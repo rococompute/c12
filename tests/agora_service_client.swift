@@ -92,7 +92,27 @@ struct AgoraClientChecks {
         let script = "#!/bin/sh\nprintf '%s\\n' " + AgoraServiceConfiguration.quote(encoded) + "\n"
         try script.write(to: executable, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: executable.path)
-        let acquired = try AgoraServiceClient.snapshot(configuration: config, ensure: true)
+        let records = root.appendingPathComponent("records")
+        try FileManager.default.createDirectory(at: records, withIntermediateDirectories: true,
+                                               attributes: [.posixPermissions: 0o700])
+        setenv("AGORA_DISCOVERY_DIR", records.path, 1)
+        setenv("C12_AGORA_ENABLED", "1", 1)
+        let other = AgoraServiceConfiguration(executable: executable, stateDirectory: root.appendingPathComponent("other"))
+        for registry in [config, other] {
+            let id = String(registry.bindingKey.dropFirst("c12.agora.bindings.".count))
+            let record: [String: Any] = ["version": 1, "id": id, "name": "studio",
+                                         "root": registry.stateDirectory.path, "executable": executable.path]
+            try JSONSerialization.data(withJSONObject: record).write(to: records.appendingPathComponent(id + ".json"))
+        }
+        let known = AgoraServiceConfiguration.discovered()
+        check("discovery preserves two identities with the same display name", Set(known.map(\.bindingKey)).count == 2)
+        for registry in known {
+            let binding = AgoraObserverDescriptor(root: registry.stateDirectory.path, market: "research", participant: "sh", stream: .agent, thread: true)
+            check("restored research targets its registry", binding.command(configuration: AgoraServiceConfiguration.forObserver(root: binding.root)) ==
+                  registry.command(["thread", "attach", "research"]))
+        }
+        try FileManager.default.createDirectory(at: state.appendingPathComponent("irmin"), withIntermediateDirectories: true)
+        let acquired = try AgoraServiceClient.snapshot(configuration: config)
         check("client executes the local JSON control interface", acquired.runs.count == 1 && acquired.service.running)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")

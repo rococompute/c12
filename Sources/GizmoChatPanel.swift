@@ -1,5 +1,7 @@
 import AppKit
+import CryptoKit
 import SwiftUI
+import WebKit
 
 /// The host socket only exists while this registry's leased Gizmo VM has Pi in RPC mode.
 @MainActor
@@ -8,6 +10,7 @@ final class GizmoChatPanel: Panel {
         let id = UUID()
         let author: String
         let text: String
+        var literal = false
     }
 
     struct Turn {
@@ -34,7 +37,10 @@ final class GizmoChatPanel: Panel {
                 block["type"] as? String == "text" ? block["text"] as? String : nil
             }.joined(separator: "\n")
             if role == "user" {
-                turns.append(Turn(user: text, started: timestamp))
+                // The watch bridge prepends this marker so Pi can recognize dictation.
+                let watchPrefix = "🎙 "
+                let transcript = text.hasPrefix(watchPrefix) ? String(text.dropFirst(watchPrefix.count)) : text
+                turns.append(Turn(user: transcript, started: timestamp))
                 return
             }
             if turns.isEmpty { turns.append(Turn(started: timestamp)) }
@@ -44,7 +50,7 @@ final class GizmoChatPanel: Panel {
             }
             if role == "toolResult" {
                 if !text.isEmpty {
-                    turns[i].activity.append(Activity(author: message["toolName"] as? String ?? "Tool", text: text))
+                    turns[i].activity.append(Activity(author: message["toolName"] as? String ?? "Tool", text: text, literal: true))
                 }
                 return
             }
@@ -53,7 +59,7 @@ final class GizmoChatPanel: Panel {
             for block in blocks {
                 switch block["type"] as? String {
                 case "toolCall":
-                    turns[i].activity.append(Activity(author: "Tool", text: block["name"] as? String ?? "Tool call"))
+                    turns[i].activity.append(Activity(author: "Tool", text: block["name"] as? String ?? "Tool call", literal: true))
                 case "text":
                     guard let part = block["text"] as? String, !part.isEmpty else { continue }
                     var commentary = false
@@ -82,7 +88,9 @@ final class GizmoChatPanel: Panel {
     let displayTitle = "Gizmo"
     var displayIcon: String? { "bubble.left" }
 
-    @Published private(set) var history: [Turn] = []
+    private(set) var historyRevision = 0
+    private(set) var historyReload = 0
+    @Published private(set) var history: [Turn] = [] { didSet { historyRevision &+= 1 } }
     @Published private(set) var partial = ""
     @Published private(set) var status = "Connecting…"
     @Published private(set) var ready = false
@@ -110,15 +118,21 @@ final class GizmoChatPanel: Panel {
         struct ThreadState: Decodable {
             let id: String, agent: String, state: String
             let orchestrator: Bool, rpc: Bool?
+            let orchestratorHost: String?
+            let createdAt: Double?
         }
-        struct Lease: Decodable { let thread: String }
-        let leaseFile = root.appendingPathComponent("group/orchestrator.json")
-        guard let lease = try? Data(contentsOf: leaseFile),
-              (try? JSONDecoder().decode(Lease.self, from: lease))?.thread == "gizmo" else { return false }
+        struct Lease: Decodable { let thread: String; let generation: Double? }
         let path = root.appendingPathComponent("runtime/gizmo/thread.json")
         guard let data = try? Data(contentsOf: path),
-              let thread = try? JSONDecoder().decode(ThreadState.self, from: data) else { return false }
-        return thread.id == "gizmo" && thread.agent == "pi" && thread.orchestrator && thread.rpc == true && thread.state == "running"
+              let thread = try? JSONDecoder().decode(ThreadState.self, from: data),
+              thread.id == "gizmo", thread.agent == "pi", thread.orchestrator,
+              thread.rpc == true, thread.state == "running" else { return false }
+        let host = thread.orchestratorHost ?? "local"
+        let digest = SHA256.hash(data: Data(host.utf8)).map { String(format: "%02x", $0) }.joined()
+        let leaseFile = root.appendingPathComponent(host == "local" ? "group/orchestrator.json" : "group/orchestrators/" + digest + ".json")
+        guard let bytes = try? Data(contentsOf: leaseFile),
+              let lease = try? JSONDecoder().decode(Lease.self, from: bytes) else { return false }
+        return lease.thread == thread.id && (lease.generation == nil || lease.generation == thread.createdAt)
     }
 
     func connect() {
@@ -204,6 +218,7 @@ final class GizmoChatPanel: Panel {
             }
             switch record["id"] as? String {
             case "history":
+                historyReload &+= 1
                 history = (payload?["messages"] as? [[String: Any]] ?? []).reduce(into: []) { Turn.append($1, to: &$0) }
             case "state":
                 ready = true
@@ -273,6 +288,7 @@ final class GizmoChatPanel: Panel {
 struct GizmoChatView: View {
     @ObservedObject var panel: GizmoChatPanel
     let focused: Bool
+    let actionBorderColor: Color
     let requestFocus: () -> Void
     @FocusState private var composing: Bool
 
@@ -282,22 +298,7 @@ struct GizmoChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        ForEach(panel.history.indices, id: \.self) { index in
-                            let turn = panel.history[index]
-                            let latest = index == panel.history.count - 1
-                            GizmoTurnView(turn: turn, thinking: latest && panel.busy && turn.reply == nil,
-                                          partial: latest ? panel.partial : "")
-                        }
-                        Color.clear.frame(height: 1).id("bottom")
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading).padding()
-                }
-                .onChange(of: panel.history.count) { proxy.scrollTo("bottom") }
-                .onChange(of: panel.history.last?.reply) { proxy.scrollTo("bottom") }
-            }
+            GizmoTranscript(panel: panel)
             Divider()
             VStack(alignment: .leading, spacing: 8) {
                 if !panel.status.isEmpty { Text(panel.status).foregroundStyle(.secondary) }
@@ -306,8 +307,11 @@ struct GizmoChatView: View {
                         .lineLimit(1...8).textFieldStyle(.plain).focused($composing)
                         .onSubmit { panel.send() }
                         .accessibilityIdentifier("gizmo.message")
-                    if panel.busy { Button("Stop") { panel.abort() } }
-                    else { Button("Send") { panel.send() }.disabled(!panel.ready || panel.draft.isEmpty) }
+                    Group {
+                        if panel.busy { Button("Stop") { panel.abort() } }
+                        else { Button("Send") { panel.send() }.disabled(!panel.ready || panel.draft.isEmpty) }
+                    }
+                    .buttonStyle(GizmoActionButtonStyle(font: chatFont, borderColor: actionBorderColor))
                 }
             }.padding()
         }
@@ -320,36 +324,129 @@ struct GizmoChatView: View {
 
 }
 
-private struct GizmoTurnView: View {
-    let turn: GizmoChatPanel.Turn
-    let thinking: Bool
-    let partial: String
-    @State private var expanded = false
+private struct GizmoActionButtonStyle: ButtonStyle {
+    let font: Font
+    let borderColor: Color
+    @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let user = turn.user { row("You", user) }
-            let label = thinking ? "Thinking..." : turn.elapsed.map { "Thought for " + $0 } ?? "Activity"
-            if turn.activity.isEmpty && partial.isEmpty {
-                Text(verbatim: label).foregroundStyle(.secondary)
-            } else {
-                DisclosureGroup(isExpanded: $expanded) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(turn.activity) { step in row(step.author, step.text) }
-                        if !partial.isEmpty { row("Gizmo", partial) }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                } label: {
-                    Text(verbatim: label).foregroundStyle(.secondary)
-                }
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(font)
+            .foregroundStyle(isEnabled ? Color.primary : .secondary)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .contentShape(Rectangle())
+            .overlay {
+                WorkspaceGroupOutline(color: configuration.isPressed ? .primary : borderColor,
+                                      active: configuration.isPressed)
             }
-            if let reply = turn.reply { row("Gizmo", reply) }
+    }
+}
+
+/// One document owns the transcript scroll position and text selection across RPC updates.
+private struct GizmoTranscript: NSViewRepresentable {
+    @ObservedObject var panel: GizmoChatPanel
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    // WebKit can hide user-installed fonts from CSS font matching. Give only this
+    // local document the same installed face that the native composer resolved.
+    private static let fontScript: WKUserScript? = {
+        guard let font = NSFont(name: "DepartureMono-Regular", size: 13.5),
+              let url = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL,
+              let bytes = try? Data(contentsOf: url) else { return nil }
+        let source = """
+        const face = new FontFace("Gizmo Departure Mono", "url(data:font/otf;base64,\(bytes.base64EncodedString()))");
+        window.gizmoFontReady = face.load().then(font => document.fonts.add(font)).catch(() => {});
+        """
+        return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+    }()
+
+    func makeNSView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        if let script = Self.fontScript { configuration.userContentController.addUserScript(script) }
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.setValue(false, forKey: "drawsBackground")
+        view.navigationDelegate = context.coordinator
+        if let page = Bundle.main.url(forResource: "gizmo", withExtension: "html", subdirectory: "markdown-viewer") {
+            view.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
         }
+        return view
     }
 
-    private func row(_ author: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: author).foregroundStyle(.secondary)
-            Text(verbatim: text).textSelection(.enabled)
+    func updateNSView(_ view: WKWebView, context: Context) {
+        context.coordinator.panel = panel
+        context.coordinator.update(view)
+    }
+
+    @MainActor final class Coordinator: NSObject, WKNavigationDelegate {
+        weak var panel: GizmoChatPanel?
+        private var loaded = false
+        private var sending = false
+        private var revision = -1
+        private var reload = -1
+        private var count = 0
+        private var busy = false
+        private var partial = ""
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            loaded = true
+            reload = -1
+            update(webView)
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            loaded = false
+            webView.reload()
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                     decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+            if action.navigationType == .linkActivated {
+                if let url = action.request.url, ["https", "http", "mailto"].contains(url.scheme?.lowercased() ?? "") {
+                    NSWorkspace.shared.open(url)
+                }
+                decisionHandler(.cancel)
+            } else {
+                decisionHandler(action.request.url?.isFileURL == true ? .allow : .cancel)
+            }
+        }
+
+        func update(_ view: WKWebView) {
+            guard loaded, !sending, let panel,
+                  reload != panel.historyReload || revision != panel.historyRevision ||
+                  partial != panel.partial || busy != panel.busy else { return }
+            let turns = panel.history
+            // RPC deltas affect the current turn. Appending a turn can also settle its predecessor.
+            let start = reload == panel.historyReload ? max(0, min(count, turns.count) - 1) : 0
+            let changedMessages = revision != panel.historyRevision || reload != panel.historyReload
+            let rows: [[String: Any]] = turns.indices.dropFirst(start).map { index in
+                let turn = turns[index]
+                let latest = index == turns.count - 1
+                var row: [String: Any] = [
+                    "label": latest && panel.busy && turn.reply == nil ? "Thinking..." :
+                        turn.elapsed.map { "Thought for " + $0 } ?? "Activity",
+                    "partial": latest ? panel.partial : ""
+                ]
+                if changedMessages {
+                    row["user"] = turn.user.map { $0 as Any } ?? NSNull()
+                    row["reply"] = turn.reply.map { $0 as Any } ?? NSNull()
+                    row["steps"] = turn.activity.map { ["author": $0.author, "text": $0.text, "literal": $0.literal] as [String: Any] }
+                }
+                return row
+            }
+            revision = panel.historyRevision
+            reload = panel.historyReload
+            count = turns.count
+            partial = panel.partial
+            busy = panel.busy
+            sending = true
+            view.callAsyncJavaScript("await window.gizmoFontReady; updateTranscript(start, rows)", arguments: ["start": start, "rows": rows],
+                                     in: nil, in: .page) { [weak self, weak view] _ in
+                guard let self, let view else { return }
+                self.sending = false
+                self.update(view)
+            }
         }
     }
 }

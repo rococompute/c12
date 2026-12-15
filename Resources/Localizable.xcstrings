@@ -26,6 +26,42 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Agora" } }
       }
     },
+    "agora.orchestrator.reserved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · orchestrator on %@" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "%@ · %@ 上のオーケストレーター" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "%@ · оркестратор на %@" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "%@ · %@의 오케스트레이터" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "%@ · %@ 上的编排器" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "%@ · %@ 上的協調器" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · оркестратор на %@" } }
+      }
+    },
+    "agora.orchestrator.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · running on %@" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "%@ · %@ で実行中" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "%@ · виконується на %@" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "%@ · %@에서 실행 중" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "%@ · 正在 %@ 上运行" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "%@ · 正在 %@ 上執行" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · выполняется на %@" } }
+      }
+    },
+    "agora.registry.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ (offline)" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "%@（オフライン）" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "%@ (поза мережею)" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "%@ (오프라인)" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "%@（离线）" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "%@（離線）" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ (не в сети)" } }
+      }
+    },
     "agora.service.title": {
       "extractionState": "manual",
       "localizations": {

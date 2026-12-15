@@ -2,26 +2,79 @@ import Foundation
 import CryptoKit
 import Darwin
 
-/// The desktop selects one local Agora registry, independent of its window or cwd.
+/// Commands, observers and saved bindings share the canonical registry root.
 struct AgoraServiceConfiguration: Equatable, Sendable {
     let executable: URL
     let stateDirectory: URL
+    var displayName: String = "Agora"
 
     static func resolve(environment: [String: String] = ProcessInfo.processInfo.environment,
                         bundleID: String? = Bundle.main.bundleIdentifier,
                         home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Self? {
         if environment["C12_AGORA_ENABLED"] == "0" { return nil }
         guard environment["C12_AGORA_ENABLED"] == "1" || bundleID == "com.stage11.c11.c12" else { return nil }
-        let fallback = home.appendingPathComponent("rococompute/agora/agora")
+        let installed = home.appendingPathComponent(".local/bin/agora")
+        let fallback = FileManager.default.isExecutableFile(atPath: installed.path)
+            ? installed : home.appendingPathComponent("rococompute/agora/agora")
         let executable = URL(fileURLWithPath: environment["C12_AGORA_EXECUTABLE"] ?? fallback.path)
             .standardizedFileURL.resolvingSymlinksInPath()
-        let state = URL(fileURLWithPath: environment["AGORA_HOME"] ?? executable.deletingLastPathComponent().appendingPathComponent(".agora").path)
+        let project = environment["AGORA_PROJECT"].map { URL(fileURLWithPath: $0) } ?? home
+        let state = URL(fileURLWithPath: environment["AGORA_HOME"] ?? project.appendingPathComponent(".agora").path)
             .standardizedFileURL.resolvingSymlinksInPath()
         return Self(executable: executable, stateDirectory: state)
     }
 
+    private struct Record: Decodable {
+        let version: Int
+        let id, name, root, executable: String
+    }
+
+    private static var recordDirectory: URL {
+        if let path = ProcessInfo.processInfo.environment["AGORA_DISCOVERY_DIR"] {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/share/agora/registries")
+    }
+
+    private static func identity(_ root: String) -> String {
+        SHA256.hash(data: Data(root.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func trusted(_ url: URL, kind: mode_t) -> Bool {
+        var st = stat()
+        return lstat(url.path, &st) == 0 && st.st_uid == getuid() &&
+            (st.st_mode & S_IFMT) == kind && st.st_mode & 0o022 == 0
+    }
+
+    private static func readRecord(_ file: URL) -> Self? {
+        guard trusted(file, kind: S_IFREG),
+              let bytes = try? Data(contentsOf: file), bytes.count <= 65536,
+              let r = try? JSONDecoder().decode(Record.self, from: bytes), r.version == 1,
+              r.root.hasPrefix("/"), r.executable.hasPrefix("/"), !r.name.isEmpty,
+              file.lastPathComponent == r.id + ".json", r.id == identity(r.root) else { return nil }
+        let root = URL(fileURLWithPath: r.root).standardizedFileURL.resolvingSymlinksInPath()
+        guard root.path == r.root else { return nil }
+        return Self(executable: URL(fileURLWithPath: r.executable), stateDirectory: root, displayName: r.name)
+    }
+
+    static func discovered() -> [Self] {
+        let directory = recordDirectory
+        guard trusted(directory, kind: S_IFDIR),
+              let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        else { return [] }
+        return files.filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }.compactMap(readRecord)
+    }
+
+    static func forObserver(root: String) -> Self? {
+        guard let primary = resolve() else { return nil }
+        if primary.stateDirectory.path == root { return primary }
+        let directory = recordDirectory
+        guard trusted(directory, kind: S_IFDIR) else { return nil }
+        return readRecord(directory.appendingPathComponent(identity(root) + ".json"))
+    }
+
     var bindingKey: String {
-        "c12.agora.bindings." + SHA256.hash(data: Data(stateDirectory.path.utf8)).map { String(format: "%02x", $0) }.joined()
+        "c12.agora.bindings." + Self.identity(stateDirectory.path)
     }
     func environment(_ inherited: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
         var result = inherited
@@ -86,6 +139,17 @@ struct AgoraObserverDescriptor: Codable, Hashable, Sendable {
             "runtime/\(market)/participants/\(participant)/browsers/\(browserID).html")
         return FileManager.default.isReadableFile(atPath: url.path) ? url : nil
     }
+    func restoredCommand() -> String? {
+        guard let config = AgoraServiceConfiguration.forObserver(root: root),
+              let command = command(configuration: config) else { return nil }
+        // A restored terminal may precede a registry mount or its executable.
+        let executable = AgoraServiceConfiguration.quote(config.executable.path)
+        let store = AgoraServiceConfiguration.quote(config.stateDirectory.appendingPathComponent("irmin").path)
+        let script = "while [ ! -x " + executable + " ] || [ ! -d " + store +
+            " ]; do /bin/sleep 2; done; exec " + command
+        return "/bin/sh -c " + AgoraServiceConfiguration.quote(script)
+    }
+
     func command(configuration: AgoraServiceConfiguration?) -> String? {
         guard let configuration, configuration.stateDirectory.path == root else { return nil }
         guard browserID == nil || stream == .browser else { return nil }
@@ -137,12 +201,21 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         let participants: [Participant]
         var building: Bool? = nil
         var kind: String? = nil
+        var orchestratorHost: String? = nil
+        var placementHost: String? = nil
         var hasPendingLandings: Bool? = nil
 
         var isThread: Bool { kind == "thread" }
         var showsThreadAgent: Bool { isThread && state.contains("running") }
 
         var workspaceTitle: String {
+            if let reserved = orchestratorHost {
+                let label = String(format: String(localized: "agora.orchestrator.reserved",
+                                                  defaultValue: "%@ · orchestrator on %@"), id, reserved)
+                guard showsThreadAgent, let placementHost else { return label }
+                return String(format: String(localized: "agora.orchestrator.running",
+                                             defaultValue: "%@ · running on %@"), label, placementHost)
+            }
             if isThread { return id }
             let prefix = String(id.prefix { !$0.isNumber }).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             return prefix.isEmpty ? id : prefix
@@ -188,8 +261,11 @@ enum AgoraServiceError: Error { case invalidSnapshot, timeout, failed(Int32), ou
 enum AgoraServiceClient {
     /// Run only on the integration's background queue. A bounded subprocess
     /// cannot block AppKit or the terminal input/rendering paths.
-    static func snapshot(configuration: AgoraServiceConfiguration, ensure: Bool) throws -> AgoraServiceSnapshot {
-        let data = try execute(configuration: configuration, arguments: ["service", ensure ? "ensure" : "snapshot", "--json"], timeout: 25)
+    static func snapshot(configuration: AgoraServiceConfiguration) throws -> AgoraServiceSnapshot {
+        guard FileManager.default.fileExists(atPath: configuration.stateDirectory.appendingPathComponent("irmin").path) else {
+            throw AgoraServiceError.invalidSnapshot
+        }
+        let data = try execute(configuration: configuration, arguments: ["service", "snapshot", "--json"], timeout: 25)
         return try AgoraServiceSnapshot.decode(data, configuration: configuration)
     }
 

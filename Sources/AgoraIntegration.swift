@@ -5,20 +5,89 @@ import Bonsplit
 /// bound run. Session restoration and window shutdown only affect the view.
 @MainActor
 final class AgoraIntegration {
+    private let primary: AgoraServiceConfiguration
+    private var registries: [String: AgoraRegistryIntegration] = [:]
+    private var timer: Timer?
+
+    init(configuration: AgoraServiceConfiguration) { primary = configuration }
+
+    func start(selectHomeWorkspace: Bool = true) {
+        guard timer == nil else { return }
+        let frontend = AgoraRegistryIntegration(configuration: primary, primary: true)
+        registries[primary.stateDirectory.path] = frontend
+        frontend.start(selectHomeWorkspace: selectHomeWorkspace)
+        discover()
+        timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.discover() }
+        }
+    }
+
+    private func discover() {
+        for configuration in AgoraServiceConfiguration.discovered() where configuration.stateDirectory.path != primary.stateDirectory.path {
+            let root = configuration.stateDirectory.path
+            if let frontend = registries[root] {
+                frontend.updateConfiguration(configuration)
+            } else {
+                let frontend = AgoraRegistryIntegration(configuration: configuration, primary: false)
+                registries[root] = frontend
+                frontend.start(selectHomeWorkspace: false)
+            }
+        }
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+        for frontend in registries.values { frontend.stop() }
+    }
+
+    func isOrchestratorWorkspace(_ id: UUID) -> Bool {
+        registries.values.contains { $0.orchestratorWorkspaces.contains(id) }
+    }
+
+    func browserObserver(at url: URL?) -> AgoraObserverDescriptor? {
+        guard let url, url.isFileURL else { return nil }
+        for registry in registries.values {
+            if let observer = AgoraObserverDescriptor.browserViewer(at: url, configuration: registry.configuration) {
+                return observer
+            }
+        }
+        return nil
+    }
+
+    func removalLabel(for workspace: Workspace) -> String? {
+        guard let registry = registries.values.first(where: { $0.removalID(for: workspace) != nil }),
+              let id = registry.removalID(for: workspace) else { return nil }
+        return registry.configuration.displayName + " / " + id
+    }
+
+    func removalID(for workspace: Workspace) -> String? {
+        registries.values.compactMap { $0.removalID(for: workspace) }.first
+    }
+
+    func removeRun(_ id: String, workspace: Workspace, completion: @escaping @MainActor () -> Void) {
+        registries.values.first { $0.removalID(for: workspace) == id }?
+            .removeRun(id, workspace: workspace, completion: completion)
+    }
+}
+
+@MainActor
+private final class AgoraRegistryIntegration {
     private struct Bindings: Codable {
         var group: UUID?
         var workspaces: [String: UUID] = [:]
     }
-    private let configuration: AgoraServiceConfiguration
+    private(set) var configuration: AgoraServiceConfiguration
+    private let primary: Bool
     private let queue = DispatchQueue(label: "com.rococompute.c12.agora", qos: .utility)
     private var bindings: Bindings
     private var timer: Timer?
     private var watchFeed: Process?
     private var inFlight = false
-    private var didEnsure = false
     private var stopped = false
     private var presentedGroup = false
     private var seen = Set<String>()
+    private(set) var orchestratorWorkspaces = Set<UUID>()
     private var threadCreatedAt: [String: Date] = [:]
     private var removing = Set<String>()
 
@@ -37,7 +106,7 @@ final class AgoraIntegration {
         let configuration = configuration
         queue.async {
             let result = Result {
-                let snapshot = try AgoraServiceClient.snapshot(configuration: configuration, ensure: false)
+                let snapshot = try AgoraServiceClient.snapshot(configuration: configuration)
                 if let run = snapshot.runs.first(where: { $0.id == id }) {
                     try AgoraServiceClient.teardown(run: run, configuration: configuration)
                 }
@@ -69,14 +138,23 @@ final class AgoraIntegration {
         }
     }
 
-    init(configuration: AgoraServiceConfiguration) {
+    func updateConfiguration(_ value: AgoraServiceConfiguration) {
+        if configuration.displayName != value.displayName, let owner = groupManager(), let id = bindings.group,
+           owner.workspaceGroups.first(where: { $0.id == id })?.name == configuration.displayName {
+            try? owner.renameWorkspaceGroup(id: id, name: value.displayName)
+        }
+        configuration = value
+    }
+
+    init(configuration: AgoraServiceConfiguration, primary: Bool) {
+        self.primary = primary
         self.configuration = configuration
         bindings = UserDefaults.standard.data(forKey: configuration.bindingKey)
             .flatMap { try? JSONDecoder().decode(Bindings.self, from: $0) } ?? Bindings()
     }
     func start(selectHomeWorkspace: Bool = true) {
         guard timer == nil, !stopped else { return }
-        if let owner = groupManager() {
+        if let owner = groupManager(), primary {
             prepareHomeWorkspace(in: owner, select: selectHomeWorkspace)
         }
         refresh()
@@ -115,27 +193,36 @@ final class AgoraIntegration {
     }
     private func groupManager() -> WorkspaceManager? {
         let all = managers
-        if let group = bindings.group, let owner = all.first(where: { $0.workspaceGroups.contains { $0.id == group } }) {
-            owner.markAgoraGroup(group); presentedGroup = true; return owner
+        let root = configuration.stateDirectory.path
+        if let group = bindings.group, let owner = all.first(where: { manager in
+            manager.workspaceGroups.contains { $0.id == group && ($0.agoraRegistryRoot == nil || $0.agoraRegistryRoot == root) }
+        }) {
+            owner.markAgoraGroup(group, root: configuration.stateDirectory.path); presentedGroup = true; return owner
         }
         // Native session descriptors are authoritative if the preferences
         // cache was lost or saved at a different instant from the session.
         if !presentedGroup {
             for owner in all {
+                if let group = owner.workspaceGroups.first(where: { $0.agoraRegistryRoot == configuration.stateDirectory.path }) {
+                    bindings.group = group.id
+                    presentedGroup = true
+                    save()
+                    return owner
+                }
                 if let workspace = owner.workspaces.first(where: { workspace in
                     workspace.groupId != nil && workspace.panels.values.contains { panel in
                         (panel as? TerminalPanel)?.agoraObserver?.root == configuration.stateDirectory.path
                     }
                 }), let group = workspace.groupId, owner.workspaceGroups.contains(where: { $0.id == group }) {
-                    owner.markAgoraGroup(group); bindings.group = group; presentedGroup = true; save(); return owner
+                    owner.markAgoraGroup(group, root: configuration.stateDirectory.path); bindings.group = group; presentedGroup = true; save(); return owner
                 }
             }
         }
         // Respect a group deliberately removed during this launch.
         guard !presentedGroup, let owner = all.first else { return nil }
         do {
-            let group = try owner.createWorkspaceGroup(name: String(localized: "agora.group.name", defaultValue: "Agora"))
-            owner.markAgoraGroup(group.id); bindings.group = group.id; presentedGroup = true; save()
+            let group = try owner.createWorkspaceGroup(name: configuration.displayName)
+            owner.markAgoraGroup(group.id, root: configuration.stateDirectory.path); bindings.group = group.id; presentedGroup = true; save()
             return owner
         } catch { NSLog("Agora group: %@", String(describing: error)); return nil }
     }
@@ -160,23 +247,30 @@ final class AgoraIntegration {
     }
     private func refresh() {
         guard !stopped, !inFlight else { return }
-        ensureWatchFeed()
+        if primary { ensureWatchFeed() }
         inFlight = true
-        let ensure = !didEnsure
         let configuration = configuration
         queue.async { [weak self] in
-            let result = Result { try AgoraServiceClient.snapshot(configuration: configuration, ensure: ensure) }
+            let result = Result { try AgoraServiceClient.snapshot(configuration: configuration) }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.inFlight = false
                 guard !self.stopped else { return }
                 switch result {
-                case .success(let snapshot): self.didEnsure = true; self.reconcile(snapshot)
-                case .failure(let error): NSLog("Agora service: %@", String(describing: error))
+                case .success(let snapshot):
+                    self.showAvailability(snapshot.service.running)
+                    self.reconcile(snapshot)
+                case .failure:
+                    self.showAvailability(false)
                 }
             }
         }
     }
+    private func showAvailability(_ online: Bool) {
+        guard let owner = groupManager(), let id = bindings.group else { return }
+        owner.setAgoraGroupOffline(id, offline: !online)
+    }
+
     private func setServiceTitles(in workspace: Workspace, observer: AgoraObserverDescriptor) {
         guard observer.market == nil, observer.participant == nil,
               workspace.panels.values.contains(where: { ($0 as? TerminalPanel)?.agoraObserver == observer }) else { return }
@@ -198,13 +292,18 @@ final class AgoraIntegration {
                 AgoraObserverDescriptor(root: configuration.stateDirectory.path, market: run.id, participant: $0.name)
             }
         })
-        if remoteParticipants != AgoraGraphPlacement.shared.remoteParticipants {
-            AgoraGraphPlacement.shared.remoteParticipants = remoteParticipants
+        let allRemote = AgoraGraphPlacement.shared.remoteParticipants.filter { $0.root != snapshot.root }.union(remoteParticipants)
+        if allRemote != AgoraGraphPlacement.shared.remoteParticipants {
+            AgoraGraphPlacement.shared.remoteParticipants = allRemote
         }
         let completedPlans = Set(snapshot.runs.filter { $0.isThread && $0.state.contains("finished") }
             .map { snapshot.planURL(for: $0).path })
-        if completedPlans != AgoraGraphPlacement.shared.completedThreadPlans {
-            AgoraGraphPlacement.shared.completedThreadPlans = completedPlans
+        let allCompleted = AgoraGraphPlacement.shared.completedThreadPlans.filter {
+            URL(fileURLWithPath: $0).deletingLastPathComponent().deletingLastPathComponent()
+                .deletingLastPathComponent().path != snapshot.root
+        }.union(completedPlans)
+        if allCompleted != AgoraGraphPlacement.shared.completedThreadPlans {
+            AgoraGraphPlacement.shared.completedThreadPlans = allCompleted
         }
         for view in snapshot.views {
             let key = view.observer.key
@@ -294,6 +393,9 @@ final class AgoraIntegration {
             save()
             if view.observer.market != nil { marketsChanged(in: owner) }
         }
+        orchestratorWorkspaces = Set(snapshot.runs.compactMap { run in
+            run.orchestratorHost == nil ? nil : bindings.workspaces["market/" + run.id]
+        })
         reconcileBuilds(snapshot)
         reconcileBrowsers(snapshot)
         // Older versions made a workspace per participant. Retire only untouched
@@ -351,6 +453,9 @@ final class AgoraIntegration {
             workspace.setCustomTitle(run.workspaceTitle)
             marketsChanged(in: owner)
         }
+        if run.orchestratorHost != nil, workspace.customTitle != run.workspaceTitle {
+            workspace.setCustomTitle(run.workspaceTitle, recordRename: false)
+        }
         bindings.workspaces[plan.key] = workspace.id
         seen.insert(plan.key)
 
@@ -361,7 +466,9 @@ final class AgoraIntegration {
         let chat = workspace.panels.values.compactMap { $0 as? GizmoChatPanel }.first
         if run.id == "gizmo", participant.name == "pi", run.showsThreadAgent,
            GizmoChatPanel.isRPC(in: configuration.stateDirectory) {
-            if chat == nil {
+            if let chat {
+                chat.connect()
+            } else {
                 guard existing == nil || !seen.contains(agent.key + "/rpc"),
                       let pane = agentPanel.flatMap({ workspace.paneId(forPanelId: $0.id) })
                         ?? workspace.bonsplitController.allPaneIds.first,

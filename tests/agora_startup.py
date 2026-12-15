@@ -23,6 +23,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--app", type=Path, required=True)
 parser.add_argument("--gizmo-agora", type=Path, metavar="AGORA",
                     help="test the Gizmo RPC workspace using this Agora executable")
+parser.add_argument("--registry-runner", metavar="HOST",
+                    help="exercise two private test registries using the named registered remote runner")
 args = parser.parse_args()
 here = Path(__file__).resolve().parents[1]
 agora = args.gizmo_agora.resolve() if args.gizmo_agora else here.parent / "agora/agora"
@@ -31,7 +33,7 @@ folder.mkdir(parents=True)
 app = folder / "c12 Agora Test.app"
 bundle = "com.stage11.c11.debug.c12-agora"
 control = f"/tmp/c12-agora-{os.getpid()}.sock"
-env = dict(os.environ, AGORA_HOME=str(folder / "state"), C12_AGORA_ENABLED="1",
+env = dict(os.environ, AGORA_DISCOVERY_DIR=str(folder / "records"), AGORA_HOME=str(folder / "state"), C12_AGORA_ENABLED="1",
            C12_AGORA_EXECUTABLE=str(agora), C11_SOCKET_MODE="automation", C11_SOCKET_PATH=control,
            C11_ALLOW_SOCKET_OVERRIDE="1",
            CMUXD_UNIX_PATH=f"/tmp/c12-agora-core-{os.getpid()}.sock", C11_TAG="c12-agora",
@@ -106,7 +108,7 @@ def launch(resume):
     current = dict(env, C11_QA_LAUNCH="resume" if resume else "fresh")
     log = folder / ("resume.log" if resume else "launch.log")
     argv = ["open", "-g", "-n", str(app), "--stdout", str(log), "--stderr", str(log)]
-    for key in ("C12_AGORA_ENABLED", "C12_AGORA_EXECUTABLE", "AGORA_HOME", "C11_SOCKET_MODE", "C11_SOCKET_PATH",
+    for key in ("C12_AGORA_ENABLED", "C12_AGORA_EXECUTABLE", "AGORA_DISCOVERY_DIR", "AGORA_HOME", "C11_SOCKET_MODE", "C11_SOCKET_PATH",
                 "C11_ALLOW_SOCKET_OVERRIDE", "CMUXD_UNIX_PATH", "C11_TAG", "C11_ACTIVITY_HISTORY_DIRECTORY", "C11_QA_LAUNCH", "PATH"):
         argv += ["--env", key + "=" + current[key]]
     subprocess.run(argv + ["--args", "-warnBeforeQuitShortcut", "NO"], env=current, check=True)
@@ -143,9 +145,10 @@ def check_gizmo():
     kept.mkdir()
     (kept / "GOAL.md").write_text("Wait for operator input.\n")
     cli("thread", "new", "--id", "gizmo", "--workspace", kept, "--orchestrator", "--agent", "pi", "--browser")
+    cli("service", "ensure")
     launch(False)
     def workspace():
-        return next((w for w in rpc("workspace.list")["workspaces"] if w["title"] == "gizmo"), None)
+        return next((w for w in rpc("workspace.list")["workspaces"] if w["title"].startswith("gizmo ·")), None)
     def panels():
         ws = workspace()
         return rpc("panel.list", workspace_id=ws["id"])["panels"] if ws else []
@@ -181,6 +184,107 @@ def check_gizmo():
     check("terminal mode still opens the writable Pi terminal", wait(lambda: only("terminal")))
 
 
+def check_registries(runner):
+    global process
+    default = Path(env["AGORA_HOME"])
+    private = folder / "studio"
+    source = Path(os.environ.get("AGORA_HOME", Path.home() / ".agora"))
+    compute = json.loads((source / "compute.json").read_text())
+    remote = next(h for h in compute["runners"] if h["id"] == runner)
+
+    def command(root, *argv):
+        return subprocess.check_output([agora, *argv], text=True,
+            env=dict(env, AGORA_HOME=str(root), AGORA_REGISTRY_NAME=root.name, KYKEON_BUILD_MEMORY_MIB="2048"))
+
+    def create(root, host):
+        root.mkdir()
+        (root / "compute.json").write_text(json.dumps(dict(compute, runners=[remote])))
+        command(root, "init")
+        for name in ("captain", "research"):
+            work = folder / (root.name + "-" + name)
+            work.mkdir()
+            (work / "GOAL.md").write_text(root.name + " " + name)
+            flags = ["--orchestrator", "--host", host] if name == "captain" else []
+            command(root, "thread", "new", "--id", name, "--workspace", work, "--agent", "sh", *flags)
+        command(root, "thread", "start", "captain")
+
+    def bound(name):
+        graph = rpc("system.tree", scope="window", include_sidebar_graph=True)["windows"][0]["sidebar_graph"]
+        groups = [g for g in graph["items"] if g["kind"] == "group" and g["name"] == name]
+        if len(groups) != 1 or len(groups[0]["members"]) != 3:
+            return None
+        members = groups[0]["members"]
+        research = next((w for w in members if w["title"] == "research"), None)
+        captain = next((w for w in members if w["title"].startswith("captain ·")), None)
+        if research and captain:
+            return tuple(w["id"].lower() for w in (groups[0], research, captain))
+
+    try:
+        create(default, "local")
+        launch(False)
+        first = wait(lambda: bound("Agora"))
+        create(private, runner)
+        second = wait(lambda: bound("studio"))
+        check("late registry discovery preserves two distinct run bindings", set(first).isdisjoint(second))
+        snapshot = lambda: json.loads(command(private, "service", "snapshot", "--json"))
+        actual = wait(lambda: next((r.get("placementHost") for r in snapshot()["runs"] if r["id"] == "captain"), None), 120)
+        check("remote lease and actual placement reach the graph workspace",
+              wait(lambda: any(w["id"].lower() == second[2] and runner in w["title"] and actual in w["title"]
+                               for w in rpc("workspace.list")["workspaces"])))
+        graph = rpc("system.tree", scope="window", include_sidebar_graph=True)["windows"][0]["sidebar_graph"]
+        for registry, ids in [(default, first), (private, second)]:
+            captain = next(m for g in graph["items"] for m in g.get("members", []) if m["id"].lower() == ids[2])
+            agent = next(surface for pane in captain["panes"] for surface in pane["surfaces"]
+                         if surface.get("agoraObserver", {}).get("stream") == "agent")
+            check(registry.name + " graph routes its agent observer and placement",
+                  agent["agoraObserver"]["root"] == str(registry) and agent["remoteCompute"] == (registry == private))
+            panels = rpc("panel.list", workspace_id=ids[1])["panels"]
+            plan = next(p for p in panels if p["type"] == "markdown")
+            check(registry.name + " research opens its own plan",
+                  registry.name + " research" in rpc("markdown.get_content", workspace_id=ids[1], panel_id=plan["id"])["content"])
+        # Break the published read endpoint while its service is still live.
+        record = next(p for p in (folder / "records").glob("*.json") if json.loads(p.read_text())["root"] == str(private))
+        original = record.read_text()
+        try:
+            invalid = record.with_suffix(".tmp")
+            invalid.write_text(json.dumps(dict(json.loads(original), executable=str(folder / "unavailable"))))
+            invalid.replace(record)
+            wait(lambda: bound("studio (offline)") == second)
+            check("failed private poll retains both graphs", bound("Agora") == first and snapshot()["service"]["running"])
+        finally:
+            record.write_text(original)
+        wait(lambda: bound("studio") == second)
+        command(private, "service", "stop")
+        wait(lambda: bound("studio (offline)") == second)
+        check("polling preserves offline nodes and leaves the service stopped", bound("Agora") == first and not snapshot()["service"]["running"])
+        command(private, "service", "ensure")
+        check("recovery reuses all bindings", wait(lambda: bound("studio") == second))
+        rpc("session.save")
+        process.terminate(); process.wait(timeout=15); process = None
+        launch(True)
+        check("C12 restart restores both groups and run IDs once", wait(lambda: bound("studio") == second and bound("Agora") == first))
+        rpc("workspace.close", workspace_id=second[1])
+        check("teardown targets only the bound research run", wait(lambda: not (private / "runtime/research").exists())
+              and (default / "runtime/research/thread.json").exists())
+        other = folder / "second-orchestrator"
+        other.mkdir()
+        (other / "GOAL.md").write_text("Wait for operator input.")
+        command(private, "thread", "new", "--id", "second", "--agent", "sh", "--workspace", other,
+                "--orchestrator", "--host", "local")
+        command(private, "thread", "start", "second")
+        check("orchestrators on two reservations share the private group", wait(lambda: any(
+            w["title"].startswith("second ·") and w["group_id"].lower() == second[0]
+            for w in rpc("workspace.list")["workspaces"])))
+        check("two registries publish exactly two records", len(list((folder / "records").glob("*.json"))) == 2)
+    finally:
+        for root in (private, default):
+            for name in ("captain", "second"):
+                if (root / "runtime" / name / "thread.json").exists():
+                    command(root, "thread", "teardown", name)
+            if root.exists():
+                command(root, "service", "stop")
+
+
 try:
     run("ditto", args.app, app)
     info = app / "Contents/Info.plist"
@@ -188,6 +292,9 @@ try:
     value.update(CFBundleIdentifier=bundle, CFBundleName="c12 Agora Test", CFBundleDisplayName="c12 Agora Test")
     info.write_bytes(plistlib.dumps(value))
     run("codesign", "--force", "--sign", "-", "--timestamp=none", "--preserve-metadata=entitlements,requirements,flags,runtime", app)
+    if args.registry_runner:
+        check_registries(args.registry_runner)
+        sys.exit(0)
     if args.gizmo_agora:
         cli("init")
         try:
@@ -206,10 +313,11 @@ try:
     cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--disposable-agents", "--participant", "alpha=sh", "--participant", "beta=sh", "--participant", "gamma=sh", "--participant", "delta=sh")
     cli("market", "start", "retained", "--no-agents")
     cli("market", "stop", "retained")
+    cli("service", "ensure")
     launch(False)
     group = wait(group_ready)
     check("C12 creates the Agora group with a backend and one combined market workspace", True)
-    check("C12 gets or creates a live Agora service", json.loads(cli("service", "snapshot", "--json"))["service"]["running"])
+    check("C12 observes the live Agora service", json.loads(cli("service", "snapshot", "--json"))["service"]["running"])
     service = folder / "state/service.json"
     pid = json.loads(service.read_text())["pid"]
     workspaces = rpc("workspace.list")["workspaces"]

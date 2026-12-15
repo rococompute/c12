@@ -56,4 +56,12 @@ hidden(soleById.agent);
 shown(soleById.a);
 shown(soleById.b);
 
+const orchestrator = model({
+  items: [{ kind: 'group', id: 'registry', name: 'Studio', isAgora: true,
+    members: [{ ...workspace('captain', [pane('agent', [surface('sh', 'sh')])]),
+      orchestrator: true, title: 'captain · orchestrator on windows · running on runner' }] }],
+}, theme, d3).nodes.find(node => node.id === 'captain');
+shown(orchestrator);
+assert.ok(orchestrator.label.includes('running on runner'));
+
 console.log('sidebar graph labels: roots and leaves stay visible');

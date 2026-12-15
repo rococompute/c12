@@ -1350,9 +1350,7 @@ extension Workspace {
 
         switch snapshot.type {
         case .gizmo:
-            guard let config = AgoraServiceConfiguration.resolve(),
-                  snapshot.gizmoRegistry == config.stateDirectory.path,
-                  GizmoChatPanel.isRPC(in: config.stateDirectory),
+            guard let root = snapshot.gizmoRegistry, let config = AgoraServiceConfiguration.forObserver(root: root),
                   let chat = newGizmoPanel(inPane: paneId, root: config.stateDirectory,
                                            panelId: restoredPanelId, createdAt: snapshot.createdAt) else { return nil }
             applySessionPanelMetadata(snapshot, toPanelId: chat.id)
@@ -1367,7 +1365,7 @@ extension Workspace {
                 focus: false,
                 workingDirectory: workingDirectory,
                 startupEnvironment: replayEnvironment,
-                initialCommand: snapshot.terminal?.agoraObserver?.command(configuration: AgoraServiceConfiguration.resolve()),
+                initialCommand: snapshot.terminal?.agoraObserver?.restoredCommand(),
                 panelId: restoredPanelId,
                 createdAt: snapshot.createdAt
             ) else {

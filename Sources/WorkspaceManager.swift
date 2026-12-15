@@ -3230,7 +3230,7 @@ class WorkspaceManager: ObservableObject {
                 localized: "dialog.closeWorkspaces.cardMessage",
                 defaultValue: "This will close %lld workspaces and every panel in them."
             )
-        let runIDs = workspaces.compactMap { AppDelegate.shared?.agoraIntegration?.removalID(for: $0) }
+        let runIDs = workspaces.compactMap { AppDelegate.shared?.agoraIntegration?.removalLabel(for: $0) }
         let warning = runIDs.isEmpty ? "" : "\nThis also permanently removes the runtime folders, local repositories and plans for: " + runIDs.joined(separator: ", ")
         let cardMessage = String(format: cardFormat, locale: .current, Int64(workspaces.count)) + warning
         return CloseWorkspacesPlan(
@@ -3259,7 +3259,7 @@ class WorkspaceManager: ObservableObject {
         explicit: Bool = true,
         lastSurface: Bool = false
     ) {
-        let run = AppDelegate.shared?.agoraIntegration?.removalID(for: workspace)
+        let run = AppDelegate.shared?.agoraIntegration?.removalLabel(for: workspace)
         if requiresConfirmation, run != nil || workspaceNeedsConfirmClose(workspace) {
             CloseLog.request(
                 panel: panelId,
@@ -5970,6 +5970,8 @@ extension WorkspaceManager {
         for group in workspaceGroups {
             hasher.combine(group.id)
             hasher.combine(group.name)
+            hasher.combine(group.agoraRegistryRoot)
+            hasher.combine(group.agoraOffline)
             hasher.combine(group.color)
             hasher.combine(group.icon)
             hasher.combine(group.isCollapsed)
@@ -6268,9 +6270,16 @@ extension Notification.Name {
 
 // MARK: - Window-local workspace folders
 extension WorkspaceManager {
-    func markAgoraGroup(_ id: UUID) {
-        guard let index = workspaceGroups.firstIndex(where: { $0.id == id }), workspaceGroups[index].isAgora != true else { return }
+    func markAgoraGroup(_ id: UUID, root: String) {
+        guard let index = workspaceGroups.firstIndex(where: { $0.id == id }), workspaceGroups[index].agoraRegistryRoot != root || workspaceGroups[index].isAgora != true else { return }
+        workspaceGroups[index].agoraRegistryRoot = root
         workspaceGroups[index].isAgora = true
+    }
+
+    func setAgoraGroupOffline(_ id: UUID, offline: Bool) {
+        guard let index = workspaceGroups.firstIndex(where: { $0.id == id }),
+              (workspaceGroups[index].agoraOffline == true) != offline else { return }
+        workspaceGroups[index].agoraOffline = offline
     }
 
     var sidebarNumbers: [UUID: Int] {
