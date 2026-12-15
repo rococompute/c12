@@ -76,7 +76,8 @@ const privateID = 'private/databases/notes';
 const dbGraph = model(databasePayload, theme, d3, privateID);
 const dbs = dbGraph.nodes.filter(n => n.kind === 'database');
 assert.deepEqual(dbs.map(n => n.parent), ['primary', 'private']);
-assert(dbs.every(n => n.fillColor === '#B58900' && !n.labelOnHover));
+assert.deepEqual(dbs.map(n => n.fillColor), ['#B58900', theme.accent]); // closed, open
+assert(dbs.every(n => !n.labelOnHover));
 assert(dbs[1].ring);
 const tables = dbGraph.nodes.filter(n => n.kind === 'table');
 assert.deepEqual(tables.map(n => n.label), ['messages', 'requests']);

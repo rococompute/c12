@@ -248,7 +248,8 @@
       } else if (node.waiting) node.color = theme.waiting;
       // Remote compute wins over the browser violet; builds are magenta wherever they run.
       else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
-      else if (node.kind === "database") node.color = "#B58900";
+      // Open (its tables showing), a database is the accent blue.
+      else if (node.kind === "database") node.color = node.expanded ? theme.accent : "#B58900";
       else if (node.browserTab) node.color = "#6C71C4";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       node.agoraGroup = node.isAgora === true || !!(parentNode && parentNode.agoraGroup);
@@ -312,7 +313,7 @@
               ring: members.some(function (m) { return m.id === selectedId; }) }, null);
         (item.databases || []).forEach(function (entry) {
           var db = entry.database;
-          add({ id: db.id, kind: "database", group: item.id, label: db.name,
+          add({ id: db.id, kind: "database", group: item.id, label: db.name, expanded: !!entry.expanded,
                 hoverLabel: entry.error || db.name }, item.id);
           if (entry.expanded) (entry.tables || []).forEach(function (name) {
             add({ id: JSON.stringify([db.id, name]), kind: "table", label: name }, db.id);

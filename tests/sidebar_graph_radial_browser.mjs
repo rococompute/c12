@@ -94,13 +94,16 @@ try {
   assert.deepEqual(await page.evaluate(() => window.graphMessages.at(-1)),
     { type: 'toggleDatabase', group: 'agora', id: databaseID });
   await render([dbGroup(true)]);
-  assert.equal((await datum(databaseID)).fillColor, '#B58900');
+  const databaseFill = () => page.locator(`g.node[data-id="${databaseID}"] circle.dot`).getAttribute('fill');
+  assert.equal(await databaseFill(), '#1670ba');
   assert.equal((await datum(databaseID)).ring, true);
   const table = page.locator('g.node').filter({ has: page.locator('text', { hasText: /^messages$/ }) });
   await table.locator('circle.dot').click();
   await render([dbGroup(true)]);
   assert(await table.evaluate(g => g.__data__.ring));
-  checks.push('database expansion, Solarized yellow and table selection across refresh');
+  await render([dbGroup(false)]);
+  assert.equal(await databaseFill(), '#B58900');
+  checks.push('database expansion, yellow closed and blue open, and table selection across refresh');
 
   const plan = { id: 'thread-plan', title: 'PLAN.md', type: 'markdown', focused: true };
   for (const extraTab of [false, true]) {
