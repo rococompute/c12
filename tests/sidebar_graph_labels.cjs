@@ -82,4 +82,7 @@ assert(dbs[1].ring);
 const tables = dbGraph.nodes.filter(n => n.kind === 'table');
 assert.deepEqual(tables.map(n => n.label), ['messages', 'requests']);
 assert(tables.every(n => n.parent === privateID));
-assert(model(databasePayload, theme, d3, tables[0].id).nodes.find(n => n.id === tables[0].id).ring);
+assert(tables.every(n => n.fillColor === '#B58900'));
+const selectedTable = model(databasePayload, theme, d3, tables[0].id).nodes.find(n => n.id === tables[0].id);
+assert(selectedTable.ring);
+assert.equal(selectedTable.fillColor, '#B58900');

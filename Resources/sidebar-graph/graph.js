@@ -250,6 +250,7 @@
       else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
       // Open (its tables showing), a database is the accent blue.
       else if (node.kind === "database") node.color = node.expanded ? theme.accent : "#B58900";
+      else if (node.kind === "table") node.color = "#B58900";
       else if (node.browserTab) node.color = "#6C71C4";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       node.agoraGroup = node.isAgora === true || !!(parentNode && parentNode.agoraGroup);
@@ -332,7 +333,10 @@
     });
     nodes.forEach(function (node) {
       node.ring = nodesById.has(selectedResource) ? node.id === selectedResource : node === highlighted;
-      node.fillColor = node.ring && !node.completedThreadPlan && node.kind !== "database" ? theme.accent : node.color;
+      // Blue says a database is open, so a selected database or table keeps
+      // its own colour and shows its selection by its outline alone.
+      var keepsColor = node.completedThreadPlan || node.kind === "database" || node.kind === "table";
+      node.fillColor = node.ring && !keepsColor ? theme.accent : node.color;
     });
     // A group, and a workspace that is not in a group, are the roots. Leaves
     // are the ends of each branch. Labels stay on those nodes; every node

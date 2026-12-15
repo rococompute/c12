@@ -101,6 +101,8 @@ try {
   await table.locator('circle.dot').click();
   await render([dbGroup(true)]);
   assert(await table.evaluate(g => g.__data__.ring));
+  assert.equal(await table.locator('circle.dot').getAttribute('fill'), '#B58900');
+  assert.equal(await table.locator('circle.dot').getAttribute('stroke'), '#1670ba');
   await render([dbGroup(false)]);
   assert.equal(await databaseFill(), '#B58900');
   checks.push('database expansion, yellow closed and blue open, and table selection across refresh');
