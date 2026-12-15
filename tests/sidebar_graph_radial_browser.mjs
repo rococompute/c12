@@ -94,8 +94,9 @@ try {
   assert.deepEqual(await page.evaluate(() => window.graphMessages.at(-1)),
     { type: 'toggleDatabase', group: 'agora', id: databaseID });
   await render([dbGroup(true)]);
-  const databaseFill = () => page.locator(`g.node[data-id="${databaseID}"] circle.dot`).getAttribute('fill');
-  assert.equal(await databaseFill(), '#1670ba');
+  const databaseDot = name => page.locator(`g.node[data-id="${databaseID}"] circle.dot`).getAttribute(name);
+  assert.equal(await databaseDot('fill'), '#B58900');
+  assert.equal(await databaseDot('stroke'), '#1670ba');
   assert.equal((await datum(databaseID)).ring, true);
   const table = page.locator('g.node').filter({ has: page.locator('text', { hasText: /^messages$/ }) });
   await table.locator('circle.dot').click();
@@ -103,9 +104,13 @@ try {
   assert(await table.evaluate(g => g.__data__.ring));
   assert.equal(await table.locator('circle.dot').getAttribute('fill'), '#B58900');
   assert.equal(await table.locator('circle.dot').getAttribute('stroke'), '#1670ba');
+  // open, it keeps its outline with a table selected
+  assert.equal(await databaseDot('stroke'), '#1670ba');
+  await page.locator(`g.node[data-id="${databaseID}"] circle.dot`).click();
   await render([dbGroup(false)]);
-  assert.equal(await databaseFill(), '#B58900');
-  checks.push('database expansion, yellow closed and blue open, and table selection across refresh');
+  assert.equal(await databaseDot('fill'), '#B58900');
+  assert.notEqual(await databaseDot('stroke'), '#1670ba'); // closed, though selected
+  checks.push('database expansion, yellow with a blue outline while open, and table selection across refresh');
 
   const plan = { id: 'thread-plan', title: 'PLAN.md', type: 'markdown', focused: true };
   for (const extraTab of [false, true]) {

@@ -76,7 +76,10 @@ const privateID = 'private/databases/notes';
 const dbGraph = model(databasePayload, theme, d3, privateID);
 const dbs = dbGraph.nodes.filter(n => n.kind === 'database');
 assert.deepEqual(dbs.map(n => n.parent), ['primary', 'private']);
-assert.deepEqual(dbs.map(n => n.fillColor), ['#B58900', theme.accent]); // closed, open
+assert(dbs.every(n => n.fillColor === '#B58900'));
+assert.deepEqual(dbs.map(n => n.outlined), [false, true]); // closed, open
+const closedID = 'primary/databases/notes'; // selected, but closed: no outline
+assert.equal(model(databasePayload, theme, d3, closedID).nodes.find(n => n.id === closedID).outlined, false);
 assert(dbs.every(n => !n.labelOnHover));
 assert(dbs[1].ring);
 const tables = dbGraph.nodes.filter(n => n.kind === 'table');
@@ -84,5 +87,5 @@ assert.deepEqual(tables.map(n => n.label), ['messages', 'requests']);
 assert(tables.every(n => n.parent === privateID));
 assert(tables.every(n => n.fillColor === '#B58900'));
 const selectedTable = model(databasePayload, theme, d3, tables[0].id).nodes.find(n => n.id === tables[0].id);
-assert(selectedTable.ring);
+assert(selectedTable.ring && selectedTable.outlined);
 assert.equal(selectedTable.fillColor, '#B58900');
