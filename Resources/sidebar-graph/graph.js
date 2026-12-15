@@ -25,7 +25,7 @@
   var MAX_LABEL = 18;
   // Charge yields to the hierarchy's position targets; links retain their
   // radial length instead of pulling all branches into an equivalent tangle.
-  var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40 };
+  var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40, database: -140, table: -60 };
   var ROOT_RADIUS = 8;
   var RADIUS_STEP = 2;
   var NODE_COLOR_LEVELS = 4;
@@ -46,6 +46,7 @@
     document.fonts.load('500 12px "JetBrains Mono Variable"').catch(function () {});
   }
   var lastPayload = null;
+  var selectedResource = null;
   var fittedOnce = false; // the first layout has been computed and fitted
   var fitPending = false;  // a fit waits for the page to have a real size
   var mountSettlePending = false;
@@ -226,7 +227,7 @@
     return surface.type === "markdown" && surface.filePath === planPath ? "plan" : null;
   }
 
-  function model(payload, theme, d3) {
+  function model(payload, theme, d3, selectedResource) {
     var nodes = [];
     var nodesById = new Map();
     var links = [];
@@ -247,6 +248,7 @@
       } else if (node.waiting) node.color = theme.waiting;
       // Remote compute wins over the browser violet; builds are magenta wherever they run.
       else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
+      else if (node.kind === "database") node.color = "#B58900";
       else if (node.browserTab) node.color = "#6C71C4";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       node.agoraGroup = node.isAgora === true || !!(parentNode && parentNode.agoraGroup);
@@ -308,6 +310,14 @@
         var members = item.members || [];
         add({ id: item.id, kind: "group", isAgora: item.isAgora === true, label: item.name || "Group",
               ring: members.some(function (m) { return m.id === selectedId; }) }, null);
+        (item.databases || []).forEach(function (entry) {
+          var db = entry.database;
+          add({ id: db.id, kind: "database", group: item.id, label: db.name,
+                hoverLabel: entry.error || db.name }, item.id);
+          if (entry.expanded) (entry.tables || []).forEach(function (name) {
+            add({ id: JSON.stringify([db.id, name]), kind: "table", label: name }, db.id);
+          });
+        });
         members.forEach(function (m) { workspace(m, item.id, members.length === 1); });
       } else {
         workspace(item, null, false);
@@ -320,15 +330,15 @@
       if (node.ring && (!highlighted || node.depth > highlighted.depth)) highlighted = node;
     });
     nodes.forEach(function (node) {
-      node.ring = node === highlighted;
-      node.fillColor = node.ring && !node.completedThreadPlan ? theme.accent : node.color;
+      node.ring = nodesById.has(selectedResource) ? node.id === selectedResource : node === highlighted;
+      node.fillColor = node.ring && !node.completedThreadPlan && node.kind !== "database" ? theme.accent : node.color;
     });
     // A group, and a workspace that is not in a group, are the roots. Leaves
     // are the ends of each branch. Labels stay on those nodes; every node
     // between them appears only while the pointer is over it.
     var branch = new Set(links.map(function (link) { return link.source; }));
     nodes.forEach(function (node) {
-      node.labelOnHover = !!(node.parent && branch.has(node.id) && !node.orchestrator);
+      node.labelOnHover = !!(node.parent && branch.has(node.id) && !node.orchestrator && node.kind !== "database");
     });
     return { nodes: nodes, links: links };
   }
@@ -354,6 +364,7 @@
   // nodes move first, and the new ones grow in once they are there. Drawing
   // both at once tangled the moving nodes in the new nodes' edges.
   function render(payload, now) {
+    if (lastPayload && lastPayload.selectedId !== payload.selectedId) selectedResource = null;
     lastPayload = payload;
     if (payload.theme) theme = Object.assign({}, theme, payload.theme);
     applyLabelFont();
@@ -372,7 +383,8 @@
     empty.style.color = theme.muted;
     empty.style.fontSize = labelFontSize() + "px";
 
-    var graph = items.length ? model(payload, theme, d3) : { nodes: [], links: [] };
+    var graph = items.length ? model(payload, theme, d3, selectedResource) : { nodes: [], links: [] };
+    if (selectedResource && !graph.nodes.some(function (n) { return n.id === selectedResource; })) selectedResource = null;
     c12RadialLayout(graph.nodes, nodeClearance);
     var shown = graph.nodes.filter(function (n) { return positions.has(n.id); });
     var moves = shown.some(function (n) {
@@ -451,6 +463,13 @@
           d3.select(this).raise();
         }).on("click", function (event, d) {
           if (event.defaultPrevented) return; // the end of a drag
+          if (d.kind === "database" || d.kind === "table") {
+            selectedResource = d.id;
+            if (d.kind === "database") post({ type: "toggleDatabase", group: d.group, id: d.id });
+            render(lastPayload, true);
+            return;
+          }
+          if (selectedResource) { selectedResource = null; render(lastPayload, true); }
           if (d.kind === "group" || d.kind === "workspace") {
             post({ type: "select", kind: d.kind, id: d.id });
           } else if ((d.kind === "pane" || d.kind === "surface") && d.surfaceId) {

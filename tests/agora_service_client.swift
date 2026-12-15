@@ -88,6 +88,14 @@ struct AgoraClientChecks {
         check("unknown catalog versions are rejected", (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: bad), configuration: config)) == nil)
         bad = value; bad["root"] = root.path
         check("catalog identity must match the requested registry", (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: bad), configuration: config)) == nil)
+        var catalog = value
+        let database = ["name": "notes", "id": state.path + "/databases/notes"]
+        catalog["databases"] = [database]
+        let withDatabase = try AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: catalog), configuration: config)
+        check("database identity is scoped to its registry", withDatabase.databases?.first?.id == database["id"])
+        catalog["databases"] = [["name": "notes", "id": root.path + "/other/databases/notes"]]
+        check("cross-registry database identities are rejected",
+              (try? AgoraServiceSnapshot.decode(JSONSerialization.data(withJSONObject: catalog), configuration: config)) == nil)
         let encoded = String(data: data, encoding: .utf8)!
         let script = "#!/bin/sh\nprintf '%s\\n' " + AgoraServiceConfiguration.quote(encoded) + "\n"
         try script.write(to: executable, atomically: true, encoding: .utf8)

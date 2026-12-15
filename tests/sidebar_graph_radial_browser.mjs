@@ -85,6 +85,23 @@ try {
     await page.locator(`g.node[data-id="${id}"] circle.dot`).click();
     return page.evaluate(() => window.graphMessages.filter(m => m.type === 'select').at(-1));
   }
+  const databaseID = '/private/databases/notes';
+  const dbGroup = expanded => ({ ...group([]), databases: [{
+    database: { id: databaseID, name: 'notes' }, expanded, tables: ['jobs', 'messages'],
+  }] });
+  await render([dbGroup(false)]);
+  await page.locator('g.node[data-id="/private/databases/notes"] circle.dot').click();
+  assert.deepEqual(await page.evaluate(() => window.graphMessages.at(-1)),
+    { type: 'toggleDatabase', group: 'agora', id: databaseID });
+  await render([dbGroup(true)]);
+  assert.equal((await datum(databaseID)).fillColor, '#B58900');
+  assert.equal((await datum(databaseID)).ring, true);
+  const table = page.locator('g.node').filter({ has: page.locator('text', { hasText: /^messages$/ }) });
+  await table.locator('circle.dot').click();
+  await render([dbGroup(true)]);
+  assert(await table.evaluate(g => g.__data__.ring));
+  checks.push('database expansion, Solarized yellow and table selection across refresh');
+
   const plan = { id: 'thread-plan', title: 'PLAN.md', type: 'markdown', focused: true };
   for (const extraTab of [false, true]) {
     const id = extraTab ? plan.id : 'plan-pane';

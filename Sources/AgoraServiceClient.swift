@@ -186,6 +186,18 @@ struct AgoraObserverDescriptor: Codable, Hashable, Sendable {
     }
 }
 
+struct AgoraDatabase: Codable, Equatable, Sendable {
+    let id: String
+    let name: String
+}
+
+struct AgoraDatabaseNode: Encodable, Equatable {
+    let database: AgoraDatabase
+    var expanded = false
+    var tables: [String] = []
+    var error: String?
+}
+
 struct AgoraServiceSnapshot: Decodable, Sendable {
     struct Service: Decodable, Sendable { let running: Bool }
     struct Participant: Decodable, Sendable {
@@ -225,10 +237,15 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
     let root: String
     let service: Service
     let runs: [Run]
+    var databases: [AgoraDatabase]? = nil
 
     static func decode(_ data: Data, configuration: AgoraServiceConfiguration) throws -> Self {
         let value = try JSONDecoder().decode(Self.self, from: data)
-        guard value.version == 1, value.root == configuration.stateDirectory.path,
+        let databases = value.databases ?? []
+        guard Set(databases.map(\.id)).count == databases.count,
+              databases.allSatisfy({ AgoraObserverDescriptor.validID($0.name) &&
+                  $0.id == configuration.stateDirectory.appendingPathComponent("databases").appendingPathComponent($0.name).path }),
+              value.version == 1, value.root == configuration.stateDirectory.path,
               Set(value.runs.map(\.id)).count == value.runs.count,
               value.runs.allSatisfy({ run in
                   AgoraObserverDescriptor.validID(run.id) &&
@@ -267,6 +284,16 @@ enum AgoraServiceClient {
         }
         let data = try execute(configuration: configuration, arguments: ["service", "snapshot", "--json"], timeout: 25)
         return try AgoraServiceSnapshot.decode(data, configuration: configuration)
+    }
+
+    static func tables(in database: AgoraDatabase, configuration: AgoraServiceConfiguration) throws -> [String] {
+        struct Schema: Decodable { let id: String; let tables: [String] }
+        let data = try execute(configuration: configuration,
+                               arguments: ["service", "database-schema", database.name, "--json"],
+                               timeout: 30, captureErrors: true)
+        let schema = try JSONDecoder().decode(Schema.self, from: data)
+        guard schema.id == database.id else { throw AgoraServiceError.invalidSnapshot }
+        return schema.tables
     }
 
     static func teardown(run: AgoraServiceSnapshot.Run, configuration: AgoraServiceConfiguration) throws {

@@ -65,3 +65,20 @@ shown(orchestrator);
 assert.ok(orchestrator.label.includes('running on runner'));
 
 console.log('sidebar graph labels: roots and leaves stay visible');
+
+const registry = (id, expanded) => ({
+  kind: 'group', id, isAgora: true, members: [],
+  databases: [{ database: { id: id + '/databases/notes', name: 'notes' },
+                expanded, tables: ['messages', 'requests'] }]
+});
+const databasePayload = { items: [registry('primary', false), registry('private', true)] };
+const privateID = 'private/databases/notes';
+const dbGraph = model(databasePayload, theme, d3, privateID);
+const dbs = dbGraph.nodes.filter(n => n.kind === 'database');
+assert.deepEqual(dbs.map(n => n.parent), ['primary', 'private']);
+assert(dbs.every(n => n.fillColor === '#B58900' && !n.labelOnHover));
+assert(dbs[1].ring);
+const tables = dbGraph.nodes.filter(n => n.kind === 'table');
+assert.deepEqual(tables.map(n => n.label), ['messages', 'requests']);
+assert(tables.every(n => n.parent === privateID));
+assert(model(databasePayload, theme, d3, tables[0].id).nodes.find(n => n.id === tables[0].id).ring);

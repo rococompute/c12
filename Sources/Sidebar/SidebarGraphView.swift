@@ -50,6 +50,7 @@ extension Notification.Name {
     /// whose `WorkspaceManager` is the notification's object. That window's
     /// graph fits itself again, as a double click on empty space does, once
     /// the change has been drawn. Other graph updates leave the camera alone.
+    static let sidebarGraphAgoraDatabasesChanged = Notification.Name("c12.sidebarGraph.agoraDatabasesChanged")
     static let sidebarGraphAgoraMarketsChanged = Notification.Name("c12.sidebarGraph.agoraMarketsChanged")
 }
 
@@ -124,6 +125,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let color: String?
         var isAgora: Bool? = nil
         var members: [Member]? = nil
+        var databases: [AgoraDatabaseNode]? = nil
         var panes: [Pane]? = nil
     }
 
@@ -153,7 +155,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
                                   panes: panes(of: ws))
                 }
                 return Item(kind: "group", id: group.id.uuidString, name: group.sidebarName,
-                            color: color(group.color), isAgora: group.isAgora, members: members)
+                            color: color(group.color), isAgora: group.isAgora, members: members,
+                            databases: AppDelegate.shared?.agoraIntegration?.databaseNodes(for: group.id))
             case .workspace(let id):
                 guard let ws = workspacesById[id] else { return nil }
                 return Item(kind: "workspace", id: id.uuidString, title: ws.title, color: color(ws.customColor),
@@ -248,6 +251,8 @@ final class SidebarGraphModel: ObservableObject {
             .store(in: &managerSubscriptions)
         manager.$workspaceGroups.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         manager.$storedSelectedWorkspaceId.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
+        NotificationCenter.default.publisher(for: .sidebarGraphAgoraDatabasesChanged, object: manager)
+            .sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         NotificationCenter.default.publisher(for: .sidebarGraphAgoraMarketsChanged, object: manager)
             .sink { [weak self] _ in
                 self?.recenter &+= 1
@@ -322,6 +327,12 @@ struct SidebarGraphView: View {
     }
 
     private func handle(_ message: [String: Any]) {
+        if message["type"] as? String == "toggleDatabase",
+           let raw = message["group"] as? String, let group = UUID(uuidString: raw),
+           let database = message["id"] as? String {
+            AppDelegate.shared?.agoraIntegration?.toggleDatabase(database, group: group)
+            return
+        }
         guard message["type"] as? String == "select",
               let raw = message["id"] as? String, let id = UUID(uuidString: raw) else {
 #if DEBUG

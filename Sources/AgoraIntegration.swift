@@ -45,6 +45,14 @@ final class AgoraIntegration {
         registries.values.contains { $0.orchestratorWorkspaces.contains(id) }
     }
 
+    func databaseNodes(for group: UUID) -> [AgoraDatabaseNode] {
+        registries.values.first { $0.groupID == group }?.databaseNodes ?? []
+    }
+
+    func toggleDatabase(_ id: String, group: UUID) {
+        registries.values.first { $0.groupID == group }?.toggleDatabase(id)
+    }
+
     func browserObserver(at url: URL?) -> AgoraObserverDescriptor? {
         guard let url, url.isFileURL else { return nil }
         for registry in registries.values {
@@ -85,6 +93,41 @@ private final class AgoraRegistryIntegration {
     private var watchFeed: Process?
     private var inFlight = false
     private var stopped = false
+    var groupID: UUID? { bindings.group }
+    private(set) var databaseNodes: [AgoraDatabaseNode] = []
+    private var schemaRequests: [String: UUID] = [:]
+
+    private func databasesChanged() {
+        guard let owner = groupManager() else { return }
+        NotificationCenter.default.post(name: .sidebarGraphAgoraDatabasesChanged, object: owner)
+    }
+
+    func toggleDatabase(_ id: String) {
+        guard let index = databaseNodes.firstIndex(where: { $0.database.id == id }) else { return }
+        databaseNodes[index].expanded.toggle()
+        databaseNodes[index].error = nil
+        schemaRequests.removeValue(forKey: id)
+        databasesChanged()
+        guard databaseNodes[index].expanded else { return }
+        let token = UUID()
+        schemaRequests[id] = token
+        let database = databaseNodes[index].database
+        let configuration = configuration
+        queue.async { [weak self] in
+            let result = Result { try AgoraServiceClient.tables(in: database, configuration: configuration) }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.stopped, self.schemaRequests[id] == token,
+                      let index = self.databaseNodes.firstIndex(where: { $0.database.id == id }) else { return }
+                self.schemaRequests.removeValue(forKey: id)
+                switch result {
+                case .success(let tables): self.databaseNodes[index].tables = tables
+                case .failure(let error): self.databaseNodes[index].error = error.localizedDescription
+                }
+                self.databasesChanged()
+            }
+        }
+    }
+
     private var presentedGroup = false
     private var seen = Set<String>()
     private(set) var orchestratorWorkspaces = Set<UUID>()
@@ -286,6 +329,14 @@ private final class AgoraRegistryIntegration {
     }
     private func reconcile(_ snapshot: AgoraServiceSnapshot) {
         guard let owner = groupManager(), let group = bindings.group else { return }
+        let retained = Dictionary(uniqueKeysWithValues: databaseNodes.map { ($0.database.id, $0) })
+        let updated = (snapshot.databases ?? []).map { retained[$0.id] ?? AgoraDatabaseNode(database: $0) }
+        if updated != databaseNodes {
+            databaseNodes = updated
+            let ids = Set(updated.map { $0.database.id })
+            schemaRequests = schemaRequests.filter { ids.contains($0.key) }
+            databasesChanged()
+        }
         let all = managers
         let remoteParticipants = Set(snapshot.runs.flatMap { run in
             run.participants.filter { $0.remoteHost?.isEmpty == false }.map {
@@ -492,7 +543,7 @@ private final class AgoraRegistryIntegration {
                     guard existing == nil || !seen.contains(agent.key), let command = agent.command(configuration: configuration),
                           let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { return }
                     panel.agoraObserver = agent
-                    workspace.setPanelCustomTitle(panelId: panel.id, title: participant.name)
+                    workspace.setPanelCustomTitle(panelId: panel.id, title: participant.provider)
                 }
                 seen.insert(agent.key)
                 if let prompt { _ = workspace.closePanel(prompt.id, force: true) }
@@ -549,7 +600,7 @@ private final class AgoraRegistryIntegration {
                   let panel = workspace.newTerminalSplit(from: planPanel.id, orientation: .horizontal,
                                                          focus: false, initialCommand: command) {
             panel.agoraObserver = agent
-            workspace.setPanelCustomTitle(panelId: panel.id, title: participant.name)
+            workspace.setPanelCustomTitle(panelId: panel.id, title: participant.provider)
             seen.insert(agent.key)
         }
     }
@@ -667,7 +718,7 @@ private final class AgoraRegistryIntegration {
                             panel.agoraObserver = descriptor
                             panelID = panel.id
                         }
-                        workspace.setPanelCustomTitle(panelId: panelID, title: participant.name + " / Browser " + id.prefix(8))
+                        workspace.setPanelCustomTitle(panelId: panelID, title: (run.isThread ? participant.provider : participant.name) + " / Browser " + id.prefix(8))
                         if let selected, controller.selectedTab(inPane: pane)?.id != selected {
                             controller.selectTab(selected)
                             if let focused, focused != selected { controller.selectTab(focused) }
