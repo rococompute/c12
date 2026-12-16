@@ -34,14 +34,14 @@ struct PanelContentView: View {
         switch panel.panelType {
         case .terminal:
             if let terminalPanel = panel as? TerminalPanel {
-                GremlinPaneHost(panel: terminalPanel, visible: isVisibleInUI, requestFocus: onRequestPanelFocus) {
+                GremlinPaneHost(panel: terminalPanel, visible: isVisibleInUI, requestFocus: onRequestPanelFocus) { terminalVisible in
                     TerminalPanelView(
                         panel: terminalPanel,
                         paneInteractionRuntime: workspace.paneInteractionRuntime,
                         areaId: paneId.id,
                         drawsPortalTopFrameEdge: true,
-                        isFocused: isFocused,
-                        isVisibleInUI: isVisibleInUI,
+                        isFocused: isFocused && terminalVisible,
+                        isVisibleInUI: terminalVisible,
                         portalPriority: portalPriority,
                         isSplit: isSplit,
                         appearance: appearance,

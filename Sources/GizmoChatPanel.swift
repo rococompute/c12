@@ -509,7 +509,7 @@ struct GremlinPaneHost<Content: View>: View {
     @ObservedObject var panel: TerminalPanel
     let visible: Bool
     let requestFocus: () -> Void
-    @ViewBuilder var content: () -> Content
+    @ViewBuilder var content: (_ terminalVisible: Bool) -> Content
     @State private var console = false
 
     var body: some View {
@@ -517,13 +517,19 @@ struct GremlinPaneHost<Content: View>: View {
            let name = observer.participant, AgoraObserverDescriptor.validID(name),
            AgoraObserverDescriptor.validID(market) {
             VStack(spacing: 0) {
-                if console {
-                    content()
-                } else {
-                    GremlinMarketTranscript(root: URL(fileURLWithPath: observer.root), market: market,
-                                            name: name, visible: visible, thread: observer.thread == true)
-                        .id(observer)
-                        .simultaneousGesture(TapGesture().onEnded { requestFocus() })
+                ZStack {
+                    // Ghostty lives in a window portal. Keep its anchor mounted so
+                    // the portal receives the visibility change in both directions.
+                    content(visible && console)
+                        .opacity(console ? 1 : 0)
+                        .allowsHitTesting(console)
+                        .accessibilityHidden(!console)
+                    if !console {
+                        GremlinMarketTranscript(root: URL(fileURLWithPath: observer.root), market: market,
+                                                name: name, visible: visible, thread: observer.thread == true)
+                            .id(observer)
+                            .simultaneousGesture(TapGesture().onEnded { requestFocus() })
+                    }
                 }
                 Divider()
                 HStack {
@@ -534,7 +540,7 @@ struct GremlinPaneHost<Content: View>: View {
                 }.padding(.horizontal, 12).padding(.vertical, 6)
             }
         } else {
-            content()
+            content(visible)
         }
     }
 }
