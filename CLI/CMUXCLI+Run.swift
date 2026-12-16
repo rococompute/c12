@@ -1626,7 +1626,7 @@ extension CMUXCLI {
             let workspaceArg = tfWsFlag ?? (windowId == nil ? envWorkspaceForPanelTarget(surfaceArg) : nil)
             let colorArg = optionValue(commandArgs, name: "--color")
             if let colorArg, !isValidFlashColorHex(colorArg) {
-                throw CLIError(message: "--color must be a hex value like #F5C518.")
+                throw CLIError(message: "--color must be a hex value like #268BD2.")
             }
             let persistent = hasFlag(commandArgs, name: "--persistent")
             var params: [String: Any] = [:]

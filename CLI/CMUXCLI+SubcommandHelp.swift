@@ -1123,7 +1123,7 @@ extension CMUXCLI {
             Flags:
               --workspace <id|ref>   Workspace context (default: $C11_WORKSPACE_ID)
               --panel <id|ref>   Target panel (default: $C11_PANEL_ID)
-              --color <#hex>         One-shot color override (e.g. "#F5C518" or "#F5C518FF").
+              --color <#hex>         One-shot color override (e.g. "#268BD2" or "#268BD2FF").
                                      Defaults to the c11 yellow signal color. Tints the
                                      terminal area ring and the sidebar workspace-row pulse.
                                      Browser and Markdown panel overlays and the panel-bar

@@ -293,10 +293,13 @@ struct WorkspaceCloseInventoryView: View {
     /// the row count so the card opens at (nearly) its final size.
     @State private var measuredListHeight: CGFloat?
 
-    private static let amber = Color(red: 0xe0 / 255, green: 0xa0 / 255, blue: 0x30 / 255)
-    private static let violet = Color(red: 0x9d / 255, green: 0x8a / 255, blue: 0xd9 / 255)
-    private static let dim = Color(red: 0x9a / 255, green: 0x9c / 255, blue: 0xa3 / 255)
-    private static let faint = Color(red: 0x74 / 255, green: 0x77 / 255, blue: 0x7f / 255)
+    // c12: waiting is the highlight blue, as on every other waiting mark
+    // (c11: amber #e0a030); the rest are Solarized violet, base1 and base0
+    // (c11: #9d8ad9, #9a9ca3, #74777f).
+    private static let waiting = BrandColors.accentSwiftUI
+    private static let violet = Color(.sRGB, red: 0x6c / 255, green: 0x71 / 255, blue: 0xc4 / 255)
+    private static let dim = Color(.sRGB, red: 0x93 / 255, green: 0xa1 / 255, blue: 0xa1 / 255)
+    private static let faint = Color(.sRGB, red: 0x83 / 255, green: 0x94 / 255, blue: 0x96 / 255)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -430,7 +433,7 @@ struct WorkspaceCloseInventoryView: View {
     ) -> Color {
         switch kind {
         case .working: return BrandColors.whiteSwiftUI
-        case .waiting: return amber
+        case .waiting: return waiting
         case .flagged:
             return flagColorHex.flatMap { NSColor(hex: $0) }.map { Color(nsColor: $0) } ?? violet
         case .idle, .cold: return faint

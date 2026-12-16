@@ -672,7 +672,7 @@ struct PanelRailTipView: View {
                 tipButton(
                     String(localized: "tabRailTip.undo", defaultValue: "Undo"),
                     identifier: "tabRailTip.undo",
-                    fill: palette.gold,
+                    fill: palette.accent,
                     ink: palette.ink
                 ) {
                     PanelRailTipCenter.shared.performUndo()
@@ -696,7 +696,7 @@ struct PanelRailTipView: View {
                     tipButton(
                         String(localized: "tabRailTip.tryRail", defaultValue: "Try Rail"),
                         identifier: "tabRailTip.tryRail",
-                        fill: palette.gold,
+                        fill: palette.accent,
                         ink: palette.ink
                     ) {
                         PanelRailTipCenter.shared.performTryRail()
@@ -756,7 +756,7 @@ struct PanelRailTipView: View {
                     if let ordinal = row.ordinal {
                         Text(String(format: String(localized: "tabRailTip.tabOrdinal", defaultValue: "Panel %lld"), Int64(ordinal)))
                             .font(.c12(size: 9, weight: .bold, design: .monospaced))
-                            .foregroundStyle(row.selected ? palette.gold : palette.faint)
+                            .foregroundStyle(row.selected ? palette.accent : palette.faint)
                     }
                 }
                 .padding(.vertical, 3)
@@ -765,7 +765,7 @@ struct PanelRailTipView: View {
                 .background(row.selected ? palette.rowActive : Color.clear)
                 .overlay(alignment: .leading) {
                     Rectangle()
-                        .fill(row.selected ? palette.gold : Color.clear)
+                        .fill(row.selected ? palette.accent : Color.clear)
                         .frame(width: 3)
                 }
             }
@@ -827,7 +827,7 @@ struct PanelRailTipView: View {
         _ palette: TipPalette
     ) -> Color {
         switch status {
-        case .waiting: return palette.amber
+        case .waiting: return palette.waiting
         case .flagged: return flagColor(markColorOverrideHex, palette)
         default: return palette.faint
         }
@@ -836,7 +836,7 @@ struct PanelRailTipView: View {
     private func mark(_ row: PanelRailTipPreviewRow, _ palette: TipPalette) -> Color {
         switch row.status {
         case .working: return palette.text
-        case .waiting: return palette.amber
+        case .waiting: return palette.waiting
         case .flagged: return flagColor(row.markColorOverrideHex, palette)
         case .cold:
             return row.markColorOverrideHex.flatMap { NSColor(hex: $0) }.map { Color(nsColor: $0) } ?? palette.faint
@@ -860,11 +860,11 @@ private struct TipPalette {
     let faint: Color
     let border: Color
     let separator: Color
-    let gold: Color
+    let accent: Color
     let ink: Color
     let rowActive: Color
     let count: Color
-    let amber: Color
+    let waiting: Color
     let violet: Color
 
     static func resolve(_ scheme: ColorScheme) -> TipPalette {
@@ -879,10 +879,15 @@ private struct TipPalette {
         )
     }
 
-    private static let gold = rgb(0xd4a72c)
-    private static let amber = rgb(0xe0a030)
+    /// c12: the highlight blue, as the rail's selected row and the waiting
+    /// marks it previews; waiting is muted on light (c11: gold #d4a72c and
+    /// amber #e0a030).
+    private static let accent = rgb(0x268bd2)
+    private static let waitingOnDark = accent
+    private static let waitingOnLight = rgb(0x35688c)
     private static let violet = rgb(0x6c71c4)
-    private static let ink = rgb(0x1b1b1b)
+    /// Ink on the highlight colour, Solarized base03 (c11: #1b1b1b).
+    private static let ink = rgb(0x002b36)
 
     private static let dark = TipPalette(
         background: rgb(0x1d1e23),
@@ -892,11 +897,11 @@ private struct TipPalette {
         faint: rgb(0x74777f),
         border: rgb(0x4a4c55),
         separator: rgb(0x2c2e34),
-        gold: gold,
+        accent: accent,
         ink: ink,
         rowActive: rgb(0x25272d),
         count: rgb(0x2f3138),
-        amber: amber,
+        waiting: waitingOnDark,
         violet: violet
     )
 
@@ -908,11 +913,11 @@ private struct TipPalette {
         faint: rgb(0x7d8088),
         border: rgb(0xb9bdc7),
         separator: rgb(0xdcdfe5),
-        gold: gold,
+        accent: accent,
         ink: ink,
         rowActive: rgb(0xf0f1f5),
         count: rgb(0xeceef2),
-        amber: amber,
+        waiting: waitingOnLight,
         violet: violet
     )
 }

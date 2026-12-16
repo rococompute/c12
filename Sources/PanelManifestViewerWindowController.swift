@@ -128,7 +128,8 @@ private struct CopyConfirmationHUDView: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(c12Symbol: "checkmark.circle.fill")
-                .foregroundStyle(Color(red: 0.96, green: 0.77, blue: 0.09))
+                // c12: the highlight blue, as the flash (c11: its yellow, #f5c518)
+                .foregroundStyle(BrandColors.accentSwiftUI)
             Text(message)
                 .font(.c12(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(.white)
