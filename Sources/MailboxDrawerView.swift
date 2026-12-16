@@ -1217,7 +1217,6 @@ private struct MailboxInsightsView: View {
     let onOpenConversation: (MailboxPanelMail.PeerKey) -> Void
 
     private var mailAccent: Color { BrandColors.accentSwiftUI }
-    private var gold: Color { BrandColors.goldSwiftUI }
     private var barColor: Color { style.foreground.opacity(0.55) }
     private var trackColor: Color { style.border.opacity(0.6) }
     private var numberFont: Font { .c12(size: 17 * style.scale, weight: .semibold, design: .monospaced).monospacedDigit() }
@@ -1338,7 +1337,7 @@ private struct MailboxInsightsView: View {
             .foregroundColor(style.foreground)
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(gold, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 3).stroke(mailAccent, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1631,7 +1630,7 @@ private struct MailboxInsightsView: View {
                     let height = value == 0 ? (isSelected ? 2 : 1) : max(3, chartHeight * CGFloat(value) / CGFloat(max(peak, 1)))
                     Button { pick(index) } label: {
                         RoundedRectangle(cornerRadius: value == 0 ? 0 : 2)
-                            .fill(isSelected ? gold : (value == 0 ? trackColor : barColor))
+                            .fill(isSelected ? mailAccent : (value == 0 ? trackColor : barColor))
                             .opacity(selected == nil || isSelected || value == 0 ? 1 : 0.35)
                             .frame(height: height)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -1732,11 +1731,10 @@ private struct MailboxInsightsView: View {
                     .font(metaFont)
                     .foregroundColor(style.secondary)
             }
-            // `ranking` pins a selected name, so its gold row stays visible.
+            // `ranking` pins a selected name, so its outlined row stays visible.
             ForEach(ranking.top) { tally in
                 MailboxInsightsRowButton(
                     selected: tally.name == selected || (tally.key != nil && tally.key == filter.recipient),
-                    gold: gold,
                     help: String(localized: "mailbox.insights.row.help", defaultValue: "Show only \(tally.name)"),
                     action: { pick(tally) }
                 ) {
@@ -2198,11 +2196,10 @@ private struct MailboxInsightsView: View {
     }
 }
 
-/// A clickable Insights row: a light wash on hover, a gold outline when its
+/// A clickable Insights row: a light wash on hover, a blue outline when its
 /// filter is on. Negative padding keeps the row aligned with plain rows.
 private struct MailboxInsightsRowButton<Label: View>: View {
     let selected: Bool
-    let gold: Color
     let help: String
     let action: () -> Void
     @ViewBuilder let label: () -> Label
@@ -2215,7 +2212,7 @@ private struct MailboxInsightsRowButton<Label: View>: View {
                 .padding(.horizontal, 4)
                 .padding(.vertical, 2)
                 .background(RoundedRectangle(cornerRadius: 3).fill(Color.primary.opacity(hovering ? 0.08 : 0)))
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(selected ? gold : Color.clear, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(selected ? BrandColors.accentSwiftUI : Color.clear, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -3342,7 +3339,7 @@ private struct MailboxConversationRow: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .frame(height: 62 * scale, alignment: .topLeading)
             .background(isSelected ? Color.black.opacity(0.18) : Color.primary.opacity(hovering ? 0.08 : 0))
-            .overlay(Rectangle().inset(by: 0.5).stroke(isSelected ? BrandColors.goldSwiftUI : Color.clear, lineWidth: 1))
+            .overlay(Rectangle().inset(by: 0.5).stroke(isSelected ? BrandColors.accentSwiftUI : Color.clear, lineWidth: 1))
             .overlay(alignment: .bottom) { Rectangle().fill(style.border).frame(height: 1) }
             .contentShape(Rectangle())
         }
@@ -3410,7 +3407,6 @@ private struct MailboxConversationBubble: View {
     private var isSent: Bool { item.direction == .sent }
     private var mailAccent: Color { BrandColors.accentSwiftUI }
     private var link: Color { Color(nsColor: .linkColor) }
-    private var gold: Color { BrandColors.goldSwiftUI }
     private var horizontalPadding: CGFloat { 8 * scale }
 
     private var isDark: Bool {
@@ -3454,7 +3450,7 @@ private struct MailboxConversationBubble: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8)
-                .stroke(gold, lineWidth: 2)
+                .stroke(mailAccent, lineWidth: 2)
                 .padding(-4)
                 .opacity(isFlashing ? 1 : 0)
         )

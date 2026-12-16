@@ -342,7 +342,7 @@ private struct PickerRowView: View {
         .opacity(row.isInstalled ? 1 : 0.42)
         .background(rowBackground)
         .overlay(alignment: .leading) {
-            if isFocused { Rectangle().fill(BrandColors.goldSwiftUI).frame(width: 2) }
+            if isFocused { Rectangle().fill(BrandColors.accentSwiftUI).frame(width: 2) }
         }
         .contentShape(Rectangle())
         // Hover is tracked even for not-installed rows so the pin ○ stays
@@ -354,7 +354,7 @@ private struct PickerRowView: View {
 
     private var rowBackground: some View {
         Group {
-            if isFocused { BrandColors.goldFaintSwiftUI }
+            if isFocused { BrandColors.accentFaintSwiftUI }
             else if hovering && row.isInstalled { BrandColors.whiteSwiftUI.opacity(0.03) }
             else { Color.clear }
         }
@@ -474,7 +474,7 @@ private struct FooterRow: View {
         HStack(spacing: 9) {
             Text(glyph)
                 .font(.c12(size: 11, design: .monospaced))
-                .foregroundStyle(hovering ? BrandColors.goldSwiftUI : BrandColors.dimSwiftUI)
+                .foregroundStyle(hovering ? BrandColors.accentSwiftUI : BrandColors.dimSwiftUI)
                 .frame(width: 16)
             Text(label)
                 .font(.c12(size: 11.5, design: .monospaced))

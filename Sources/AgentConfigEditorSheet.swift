@@ -324,8 +324,10 @@ struct EditorDraft: Equatable {
 // MARK: - Editor sheet chrome tokens
 
 private enum EditorTheme {
-    static var goldGhost: Color { BrandColors.goldSwiftUI.opacity(0.10) }
-    static var goldFaint: Color { BrandColors.goldFaintSwiftUI }
+    // c12: selection, and the flash of a saved row, are the highlight blue
+    // (c11: gold); gold is left to the default, unsaved and override marks.
+    static var selectedGhost: Color { BrandColors.accentSwiftUI.opacity(0.10) }
+    static var selectedFaint: Color { BrandColors.accentFaintSwiftUI }
     static var rowRule: Color { BrandColors.ruleSwiftUI.opacity(0.55) }
     static let sheetWidth: CGFloat = 860
 }
@@ -470,7 +472,7 @@ struct AgentConfigEditorSheet: View {
                 // indices keep matching the stored configs one-for-one.
                 if isEditingNewConfig {
                     provisionalRow
-                        .listRowBackground(EditorTheme.goldFaint)
+                        .listRowBackground(EditorTheme.selectedFaint)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 }
@@ -567,8 +569,8 @@ struct AgentConfigEditorSheet: View {
     }
 
     private func rowBackground(_ config: SavedAgentConfig) -> Color {
-        if draft.sourceId == config.id { return EditorTheme.goldFaint }
-        if savedFlashId == config.id { return EditorTheme.goldFaint }
+        if draft.sourceId == config.id { return EditorTheme.selectedFaint }
+        if savedFlashId == config.id { return EditorTheme.selectedFaint }
         return .clear
     }
 
@@ -888,13 +890,13 @@ struct AgentConfigRecipeEditor: View {
             }
             Text(subtitle)
                 .font(.c12(size: 9))
-                .foregroundStyle(isSelected ? BrandColors.goldSwiftUI.opacity(0.75) : BrandColors.dimSwiftUI)
+                .foregroundStyle(isSelected ? BrandColors.accentSwiftUI : BrandColors.dimSwiftUI)
                 .lineLimit(1)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 7).fill(isSelected ? EditorTheme.goldGhost : BrandColors.surface2SwiftUI))
-        .overlay(RoundedRectangle(cornerRadius: 7).stroke(isSelected ? BrandColors.goldSwiftUI : BrandColors.ruleSwiftUI,
+        .background(RoundedRectangle(cornerRadius: 7).fill(isSelected ? EditorTheme.selectedGhost : BrandColors.surface2SwiftUI))
+        .overlay(RoundedRectangle(cornerRadius: 7).stroke(isSelected ? BrandColors.accentSwiftUI : BrandColors.ruleSwiftUI,
                                                           lineWidth: isSelected ? 1.2 : 1))
         .contentShape(Rectangle())
     }
@@ -1028,9 +1030,9 @@ struct AgentConfigRecipeEditor: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Text(isSelected ? "✓" : "").font(.c12(size: 10))
-                    .foregroundStyle(BrandColors.goldSwiftUI).frame(width: 14)
+                    .foregroundStyle(BrandColors.accentSwiftUI).frame(width: 14)
                 Text(label).font(.c12(size: 12))
-                    .foregroundStyle(isSelected ? BrandColors.goldSwiftUI : BrandColors.whiteSwiftUI)
+                    .foregroundStyle(isSelected ? BrandColors.accentSwiftUI : BrandColors.whiteSwiftUI)
                     .lineLimit(1)
                 if let note {
                     Text(note).font(.c12(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
@@ -1042,7 +1044,7 @@ struct AgentConfigRecipeEditor: View {
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(isSelected ? EditorTheme.goldFaint : Color.clear)
+            .background(isSelected ? EditorTheme.selectedFaint : Color.clear)
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(Rectangle())
         }
@@ -1138,7 +1140,7 @@ struct AgentConfigRecipeEditor: View {
     private func resolvedHarnessRow(_ key: String) -> some View {
         HStack(spacing: 8) {
             Text(Self.harnessDisplayName(key)).font(.c12(size: 12, weight: .medium))
-                .foregroundStyle(BrandColors.goldSwiftUI)
+                .foregroundStyle(BrandColors.accentSwiftUI)
             Text(String(localized: "agentConfigEditor.harness.onlyOne",
                         defaultValue: "the only harness that serves this model"))
                 .font(.c12(size: 9.5)).foregroundStyle(BrandColors.dimSwiftUI)
@@ -1146,8 +1148,8 @@ struct AgentConfigRecipeEditor: View {
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 7).fill(EditorTheme.goldGhost))
-        .overlay(RoundedRectangle(cornerRadius: 7).stroke(BrandColors.goldSwiftUI, lineWidth: 1.2))
+        .background(RoundedRectangle(cornerRadius: 7).fill(EditorTheme.selectedGhost))
+        .overlay(RoundedRectangle(cornerRadius: 7).stroke(BrandColors.accentSwiftUI, lineWidth: 1.2))
     }
 
     private func harnessCard(_ key: String, isDefault: Bool) -> some View {
@@ -1166,13 +1168,13 @@ struct AgentConfigRecipeEditor: View {
                      ? String(localized: "agentConfigEditor.harness.default", defaultValue: "default for this model")
                      : String(localized: "agentConfigEditor.harness.alternate", defaultValue: "also serves it"))
                     .font(.c12(size: 9))
-                    .foregroundStyle(isSel ? BrandColors.goldSwiftUI.opacity(0.75) : BrandColors.dimSwiftUI)
+                    .foregroundStyle(isSel ? BrandColors.accentSwiftUI : BrandColors.dimSwiftUI)
                     .lineLimit(1)
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 7).fill(isSel ? EditorTheme.goldGhost : BrandColors.surface2SwiftUI))
-            .overlay(RoundedRectangle(cornerRadius: 7).stroke(isSel ? BrandColors.goldSwiftUI : BrandColors.ruleSwiftUI, lineWidth: isSel ? 1.2 : 1))
+            .background(RoundedRectangle(cornerRadius: 7).fill(isSel ? EditorTheme.selectedGhost : BrandColors.surface2SwiftUI))
+            .overlay(RoundedRectangle(cornerRadius: 7).stroke(isSel ? BrandColors.accentSwiftUI : BrandColors.ruleSwiftUI, lineWidth: isSel ? 1.2 : 1))
             .overlay(alignment: .topTrailing) {
                 if !isInstalled {
                     Text(String(localized: "agentConfigEditor.notInstalled", defaultValue: "NOT INSTALLED"))
@@ -1223,9 +1225,9 @@ struct AgentConfigRecipeEditor: View {
                         draft.config.systemPrompt = SystemPromptSetting(mode: m, text: text)
                     } label: {
                         Text(Self.systemPromptModeLabel(m)).font(.c12(size: 11))
-                            .foregroundStyle(mode == m ? BrandColors.goldSwiftUI : BrandColors.whiteSwiftUI.opacity(0.65))
+                            .foregroundStyle(mode == m ? BrandColors.accentSwiftUI : BrandColors.whiteSwiftUI.opacity(0.65))
                             .padding(.horizontal, 13).padding(.vertical, 4)
-                            .background(mode == m ? EditorTheme.goldGhost : BrandColors.surface2SwiftUI)
+                            .background(mode == m ? EditorTheme.selectedGhost : BrandColors.surface2SwiftUI)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -1337,10 +1339,10 @@ struct AgentConfigRecipeEditor: View {
     private func chip(label: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label).font(.c12(size: 11))
-                .foregroundStyle(selected ? BrandColors.goldSwiftUI : BrandColors.whiteSwiftUI.opacity(0.75))
+                .foregroundStyle(selected ? BrandColors.accentSwiftUI : BrandColors.whiteSwiftUI.opacity(0.75))
                 .padding(.horizontal, 11).padding(.vertical, 4)
-                .background(RoundedRectangle(cornerRadius: 5).fill(selected ? EditorTheme.goldGhost : BrandColors.surface2SwiftUI))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? BrandColors.goldSwiftUI : BrandColors.ruleSwiftUI, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 5).fill(selected ? EditorTheme.selectedGhost : BrandColors.surface2SwiftUI))
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? BrandColors.accentSwiftUI : BrandColors.ruleSwiftUI, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
