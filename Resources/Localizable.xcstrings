@@ -146,18 +146,6 @@
         "ru": { "stringUnit": { "state": "translated", "value": "База" } }
       }
     },
-    "sidebar.graph.legend.done": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Done" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "完了" } },
-        "uk": { "stringUnit": { "state": "translated", "value": "Готово" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "완료" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "完成" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "完成" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Готово" } }
-      }
-    },
     "sidebar.graph.empty": {
       "extractionState": "manual",
       "localizations": {

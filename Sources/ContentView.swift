@@ -8853,7 +8853,7 @@ struct WorkspaceSidebar: View {
                 // it and dissolve in its scrim instead of hard-clipping at a
                 // structural boundary.
                 SidebarFooter(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback,
-                              columns: tileColumns)
+                              columns: tileColumns, graphShown: graphShown)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
                         // Solid blur under the controls, fading out over the
@@ -10241,12 +10241,16 @@ private struct SidebarFooter: View {
     let onSendFeedback: () -> Void
     /// Sidebar tile columns; the flagged-agent button takes one column.
     let columns: Int
+    /// Whether the sidebar shows the graph, whose colour legend sits here.
+    let graphShown: Bool
 
     var body: some View {
 #if DEBUG
-        SidebarDevFooter(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns)
+        SidebarDevFooter(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns,
+                         graphShown: graphShown)
 #else
-        SidebarFooterButtons(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns)
+        SidebarFooterButtons(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns,
+                             graphShown: graphShown)
             .padding(.horizontal, WorkspacePaneSpacing.gap)
             .padding(.top, 4)
             .padding(.bottom, 6)
@@ -10258,6 +10262,7 @@ private struct SidebarFooterButtons: View {
     @ObservedObject var updateViewModel: UpdateViewModel
     let onSendFeedback: () -> Void
     let columns: Int
+    let graphShown: Bool
     @AppStorage("titlebarControlsStyle") private var controlsStyleRaw = TitlebarControlsStyle.classic.rawValue
 
     private var controlStyle: TitlebarControlsStyleConfig {
@@ -10267,10 +10272,16 @@ private struct SidebarFooterButtons: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             SidebarFlaggedAgentCluster(columns: columns)
-            HStack(spacing: 4) {
+            HStack(alignment: .bottom, spacing: 4) {
                 SidebarHelpMenuButton(onSendFeedback: onSendFeedback, controlStyle: controlStyle)
                 SidebarNotificationsButton(controlStyle: controlStyle)
                 UpdatePill(model: updateViewModel)
+                if graphShown {
+                    Spacer(minLength: 4)
+                    // In a tight row the update indicator truncates first.
+                    SidebarGraphLegend(height: controlStyle.buttonSize)
+                        .layoutPriority(1)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -11478,12 +11489,14 @@ private struct SidebarDevFooter: View {
     @ObservedObject var updateViewModel: UpdateViewModel
     let onSendFeedback: () -> Void
     let columns: Int
+    let graphShown: Bool
     @AppStorage(DevBuildBannerDebugSettings.sidebarBannerVisibleKey)
     private var showSidebarDevBuildBanner = DevBuildBannerDebugSettings.defaultShowSidebarBanner
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SidebarFooterButtons(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns)
+            SidebarFooterButtons(updateViewModel: updateViewModel, onSendFeedback: onSendFeedback, columns: columns,
+                                 graphShown: graphShown)
             if showSidebarDevBuildBanner {
                 Text(String(localized: "debug.devBuildBanner.title", defaultValue: "THIS IS A DEV BUILD"))
                     .font(.c12(size: 11, weight: .semibold))

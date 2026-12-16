@@ -138,8 +138,6 @@ struct SidebarGraphPayload: Encodable, Equatable {
     /// page fits the graph when it changes.
     let recenter: Int
     let emptyText: String
-    /// The words of the node colour legend, by its keys (graph.js).
-    let legend: [String: String]
     let items: [Item]
 
     @MainActor
@@ -171,10 +169,10 @@ struct SidebarGraphPayload: Encodable, Equatable {
         }
         let dark = colorScheme == .dark
         let theme = Theme(
-            // c12: Everforest Dark Soft tones (fg, grey2, bg5, bg2).
+            // c12: Everforest Dark Soft tones (fg, grey2, bg3, bg2).
             ink: dark ? "#D3C6AA" : "#1F1F1F",
             muted: dark ? "#9DA9A0" : "#6E6E6E",
-            edge: dark ? "#5D6B66" : "#C4C4C4",
+            edge: dark ? "#4D5960" : "#C4C4C4",
             accent: PanelFocusBorder.color(workspace: manager.selectedWorkspace, focused: true).hexString(),
             surface: dark ? "#434F55" : "#FFFFFF",
             waiting: dark ? BrandColors.accentHex : BrandColors.accentLightHex,
@@ -186,15 +184,6 @@ struct SidebarGraphPayload: Encodable, Equatable {
             selectedId: manager.selectedWorkspaceId?.uuidString,
             recenter: recenter,
             emptyText: String(localized: "sidebar.graph.empty", defaultValue: "No workspaces"),
-            legend: [
-                "focused": String(localized: "sidebar.graph.legend.focused", defaultValue: "Focused"),
-                "waiting": String(localized: "sidebar.graph.legend.waiting", defaultValue: "Waiting"),
-                "remote": String(localized: "sidebar.graph.legend.remote", defaultValue: "Remote"),
-                "browser": String(localized: "sidebar.graph.legend.browser", defaultValue: "Browser"),
-                "ci": String(localized: "sidebar.graph.legend.ci", defaultValue: "CI"),
-                "database": String(localized: "sidebar.graph.legend.database", defaultValue: "Database"),
-                "done": String(localized: "sidebar.graph.legend.done", defaultValue: "Done"),
-            ],
             items: items
         )
     }
@@ -370,6 +359,73 @@ struct SidebarGraphView: View {
             onFocusSurface(workspaceId, surfaceId)
         default: break
         }
+    }
+}
+
+/// What the graph's node colours mean: two rows of three at the right end of
+/// the sidebar footer, as tall as the Help and bell buttons beside it. It is
+/// native because the footer covers the bottom of the sidebar, where the page
+/// can't draw. The colours are graph.js's `COLORS`.
+struct SidebarGraphLegend: View {
+    let height: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+
+    private struct Entry: Identifiable {
+        let id: String
+        let word: String
+        let color: Color
+    }
+
+    private var rows: [[Entry]] {
+        func color(_ hex: String) -> Color { Color(nsColor: NSColor(hex: hex) ?? .labelColor) }
+        return [
+            [
+                Entry(id: "focused", word: String(localized: "sidebar.graph.legend.focused", defaultValue: "Focused"), color: cmuxAccentColor()),
+                Entry(id: "remote", word: String(localized: "sidebar.graph.legend.remote", defaultValue: "Remote"), color: color("#D699B6")),
+                Entry(id: "browser", word: String(localized: "sidebar.graph.legend.browser", defaultValue: "Browser"), color: color("#7FBBB3")),
+            ],
+            [
+                Entry(id: "waiting", word: String(localized: "sidebar.graph.legend.waiting", defaultValue: "Waiting"), color: cmuxAccentColor()),
+                Entry(id: "ci", word: String(localized: "sidebar.graph.legend.ci", defaultValue: "CI"), color: color("#E69875")),
+                Entry(id: "database", word: String(localized: "sidebar.graph.legend.database", defaultValue: "Database"), color: color(BrandColors.goldHex)),
+            ],
+        ]
+    }
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
+            ForEach(rows.indices, id: \.self) { row in
+                GridRow {
+                    ForEach(rows[row]) { entry in
+                        HStack(spacing: 5) {
+                            dot(entry)
+                            Text(verbatim: entry.word)
+                                .font(.c12(size: 10))
+                                .foregroundStyle(colorScheme == .dark ? BrandColors.whiteSwiftUI : Color.primary)
+                                .lineLimit(1)
+                        }
+                        .frame(height: height / 2)
+                    }
+                }
+            }
+        }
+        .fixedSize()
+        // The icons stop short of their buttons' bottom edge; this puts the
+        // lower row's baseline level with them.
+        .offset(y: -4)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("SidebarGraphLegend")
+    }
+
+    /// Waiting shares the focus colour and pulses in the graph; here it is
+    /// the faint half of that pulse, ringed, so nothing animates all the time.
+    private func dot(_ entry: Entry) -> some View {
+        let waiting = entry.id == "waiting"
+        return Circle()
+            .fill(entry.color.opacity(waiting ? 0.3 : 1))
+            .overlay { if waiting { Circle().strokeBorder(entry.color, lineWidth: 1) } }
+            .frame(width: 7, height: 7)
     }
 }
 

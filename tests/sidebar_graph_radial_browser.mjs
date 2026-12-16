@@ -150,17 +150,11 @@ try {
   await render([group([{ ...ws('lander', [pane('lander-plan')]), ci: 'running' }])]);
   assert.equal((await datum('lander/ci')).parent, 'agora');
 
-  // The legend names the colours; waiting and done join it while they show.
-  const key = () => page.locator('#legend div').evaluateAll(rows => rows.map(r => r.textContent));
-  assert.deepEqual(await key(), ['Focused', 'Remote', 'Browser', 'CI', 'Database']);
-  await render([ws('asks', [{ id: 'asks-pane', surfaces: [{ id: 'asks-tab', title: 'Agent', type: 'terminal', waiting: true }] }]),
-    ws('over', [{ id: 'over-pane', surfaces: [{ id: 'over-tab', title: 'PLAN.md', type: 'markdown', completedThreadPlan: true }] }])]);
-  assert.deepEqual(await key(), ['Focused', 'Waiting', 'Remote', 'Browser', 'CI', 'Database', 'Done']);
-  const corner = await page.locator('#legend').boundingBox();
-  assert.deepEqual([corner.x + corner.width, corner.y + corner.height], [354, 894]);
-  await render([]);
-  assert.ok(await page.locator('#legend').isHidden());
-  checks.push('thread CI nodes and the colour legend');
+  // Edges are one quiet colour, whatever the colour of the node they leave.
+  const edges = await page.locator('g.links line').evaluateAll(lines => lines.map(line => line.getAttribute('stroke')));
+  assert.ok(edges.length);
+  assert.deepEqual([...new Set(edges)], ['#4d5960']);
+  checks.push('thread CI nodes; edges in one colour');
   checks.push('Builds are purple in a dedicated pane and as a tab.');
   const browserTab = { id: 'qa', type: 'terminal', title: 'renamed', agoraObserver: observer('browser') };
   const qaPane = { ...participant, surfaces: [...participant.surfaces, browserTab] };

@@ -38,47 +38,6 @@ html, body {
   display: none;
 }
 
-/* The key to the node colours. The graph shows faintly under it, and drags,
-   clicks and zooming go through to the graph. */
-#legend {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  display: grid;
-  gap: 3px;
-  padding: 5px 7px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--legend-surface, transparent) 75%, transparent);
-  font-family: var(--terminal-font, "Ioskeley Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
-  line-height: 1.2;
-  pointer-events: none;
-}
-
-#legend[hidden] {
-  display: none;
-}
-
-#legend div {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#legend i {
-  flex: none;
-  width: 0.65em;
-  height: 0.65em;
-  border-radius: 50%;
-}
-
-@keyframes legend-pulse {
-  50% { opacity: 0.4; }
-}
-
-#legend [data-key="waiting"] i {
-  animation: legend-pulse 1.6s ease-in-out infinite;
-}
-
 svg.graph {
   display: block;
   cursor: grab;
@@ -113,9 +72,6 @@ svg.graph:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #legend [data-key="waiting"] i {
-    animation: none;
-  }
   .node .dot.waiting {
     animation: none;
     stroke-dasharray: 2 2;

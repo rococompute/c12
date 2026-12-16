@@ -28,6 +28,7 @@
   // radial length instead of pulling all branches into an equivalent tangle.
   var CHARGE = { group: -260, workspace: -140, pane: -90, surface: -40, database: -140, table: -60, ci: -60 };
   // What a node is, where that isn't its place in the hierarchy (Everforest).
+  // The sidebar footer's legend repeats these (SidebarGraphLegend in SidebarGraphView.swift).
   var COLORS = { remote: "#D699B6", browser: "#7FBBB3", ci: "#E69875", database: "#DBBC7F" };
   var ROOT_RADIUS = 8;
   var RADIUS_STEP = 2;
@@ -39,8 +40,7 @@
   }
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var legend = document.getElementById("legend");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#a7c080", surface: "#1e1e1e", done: "#dbbc7f", waiting: "#a7c080", fontSize: 12, fontFamilies: [] };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#4d5960", accent: "#a7c080", surface: "#1e1e1e", done: "#dbbc7f", waiting: "#a7c080", fontSize: 12, fontFamilies: [] };
   // Labels use the terminal's font. Ghostty's default, JetBrains Mono, is
   // bundled (vendor/fonts.css); start loading it before the first fit
   // measures label widths.
@@ -157,39 +157,6 @@
     if (font === labelFont) return;
     labelFont = font;
     document.documentElement.style.setProperty("--terminal-font", font);
-  }
-
-  // The key to the node colours, in the bottom right corner. The first five
-  // always show. Waiting and done share a colour with another entry (waiting
-  // pulses), so they show only while the graph has one. payload.legend has
-  // the words, in the app's language.
-  function drawLegend(nodes, words) {
-    words = words || {};
-    var entries = [
-      { key: "focused", word: "Focused", color: theme.accent },
-      { key: "waiting", word: "Waiting", color: theme.waiting, hidden: !nodes.some(function (n) { return n.waiting; }) },
-      { key: "remote", word: "Remote", color: COLORS.remote },
-      { key: "browser", word: "Browser", color: COLORS.browser },
-      { key: "ci", word: "CI", color: COLORS.ci },
-      { key: "database", word: "Database", color: COLORS.database },
-      { key: "done", word: "Done", color: theme.done, hidden: !nodes.some(function (n) { return n.completedThreadPlan; }) },
-    ].filter(function (e) { return !e.hidden; });
-    legend.hidden = !nodes.length;
-    legend.style.color = theme.ink;
-    legend.style.fontSize = Math.max(9, labelFontSize() * 0.8) + "px";
-    legend.style.setProperty("--legend-surface", theme.surface);
-    d3.select(legend).selectAll("div").data(entries, function (e) { return e.key; })
-      .join(function (enter) {
-        var row = enter.append("div").attr("data-key", function (e) { return e.key; });
-        row.append("i");
-        row.append("span");
-        return row;
-      })
-      .order()
-      .each(function (e) {
-        this.firstChild.style.background = e.color;
-        this.lastChild.textContent = words[e.key] || e.word;
-      });
   }
 
   function updateLabelSizes(scale) {
@@ -435,7 +402,6 @@
 
     var graph = items.length ? model(payload, theme, d3, selectedResource) : { nodes: [], links: [] };
     if (selectedResource && !graph.nodes.some(function (n) { return n.id === selectedResource; })) selectedResource = null;
-    drawLegend(graph.nodes, payload.legend);
     c12RadialLayout(graph.nodes, nodeClearance);
     var shown = graph.nodes.filter(function (n) { return positions.has(n.id); });
     var moves = shown.some(function (n) {
@@ -497,7 +463,7 @@
     linkSel = linkSel
       .data(graph.links, function (l) { return endId(l.source) + ">" + endId(l.target); })
       .join("line")
-      .attr("stroke", function (l) { return l.color || theme.edge; })
+      .attr("stroke", theme.edge)
       .attr("stroke-opacity", 1)
       .attr("stroke-width", function (l) { return l.width; });
 
