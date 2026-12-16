@@ -1157,13 +1157,13 @@ enum MessagesPageRenderer {
           <title>c11 messages</title>
           <style>
             \(C12Typeface.webFontFace)
-            :root { color-scheme: light dark; font: 11px/1.5 \(C12Typeface.webFontStack); font-synthesis: none; }
+            :root { color-scheme: light dark; font: 13px/1.5 \(C12Typeface.webFontStack); }
             input, select, button { font: inherit; }
             body { margin: 0; padding: 20px; background: Canvas; color: CanvasText; }
             main { max-width: 1100px; margin: 0 auto; }
             header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-            h1 { margin: 0; font-size: 22px; }
-            h2 { margin: 24px 0 8px; font-size: 16.5px; }
+            h1 { margin: 0; font-size: 24px; }
+            h2 { margin: 24px 0 8px; font-size: 17px; }
             .muted { color: color-mix(in srgb, CanvasText 62%, transparent); }
             .controls { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
             input, select { min-height: 32px; border: 1px solid GrayText; border-radius: 5px; padding: 4px 8px; background: Canvas; color: CanvasText; }
@@ -1172,9 +1172,9 @@ enum MessagesPageRenderer {
             .date-control input { min-width: 145px; }
             .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
             .card, article, details { border: 1px solid color-mix(in srgb, CanvasText 24%, transparent); border-radius: 6px; padding: 10px; }
-            .card strong { display: block; font-size: 22px; margin-bottom: 3px; }
+            .card strong { display: block; font-size: 20px; margin-bottom: 3px; }
             article { margin: 8px 0; }
-            article header { font-size: 11px; }
+            article header { font-size: 12px; }
             .route { font-weight: 600; }
             pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 0; font: inherit; }
             ul { margin: 8px 0 0; padding-left: 20px; }

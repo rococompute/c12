@@ -7183,16 +7183,16 @@ private class BrowserNavigationDelegate: NSObject, WKNavigationDelegate {
         <meta name="viewport" content="width=device-width">
         <style>
         \(C12Typeface.webFontFace)
-        body, button { font: 11px/1.5 \(C12Typeface.webFontStack); font-synthesis: none; }
+        body, button { font: 13px/1.5 \(C12Typeface.webFontStack); }
         body {
             display: flex; align-items: center; justify-content: center;
             min-height: 80vh; margin: 0; padding: 20px;
             background: #333c43; color: #d3c6aa;
         }
         .container { text-align: center; max-width: 420px; }
-        h1 { font-size: 16.5px; margin-bottom: 8px; }
+        h1 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
         p { color: #9da9a0; }
-        .url { color: #9da9a0; word-break: break-all; margin-top: 16px; }
+        .url { font-size: 12px; color: #9da9a0; word-break: break-all; margin-top: 16px; }
         button {
             margin-top: 20px; padding: 6px 20px;
             background: #434f55; color: #d3c6aa; border: 1px solid #7a8478;

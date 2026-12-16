@@ -323,7 +323,7 @@ struct GizmoChatView: View {
     let requestFocus: () -> Void
     @FocusState private var composing: Bool
 
-    private var chatFont: Font { .c12(size: 11) }
+    private var chatFont: Font { .c12(size: 13.5) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -383,12 +383,13 @@ private struct GizmoTranscript: NSViewRepresentable {
     // WebKit can't see the fonts the app registers. Give this local document
     // the same face the native composer uses.
     private static let fontScript: WKUserScript? = {
-        guard let font = NSFont(name: "DepartureMono-Regular", size: 11),
-              let url = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL,
-              let bytes = try? Data(contentsOf: url) else { return nil }
+        guard !C12Typeface.webFonts.isEmpty else { return nil }
+        let faces = C12Typeface.webFonts.map {
+            "new FontFace('Ioskeley Mono', 'url(data:font/woff2;base64,\($0.base64))', { weight: '\($0.weight)' })"
+        }.joined(separator: ",\n")
         let source = """
-        const face = new FontFace("Gizmo Departure Mono", "url(data:font/otf;base64,\(bytes.base64EncodedString()))");
-        window.gizmoFontReady = face.load().then(font => document.fonts.add(font)).catch(() => {});
+        window.gizmoFontReady = Promise.all([\(faces)]
+            .map(face => face.load().then(font => document.fonts.add(font)))).catch(() => {});
         """
         return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
     }()
@@ -528,7 +529,7 @@ struct GremlinPaneHost<Content: View>: View {
                 HStack {
                     Spacer()
                     Button(console ? "Transcript" : "Console") { console.toggle() }
-                        .font(.c12(size: 11))
+                        .font(.c12(size: 12))
                         .buttonStyle(.plain)
                 }.padding(.horizontal, 12).padding(.vertical, 6)
             }
@@ -562,7 +563,7 @@ private struct GremlinMarketTranscript: View {
             GizmoTranscript(panel: panel, participant: name, source: followsRPC ? "You" : thread ? "Assignment" : "Market")
             Divider()
             Text(followsRPC && !panel.status.isEmpty ? panel.status : status)
-                .font(.c12(size: 11))
+                .font(.c12(size: 13.5))
                 .foregroundStyle(.secondary).padding(12)
         }
         .task(id: visible) {

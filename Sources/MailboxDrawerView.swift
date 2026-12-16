@@ -79,7 +79,7 @@ struct MailboxCellView: View {
     private var received: Int { model.summary.received }
     /// Wide enough for the widest count text at this size in monospaced digits.
     private var slotWidth: CGFloat {
-        ceil(C12Typeface.textSize(fontSize) * 0.64 * CGFloat(MailboxPanelMail.countSlotCharacters)) + 6
+        ceil(fontSize * 0.62 * CGFloat(MailboxPanelMail.countSlotCharacters)) + 6
     }
 
     var body: some View {

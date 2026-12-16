@@ -1,6 +1,12 @@
-/* c12: Departure Mono (fonts/), the bundled terminal default. One weight:
-   font-synthesis stays off so labels are never faked bold. */
-@font-face { font-family: 'Departure Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/departure-mono-regular.otf) format('opentype'); }
+/* c12: Ioskeley Mono (fonts/), the bundled terminal default. */
+@font-face { font-family: 'Ioskeley Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ioskeley-mono-regular.woff2) format('woff2'); }
+@font-face { font-family: 'Ioskeley Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ioskeley-mono-medium.woff2) format('woff2'); }
+@font-face { font-family: 'Ioskeley Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/ioskeley-mono-bold.woff2) format('woff2'); }
+/* The terminals' name for it (Resources/ghostty/c11-default.conf), which the
+   page puts first in --terminal-font. */
+@font-face { font-family: 'Ioskeley Mono Term'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ioskeley-mono-regular.woff2) format('woff2'); }
+@font-face { font-family: 'Ioskeley Mono Term'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ioskeley-mono-medium.woff2) format('woff2'); }
+@font-face { font-family: 'Ioskeley Mono Term'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/ioskeley-mono-bold.woff2) format('woff2'); }
 
 html, body {
   margin: 0;
@@ -9,8 +15,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font: 11px "Departure Mono", "JetBrains Mono Variable", ui-monospace, monospace;
-  font-synthesis: none;
+  font: 12px "Ioskeley Mono", "JetBrains Mono Variable", ui-monospace, monospace;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -53,7 +58,7 @@ svg.graph:active {
 /* The terminal's font: the page sets the user's Ghostty font-family first
    (theme.fontFamilies); otherwise Ghostty's default, JetBrains Mono. */
 .node text {
-  font-family: var(--terminal-font, "Departure Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
+  font-family: var(--terminal-font, "Ioskeley Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace);
   pointer-events: none;
 }
 

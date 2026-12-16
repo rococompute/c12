@@ -2588,7 +2588,7 @@ struct ContentView: View {
                 }
                 .frame(minWidth: CGFloat(SessionPersistencePolicy.minimumWindowWidth), minHeight: CGFloat(SessionPersistencePolicy.minimumWindowHeight))
                 .background(Color.clear)
-                // c12: Departure Mono for any text without an explicit font.
+                // c12: Ioskeley Mono for any text without an explicit font.
                 .font(.c12(.body))
         )
 
@@ -10998,12 +10998,9 @@ private struct SidebarNotificationsButton: View {
                         Text(verbatim: "\(min(notificationStore.unreadCount, 99))")
                             .font(.c12(size: 7, weight: .semibold))
                             .foregroundColor(BrandColors.accentInkSwiftUI)
-                            .fixedSize()
-                            .padding(.horizontal, 2)
-                            .frame(minWidth: 11)
-                            .frame(height: 11)
-                            .background(Capsule().fill(cmuxAccentColor()))
-                            .offset(x: 3, y: 0)
+                            .frame(minWidth: 11, minHeight: 11)
+                            .background(Circle().fill(cmuxAccentColor()))
+                            .offset(x: 2, y: 1)
                     }
                 }
         }

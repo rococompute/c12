@@ -24,6 +24,3 @@ cursor-color = #d3c6aa
 cursor-text = #333c43
 selection-background = #5c3f4f
 selection-foreground = #d3c6aa
-# Departure Mono has no bold: bold text in the default colour brightens
-# instead (Everforest Light Soft bg0).
-bold-color = #f3ead3
