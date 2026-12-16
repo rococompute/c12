@@ -426,7 +426,7 @@ private struct LaunchResumePickerRow: View {
         Button(action: onToggle) {
             HStack(alignment: .top, spacing: 10) {
                 Image(c12Symbol: isSelected ? "checkmark.square.fill" : "square")
-                    .font(.c12(size: 15))
+                    .font(.c12Symbol(size: 15))
                     .foregroundColor(isSelected ? .accentColor : .secondary)
                     .frame(width: 18, alignment: .center)
                     .padding(.top, 1)

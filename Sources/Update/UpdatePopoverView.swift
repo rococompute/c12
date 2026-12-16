@@ -189,12 +189,12 @@ fileprivate struct UpdateAvailableView: View {
                 Link(destination: notes.url) {
                     HStack {
                         Image(c12Symbol: "doc.text")
-                            .font(.c12(size: 11))
+                            .font(.c12Symbol(size: 11))
                         Text(notes.label)
                             .font(.c12(size: 11, weight: .medium))
                         Spacer()
                         Image(c12Symbol: "arrow.up.right")
-                            .font(.c12(size: 10))
+                            .font(.c12Symbol(size: 10))
                     }
                     .foregroundColor(.primary)
                     .padding(12)
@@ -358,7 +358,7 @@ fileprivate struct UpdateErrorView: View {
                 HStack(spacing: 8) {
                     Image(c12Symbol: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
-                        .font(.c12(size: 13))
+                        .font(.c12Symbol(size: 13))
                     Text(title)
                         .font(.c12(size: 13, weight: .semibold))
                 }

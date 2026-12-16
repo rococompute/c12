@@ -547,7 +547,7 @@ struct EmptyPanelView: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(c12Symbol: "terminal.fill")
-                .font(.c12(size: 48))
+                .font(.c12Symbol(size: 48))
                 .foregroundStyle(.tertiary)
 
             Text(String(localized: "workspace.emptyPane.title", defaultValue: "Empty Area"))

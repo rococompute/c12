@@ -92,7 +92,7 @@ struct MarkdownPanelView: View {
     private var fileUnavailableView: some View {
         VStack(spacing: 12) {
             Image(c12Symbol: "doc.questionmark")
-                .font(.c12(size: 40))
+                .font(.c12Symbol(size: 40))
                 .foregroundColor(.secondary)
             Text(String(localized: "markdown.fileUnavailable.title", defaultValue: "File unavailable"))
                 .font(.c12(.headline))
@@ -127,7 +127,7 @@ struct MarkdownPanelView: View {
             Spacer(minLength: 0)
 
             Image(c12Symbol: "doc.richtext")
-                .font(.c12(size: 44, weight: .light))
+                .font(.c12Symbol(size: 44, weight: .light))
                 .foregroundColor(.secondary)
 
             VStack(spacing: 6) {
@@ -410,7 +410,7 @@ private struct MarkdownReaderToolbar: View {
         Button { panel.toggleOutline() } label: {
             HStack(spacing: 6) {
                 Image(c12Symbol: "sidebar.left")
-                    .font(.c12(size: 13, weight: .medium))
+                    .font(.c12Symbol(size: 13, weight: .medium))
                 if showLabel {
                     Text(outlineOpen
                         ? String(localized: "markdown.reader.outline.hide", defaultValue: "Hide")
@@ -436,7 +436,7 @@ private struct MarkdownReaderToolbar: View {
         HStack(spacing: 3) {
             Button { Task { _ = await panel.navigateBack() } } label: {
                 Image(c12Symbol: "chevron.backward")
-                    .font(.c12(size: 12, weight: .medium))
+                    .font(.c12Symbol(size: 12, weight: .medium))
                     .frame(width: 22, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -447,7 +447,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { Task { _ = await panel.navigateForward() } } label: {
                 Image(c12Symbol: "chevron.forward")
-                    .font(.c12(size: 12, weight: .medium))
+                    .font(.c12Symbol(size: 12, weight: .medium))
                     .frame(width: 22, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -458,7 +458,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { panel.requestFind() } label: {
                 Image(c12Symbol: "magnifyingglass")
-                    .font(.c12(size: 13, weight: .medium))
+                    .font(.c12Symbol(size: 13, weight: .medium))
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -470,7 +470,7 @@ private struct MarkdownReaderToolbar: View {
                 renderer.call("setSourceMode", arguments: [!sourceMode])
             } label: {
                 Image(c12Symbol: "chevron.left.forwardslash.chevron.right")
-                    .font(.c12(size: 13, weight: .medium))
+                    .font(.c12Symbol(size: 13, weight: .medium))
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette, active: sourceMode))
@@ -514,7 +514,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { opensLinksInNewPanel.toggle() } label: {
                 Image(c12Symbol: opensLinksInNewPanel ? "rectangle.on.rectangle" : "arrow.turn.down.right")
-                    .font(.c12(size: 11, weight: .medium))
+                    .font(.c12Symbol(size: 11, weight: .medium))
                     .frame(width: 24, height: 22)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette, active: opensLinksInNewPanel))
@@ -533,7 +533,7 @@ private struct MarkdownReaderToolbar: View {
 
             Button { panel.openExternally() } label: {
                 Image(c12Symbol: "arrow.up.right.square")
-                    .font(.c12(size: 11, weight: .medium))
+                    .font(.c12Symbol(size: 11, weight: .medium))
                     .frame(width: 22, height: 22)
             }
             .buttonStyle(MarkdownOmnibarButtonStyle(palette: palette))
@@ -574,7 +574,7 @@ private struct MarkdownReaderToolbar: View {
             }
         } label: {
             Image(c12Symbol: themeIcon)
-                .font(.c12(size: 11, weight: .medium))
+                .font(.c12Symbol(size: 11, weight: .medium))
                 .frame(width: 22, height: 22)
                 .contentShape(Rectangle())
         }

@@ -28,7 +28,7 @@
 		</dict>
 	</array>
 	<key>ATSApplicationFontsPath</key>
-	<string>fonts/NordwandMono</string>
+	<string>fonts/DepartureMono</string>
 	<key>CFBundleName</key>
 	<string>c11</string>
 	<key>CFBundlePackageType</key>

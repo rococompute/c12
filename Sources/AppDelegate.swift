@@ -15617,7 +15617,7 @@ enum MenuBarIconRenderer {
         paragraph.alignment = .center
         let fontSize: CGFloat = text.count > 1 ? config.multiDigitFontSize : config.singleDigitFontSize
         let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.c12(ofSize: fontSize, weight: .bold),
+            .font: NSFont.c12(exactSize: fontSize, weight: .bold),
             .foregroundColor: NSColor.systemBlue,
             .paragraphStyle: paragraph,
         ]

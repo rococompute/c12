@@ -916,7 +916,7 @@ struct BrowserPanelView: View {
                 panel.goBack()
             }) {
                 Image(c12Symbol: "chevron.left")
-                    .font(.c12(size: 12, weight: .medium))
+                    .font(.c12Symbol(size: 12, weight: .medium))
                     .frame(width: addressBarButtonHitSize, height: addressBarButtonHitSize, alignment: .center)
                     .contentShape(Rectangle())
             }
@@ -932,7 +932,7 @@ struct BrowserPanelView: View {
                 panel.goForward()
             }) {
                 Image(c12Symbol: "chevron.right")
-                    .font(.c12(size: 12, weight: .medium))
+                    .font(.c12Symbol(size: 12, weight: .medium))
                     .frame(width: addressBarButtonHitSize, height: addressBarButtonHitSize, alignment: .center)
                     .contentShape(Rectangle())
             }
@@ -955,7 +955,7 @@ struct BrowserPanelView: View {
                 }
             }) {
                 Image(c12Symbol: panel.isLoading ? "xmark" : "arrow.clockwise")
-                    .font(.c12(size: 12, weight: .medium))
+                    .font(.c12Symbol(size: 12, weight: .medium))
                     .frame(width: addressBarButtonHitSize, height: addressBarButtonHitSize, alignment: .center)
                     .contentShape(Rectangle())
             }
@@ -983,7 +983,7 @@ struct BrowserPanelView: View {
             Image(c12Symbol: devToolsIconOption.rawValue)
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
-                .font(.c12(size: devToolsButtonIconSize, weight: .medium))
+                .font(.c12Symbol(size: devToolsButtonIconSize, weight: .medium))
                 .foregroundStyle(devToolsColorOption.color)
                 .frame(width: addressBarButtonSize, height: addressBarButtonSize, alignment: .center)
         }
@@ -1000,7 +1000,7 @@ struct BrowserPanelView: View {
             Image(c12Symbol: "person.crop.circle")
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
-                .font(.c12(size: devToolsButtonIconSize, weight: .medium))
+                .font(.c12Symbol(size: devToolsButtonIconSize, weight: .medium))
                 .foregroundStyle(devToolsColorOption.color)
                 .frame(width: addressBarButtonSize, height: addressBarButtonSize, alignment: .center)
         }
@@ -1036,7 +1036,7 @@ struct BrowserPanelView: View {
             Image(c12Symbol: "arrow.up.right.square")
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
-                .font(.c12(size: devToolsButtonIconSize, weight: .medium))
+                .font(.c12Symbol(size: devToolsButtonIconSize, weight: .medium))
                 .foregroundStyle(devToolsColorOption.color)
                 .frame(width: addressBarButtonSize, height: addressBarButtonSize, alignment: .center)
         }
@@ -1056,7 +1056,7 @@ struct BrowserPanelView: View {
             Image(c12Symbol: browserThemeMode.iconName)
                 .symbolRenderingMode(.monochrome)
                 .cmuxFlatSymbolColorRendering()
-                .font(.c12(size: devToolsButtonIconSize, weight: .medium))
+                .font(.c12Symbol(size: devToolsButtonIconSize, weight: .medium))
                 .foregroundStyle(browserThemeModeIconColor)
                 .frame(width: addressBarButtonSize, height: addressBarButtonSize, alignment: .center)
         }
@@ -1083,7 +1083,7 @@ struct BrowserPanelView: View {
         }) {
             HStack(spacing: 4) {
                 Image(c12Symbol: "square.and.arrow.down.on.square")
-                    .font(.c12(size: 10, weight: .medium))
+                    .font(.c12Symbol(size: 10, weight: .medium))
                 Text(String(localized: "browser.import.hint.toolbar", defaultValue: "Import"))
                     .font(.c12(size: 11, weight: .medium))
                     .lineLimit(1)
@@ -1113,7 +1113,7 @@ struct BrowserPanelView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(c12Symbol: profile.id == panel.profileID ? "checkmark" : "circle")
-                                .font(.c12(size: 10, weight: .semibold))
+                                .font(.c12Symbol(size: 10, weight: .semibold))
                                 .opacity(profile.id == panel.profileID ? 1.0 : 0.0)
                                 .frame(width: 12, alignment: .center)
                             Text(profile.displayName)
@@ -1176,7 +1176,7 @@ struct BrowserPanelView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(c12Symbol: mode == browserThemeMode ? "checkmark" : "circle")
-                            .font(.c12(size: 10, weight: .semibold))
+                            .font(.c12Symbol(size: 10, weight: .semibold))
                             .opacity(mode == browserThemeMode ? 1.0 : 0.0)
                             .frame(width: 12, alignment: .center)
                         Text(mode.displayName)
@@ -1209,7 +1209,7 @@ struct BrowserPanelView: View {
         return HStack(spacing: 4) {
             if showSecureBadge {
                 Image(c12Symbol: "lock.fill")
-                    .font(.c12(size: 10))
+                    .font(.c12Symbol(size: 10))
                     .foregroundColor(.secondary)
             }
 

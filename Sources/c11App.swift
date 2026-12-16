@@ -2426,7 +2426,7 @@ private struct DebugWindowControlsView: View {
                             Text("Preview")
                             Spacer()
                             Image(c12Symbol: selectedDevToolsIconOption.rawValue)
-                                .font(.c12(size: 12, weight: .medium))
+                                .font(.c12Symbol(size: 12, weight: .medium))
                                 .foregroundStyle(selectedDevToolsColorOption.color)
                         }
 
@@ -2704,7 +2704,7 @@ private struct BrowserProfilePopoverDebugView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Image(c12Symbol: "checkmark")
-                        .font(.c12(size: 10, weight: .semibold))
+                        .font(.c12Symbol(size: 10, weight: .semibold))
                         .frame(width: 12, alignment: .center)
                     Text(String(localized: "browser.profile.default", defaultValue: "Default"))
                         .font(.c12(size: 12))
@@ -5908,7 +5908,7 @@ struct SettingsView: View {
                             previewNotificationSound()
                         } label: {
                             Image(c12Symbol: "play.fill")
-                                .font(.c12(size: 9))
+                                .font(.c12Symbol(size: 9))
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -7019,7 +7019,7 @@ private struct SettingsSidebar: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(c12Symbol: page.iconName)
-                            .font(.c12(size: 14, weight: .medium))
+                            .font(.c12Symbol(size: 14, weight: .medium))
                             .frame(width: 20)
                         Text(page.title)
                             .font(.c12(size: 14, weight: selectedPage == page ? .semibold : .regular))
@@ -7104,7 +7104,7 @@ private struct ThemeWindowThumbnail: View {
                 VStack(spacing: 0) {
                     HStack {
                         Image(c12Symbol: "applelogo")
-                            .font(.c12(size: max(height * 0.08, 6)))
+                            .font(.c12Symbol(size: max(height * 0.08, 6)))
                             .foregroundColor(isDark ? .white : .black)
                             .opacity(0.8)
                         Spacer()

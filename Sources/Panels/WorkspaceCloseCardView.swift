@@ -48,7 +48,7 @@ struct WorkspaceCloseCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(c12Symbol: "exclamationmark.triangle.fill")
-                    .font(.c12(size: 18, weight: .bold))
+                    .font(.c12Symbol(size: 18, weight: .bold))
                     .foregroundStyle(Color.red)
                     .accessibilityHidden(true)
                 Text(content.title)

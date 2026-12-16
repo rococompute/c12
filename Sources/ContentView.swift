@@ -2588,7 +2588,7 @@ struct ContentView: View {
                 }
                 .frame(minWidth: CGFloat(SessionPersistencePolicy.minimumWindowWidth), minHeight: CGFloat(SessionPersistencePolicy.minimumWindowHeight))
                 .background(Color.clear)
-                // c12: Nordwand Mono for any text without an explicit font.
+                // c12: Departure Mono for any text without an explicit font.
                 .font(.c12(.body))
         )
 
@@ -10990,7 +10990,7 @@ private struct SidebarNotificationsButton: View {
         } label: {
             Image(c12Symbol: "bell")
                 .symbolRenderingMode(.monochrome)
-                .font(.c12(size: controlStyle.iconSize, weight: .semibold))
+                .font(.c12Symbol(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                 .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
                 .overlay(alignment: .topTrailing) {
@@ -10998,9 +10998,12 @@ private struct SidebarNotificationsButton: View {
                         Text(verbatim: "\(min(notificationStore.unreadCount, 99))")
                             .font(.c12(size: 7, weight: .semibold))
                             .foregroundColor(BrandColors.accentInkSwiftUI)
-                            .frame(minWidth: 11, minHeight: 11)
-                            .background(Circle().fill(cmuxAccentColor()))
-                            .offset(x: 2, y: 1)
+                            .fixedSize()
+                            .padding(.horizontal, 2)
+                            .frame(minWidth: 11)
+                            .frame(height: 11)
+                            .background(Capsule().fill(cmuxAccentColor()))
+                            .offset(x: 3, y: 0)
                     }
                 }
         }
@@ -11041,7 +11044,7 @@ private struct SidebarHelpMenuButton: View {
         } label: {
             Image(c12Symbol: "questionmark.circle")
                 .symbolRenderingMode(.monochrome)
-                .font(.c12(size: controlStyle.iconSize, weight: .semibold))
+                .font(.c12Symbol(size: controlStyle.iconSize, weight: .semibold))
                 .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                 .frame(width: controlStyle.buttonSize, height: controlStyle.buttonSize, alignment: .center)
         }
@@ -12783,7 +12786,7 @@ private struct WorkspaceRowView: View, Equatable {
 
                 if workspace.isPinned {
                     Image(c12Symbol: "diamond.fill")
-                        .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory + 1, weight: .semibold))
+                        .font(.c12Symbol(size: chromeTokens.sidebarWorkspaceAccessory + 1, weight: .semibold))
                         .foregroundColor(.secondary.opacity(0.7))
                 }
 
@@ -12812,7 +12815,7 @@ private struct WorkspaceRowView: View, Equatable {
                         workspaceManager.closeWorkspaceWithConfirmation(workspace)
                     }) {
                         Image(c12Symbol: "xmark")
-                            .font(.c12(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
+                            .font(.c12Symbol(size: chromeTokens.sidebarWorkspaceAccessory, weight: .medium))
                             .foregroundColor(activeSecondaryColor(0.7))
                     }
                     .buttonStyle(.plain)
@@ -12859,7 +12862,7 @@ private struct WorkspaceRowView: View, Equatable {
             if detailVisibility.showsLog, let latestLog = workspace.logEntries.last {
                 HStack(spacing: 4) {
                     Image(c12Symbol: logLevelIcon(latestLog.level))
-                        .font(.c12(size: chromeTokens.sidebarWorkspaceLogIcon))
+                        .font(.c12Symbol(size: chromeTokens.sidebarWorkspaceLogIcon))
                         .foregroundColor(logLevelColor(latestLog.level, isActive: usesInvertedActiveForeground))
                     Text(latestLog.message)
                         .font(.c12(size: chromeTokens.sidebarWorkspaceMetadata))
@@ -13652,7 +13655,7 @@ private struct WorkspaceRowView: View, Equatable {
                 PullRequestMergedIcon(color: color)
             case .closed:
                 Image(c12Symbol: "xmark.circle")
-                    .font(.c12(size: 7, weight: .regular))
+                    .font(.c12Symbol(size: 7, weight: .regular))
                     .foregroundColor(color)
                     .frame(width: Self.frameSize, height: Self.frameSize)
             }

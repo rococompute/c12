@@ -19,7 +19,7 @@ struct GhosttyConfig {
     /// reads it (each line adds a fallback; an empty value clears the list).
     /// Empty means Ghostty's built-in default, JetBrains Mono.
     var fontFamilies: [String] = []
-    var fontSize: CGFloat = 12
+    var fontSize: CGFloat = 11
     var theme: String?
     var workingDirectory: String?
     var scrollbackLimit: Int = 10000

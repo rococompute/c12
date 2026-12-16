@@ -1122,11 +1122,11 @@ function configureMermaid(mathLabels=false,ganttWidth) {
     // Document directives cannot override this allowlist. HTML labels are enabled only for diagrams using math.
     secure:['secure','securityLevel','startOnLoad','maxTextSize','maxEdges','flowchart','htmlLabels','theme','themeVariables'],
     maxTextSize:50000,maxEdges:500,htmlLabels:mathLabels,forceLegacyMathML:mathLabels,
-    fontFamily:'"JetBrains Mono Variable", monospace',flowchart:{htmlLabels:mathLabels,curve:'basis',padding:14,nodeSpacing:34,rankSpacing:46},
+    fontFamily:'"Departure Mono", "JetBrains Mono Variable", monospace',flowchart:{htmlLabels:mathLabels,curve:'basis',padding:14,nodeSpacing:34,rankSpacing:46},
     // Mermaid 12 derives oversized text from the Gantt width. Match its coordinate space to this panel.
     gantt:{useWidth:ganttWidth,leftPadding:150,rightPadding:75},
     sequence:{actorMargin:46,boxMargin:8,mirrorActors:false,messageFontSize:12,noteFontSize:12,actorFontSize:12},
-    themeVariables:{darkMode:t.scheme==='dark',background:c.bg,fontSize:'12.5px',primaryColor:c.node,primaryTextColor:c.text,primaryBorderColor:c.border,
+    themeVariables:{darkMode:t.scheme==='dark',background:c.bg,fontSize:'11px',primaryColor:c.node,primaryTextColor:c.text,primaryBorderColor:c.border,
       secondaryColor:c.cluster,tertiaryColor:c.cluster,lineColor:c.line,textColor:c.text,mainBkg:c.node,nodeBorder:c.border,nodeTextColor:c.text,
       clusterBkg:c.cluster,clusterBorder:c.clusterB,titleColor:c.text,edgeLabelBackground:c.bg,actorBkg:c.node,actorBorder:c.border,actorTextColor:c.text,actorLineColor:c.clusterB,
       signalColor:c.line,signalTextColor:c.text,labelBoxBkgColor:c.node,labelBoxBorderColor:c.border,labelTextColor:c.text,loopTextColor:c.text,

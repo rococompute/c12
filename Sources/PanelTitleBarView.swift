@@ -369,7 +369,7 @@ struct PanelTitleBarView: View {
             }
             Button(action: onToggleCollapsed) {
                 Image(c12Symbol: displaysCollapsed ? "chevron.right" : "chevron.down")
-                    .font(.c12(size: chromeTokens.surfaceTitleBarAccessory, weight: .semibold))
+                    .font(.c12Symbol(size: chromeTokens.surfaceTitleBarAccessory, weight: .semibold))
                     .foregroundColor(resolvedSecondaryForegroundColor)
                     .frame(width: 14, height: 14)
                     .contentShape(Rectangle())

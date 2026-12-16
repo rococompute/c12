@@ -83,7 +83,7 @@ private struct ConfirmCard: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isCritical {
                     Image(c12Symbol: "exclamationmark.triangle.fill")
-                        .font(.c12(size: 18, weight: .bold))
+                        .font(.c12Symbol(size: 18, weight: .bold))
                         .foregroundStyle(Color.red)
                         .accessibilityHidden(true)
                 }

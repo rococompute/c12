@@ -425,7 +425,7 @@ struct CreateWorkspaceSheet: View {
             if pins.isEmpty {
                 HStack(spacing: 6) {
                     Image(c12Symbol: "star")
-                        .font(.c12(size: 11))
+                        .font(.c12Symbol(size: 11))
                     Text(String(
                         localized: "createWorkspace.pins.empty",
                         defaultValue: "Star a recent directory to pin it here"
@@ -551,7 +551,7 @@ struct CreateWorkspaceSheet: View {
                         .font(.c12(size: 11))
                     Spacer(minLength: 0)
                     Image(c12Symbol: "chevron.down")
-                        .font(.c12(size: 9, weight: .semibold))
+                        .font(.c12Symbol(size: 9, weight: .semibold))
                 }
                 .padding(.horizontal, 8)
                 .frame(width: 112, height: 26)
@@ -705,7 +705,7 @@ struct CreateWorkspaceSheet: View {
                         style: StrokeStyle(lineWidth: 1, dash: [3, 2])
                     )
                 Image(c12Symbol: "plus")
-                    .font(.c12(size: 16, weight: .semibold))
+                    .font(.c12Symbol(size: 16, weight: .semibold))
                     .foregroundStyle(WorkspaceChromePalette.text.opacity(0.45))
             }
             .frame(width: 38, height: 38)
@@ -1100,7 +1100,7 @@ struct CreateWorkspaceSheet: View {
             HStack(spacing: 12) {
                 HStack(spacing: 5) {
                     Image(c12Symbol: "cursorarrow.click.2")
-                        .font(.c12(size: 11, weight: .semibold))
+                        .font(.c12Symbol(size: 11, weight: .semibold))
                     Text(String(
                         localized: "createWorkspace.layouts.doubleClickHint",
                         defaultValue: "Double-click a layout to create instantly"

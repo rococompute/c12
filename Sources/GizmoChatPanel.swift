@@ -323,9 +323,7 @@ struct GizmoChatView: View {
     let requestFocus: () -> Void
     @FocusState private var composing: Bool
 
-    private var chatFont: Font {
-        NSFont(name: "DepartureMono-Regular", size: 13.5).map { Font($0) } ?? .system(.body, design: .monospaced)
-    }
+    private var chatFont: Font { .c12(size: 11) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -382,10 +380,10 @@ private struct GizmoTranscript: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    // WebKit can hide user-installed fonts from CSS font matching. Give only this
-    // local document the same installed face that the native composer resolved.
+    // WebKit can't see the fonts the app registers. Give this local document
+    // the same face the native composer uses.
     private static let fontScript: WKUserScript? = {
-        guard let font = NSFont(name: "DepartureMono-Regular", size: 13.5),
+        guard let font = NSFont(name: "DepartureMono-Regular", size: 11),
               let url = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL,
               let bytes = try? Data(contentsOf: url) else { return nil }
         let source = """
@@ -530,7 +528,7 @@ struct GremlinPaneHost<Content: View>: View {
                 HStack {
                     Spacer()
                     Button(console ? "Transcript" : "Console") { console.toggle() }
-                        .font(.custom("DepartureMono-Regular", fixedSize: 12))
+                        .font(.c12(size: 11))
                         .buttonStyle(.plain)
                 }.padding(.horizontal, 12).padding(.vertical, 6)
             }
@@ -564,7 +562,7 @@ private struct GremlinMarketTranscript: View {
             GizmoTranscript(panel: panel, participant: name, source: followsRPC ? "You" : thread ? "Assignment" : "Market")
             Divider()
             Text(followsRPC && !panel.status.isEmpty ? panel.status : status)
-                .font(.custom("DepartureMono-Regular", fixedSize: 13.5))
+                .font(.c12(size: 11))
                 .foregroundStyle(.secondary).padding(12)
         }
         .task(id: visible) {

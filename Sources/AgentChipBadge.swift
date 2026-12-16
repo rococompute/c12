@@ -50,7 +50,7 @@ struct AgentChipBadge: View {
                 .foregroundColor(foreground)
         } else {
             Image(c12Symbol: sfFallback)
-                .font(.c12(size: chromeTokens.sidebarWorkspaceDetail * 1.2, weight: .medium))
+                .font(.c12Symbol(size: chromeTokens.sidebarWorkspaceDetail * 1.2, weight: .medium))
                 .foregroundColor(foreground)
         }
     }

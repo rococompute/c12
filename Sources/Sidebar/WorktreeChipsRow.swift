@@ -35,7 +35,7 @@ struct WorktreeChipsRow: View {
         HStack(spacing: 4) {
             if row.indent == .submodule {
                 Image(c12Symbol: "arrow.turn.down.right")
-                    .font(.c12(size: chromeTokens.sidebarWorkspaceDetail))
+                    .font(.c12Symbol(size: chromeTokens.sidebarWorkspaceDetail))
                     .foregroundColor(secondary.opacity(0.7))
             }
 

@@ -851,7 +851,7 @@ struct TitlebarControlsView: View {
     @ViewBuilder
     private func iconLabel(systemName: String, config: TitlebarControlsStyleConfig) -> some View {
         let icon = Image(c12Symbol: systemName)
-            .font(.c12(size: config.iconSize, weight: .semibold))
+            .font(.c12Symbol(size: config.iconSize, weight: .semibold))
             .frame(width: config.buttonSize, height: config.buttonSize)
 
         if config.buttonBackground {

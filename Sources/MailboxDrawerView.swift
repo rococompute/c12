@@ -79,7 +79,7 @@ struct MailboxCellView: View {
     private var received: Int { model.summary.received }
     /// Wide enough for the widest count text at this size in monospaced digits.
     private var slotWidth: CGFloat {
-        ceil(fontSize * 0.62 * CGFloat(MailboxPanelMail.countSlotCharacters)) + 6
+        ceil(C12Typeface.textSize(fontSize) * 0.64 * CGFloat(MailboxPanelMail.countSlotCharacters)) + 6
     }
 
     var body: some View {
@@ -87,7 +87,7 @@ struct MailboxCellView: View {
             HStack(spacing: 3) {
                 unreadSlot
                 Image(c12Symbol: "envelope")
-                    .font(.c12(size: fontSize + 1))
+                    .font(.c12Symbol(size: fontSize + 1))
                     .foregroundColor(unread > 0 ? BrandColors.accentSwiftUI : secondary)
                     .frame(width: fontSize + 5)
                 Text(MailboxPanelMail.countText(received))
@@ -688,7 +688,7 @@ private struct MailboxDrawerCloseButton: View {
     var body: some View {
         Button(action: action) {
             Image(c12Symbol: "xmark")
-                .font(.c12(size: 10 * style.scale, weight: .semibold))
+                .font(.c12Symbol(size: 10 * style.scale, weight: .semibold))
                 .foregroundColor(hovering ? style.foreground : style.secondary)
                 .frame(width: 20 * style.scale, height: 20 * style.scale)
                 .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(hovering ? 0.10 : 0)))
@@ -735,7 +735,7 @@ private struct MailboxGlobalViewButton: View {
 
     private var icon: some View {
         Image(c12Symbol: "point.3.connected.trianglepath.dotted")
-            .font(.c12(size: 10 * style.scale, weight: .semibold))
+            .font(.c12Symbol(size: 10 * style.scale, weight: .semibold))
             .frame(height: 20 * style.scale)
     }
 }

@@ -409,7 +409,7 @@ struct RecentRowView: View {
             // that also recognizes a double-tap, a Button's action can be held
             // back until the double-click window has passed.
             Image(c12Symbol: recent.pinned ? "star.fill" : "star")
-                .font(.c12(size: 12))
+                .font(.c12Symbol(size: 12))
                 .foregroundStyle(recent.pinned
                                  ? WorkspaceChromePalette.accent
                                  : WorkspaceChromePalette.text.opacity((hovering || isSelected) ? 0.55 : 0))
@@ -613,7 +613,7 @@ struct PinTileView: View {
         .overlay(alignment: .topLeading) {
             HStack(spacing: 6) {
                 Image(c12Symbol: "star.fill")
-                    .font(.c12(size: 10))
+                    .font(.c12Symbol(size: 10))
                     .foregroundStyle(WorkspaceChromePalette.accent)
                 if isOpen { OpenDot() }
             }

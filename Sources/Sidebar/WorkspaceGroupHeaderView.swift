@@ -83,7 +83,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             HStack(spacing: 5 * scale) {
                 Button { onToggleCollapse(group.id) } label: {
                     Image(c12Symbol: group.isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.c12(size: 10 * scale, weight: .semibold))
+                        .font(.c12Symbol(size: 10 * scale, weight: .semibold))
                         .frame(width: 20 * scale, height: 24 * scale)
                         .contentShape(Rectangle())
                 }
@@ -94,7 +94,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
 
                 // c12: the group icon in outline (folder by default), uncoloured.
                 Image(c12Symbol: workspaceGroupOutlinedSymbolName(group.icon))
-                    .font(.c12(size: 13 * scale))
+                    .font(.c12Symbol(size: 13 * scale))
                     .foregroundColor(.secondary)
                     .frame(width: 18 * scale, height: 24 * scale)
                     .accessibilityHidden(true)
@@ -123,7 +123,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                 .help(group.sidebarName)
 
                 Image(c12Symbol: "pin.fill")
-                    .font(.c12(size: 9 * scale))
+                    .font(.c12Symbol(size: 9 * scale))
                     .foregroundColor(.secondary)
                     .opacity(group.isPinned ? 1 : 0)
                     .frame(width: 12 * scale, height: 24 * scale)

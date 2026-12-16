@@ -90,7 +90,7 @@ struct NotificationsPage: View {
     private var emptyState: some View {
         VStack(spacing: 8) {
             Image(c12Symbol: "bell.slash")
-                .font(.c12(size: 32))
+                .font(.c12Symbol(size: 32))
                 .foregroundColor(.secondary)
             Text(String(localized: "notifications.empty.title", defaultValue: "It's quiet."))
                 .font(.c12(.headline))

@@ -820,7 +820,7 @@ struct TextBoxInputContainer: View {
 
             Button(action: submit) {
                 Image(c12Symbol: "paperplane.fill")
-                    .font(.c12(size: TextBoxLayout.sendButtonSize))
+                    .font(.c12Symbol(size: TextBoxLayout.sendButtonSize))
             }
             .buttonStyle(TextBoxSendButtonStyle(foregroundColor: Color(nsColor: terminalForegroundColor)))
             .help(String(localized: "textbox.send.tooltip", defaultValue: "Send"))

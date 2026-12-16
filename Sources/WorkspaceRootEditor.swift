@@ -182,7 +182,7 @@ struct WorkspaceRootInfoButton: View {
             isPresented.toggle()
         } label: {
             Image(c12Symbol: "info.circle")
-                .font(.c12(size: 13, weight: .regular))
+                .font(.c12Symbol(size: 13, weight: .regular))
                 .foregroundColor(foregroundColor)
                 .frame(width: 18, height: 18)
                 .contentShape(Rectangle())
