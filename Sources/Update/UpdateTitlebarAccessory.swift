@@ -557,7 +557,7 @@ struct TitlebarControlsView: View {
             .accessibilityIdentifier("titlebarControl.toggleSidebar")
             .accessibilityLabel(String(localized: "titlebar.sidebar.accessibilityLabel", defaultValue: "Toggle Sidebar"))
 
-            // c12: the notifications bell is at the right of the sidebar footer
+            // c12: the notifications bell is in the sidebar footer, right of Help
             // (SidebarNotificationsButton in ContentView.swift).
 
             historyControl(back: true, config: config)

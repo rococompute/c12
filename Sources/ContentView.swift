@@ -10269,9 +10269,8 @@ private struct SidebarFooterButtons: View {
             SidebarFlaggedAgentCluster(columns: columns)
             HStack(spacing: 4) {
                 SidebarHelpMenuButton(onSendFeedback: onSendFeedback, controlStyle: controlStyle)
-                UpdatePill(model: updateViewModel)
-                Spacer(minLength: 0)
                 SidebarNotificationsButton(controlStyle: controlStyle)
+                UpdatePill(model: updateViewModel)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -10976,7 +10975,7 @@ enum FeedbackComposerBridge {
     }
 }
 
-/// c12: the notifications bell sits at the sidebar footer's trailing edge.
+/// c12: the notifications bell sits in the sidebar footer, right of Help.
 /// Its popover opens above it; the Show Notifications shortcut opens
 /// it here too (SidebarNotificationsAnchor).
 private struct SidebarNotificationsButton: View {
