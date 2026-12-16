@@ -45,6 +45,11 @@ final class AgoraIntegration {
         registries.values.contains { $0.orchestratorWorkspaces.contains(id) }
     }
 
+    /// The CI of the thread in a workspace: "waiting" or "running".
+    func threadCI(for workspace: UUID) -> String? {
+        registries.values.lazy.compactMap { $0.threadCI[workspace] }.first
+    }
+
     func databaseNodes(for group: UUID) -> [AgoraDatabaseNode] {
         registries.values.first { $0.groupID == group }?.databaseNodes ?? []
     }
@@ -131,6 +136,7 @@ private final class AgoraRegistryIntegration {
     private var presentedGroup = false
     private var seen = Set<String>()
     private(set) var orchestratorWorkspaces = Set<UUID>()
+    private(set) var threadCI: [UUID: String] = [:]
     private var marketLayoutGeneration: [UUID: Date] = [:]
     private var threadCreatedAt: [String: Date] = [:]
     private var removing = Set<String>()
@@ -453,6 +459,7 @@ private final class AgoraRegistryIntegration {
             run.orchestratorHost == nil ? nil : bindings.workspaces["market/" + run.id]
         })
         reconcileBuilds(snapshot)
+        reconcileThreadCI(snapshot)
         reconcileBrowsers(snapshot)
         // Older versions made a workspace per participant. Retire only untouched
         // observer-only views, after the market's combined view exists. User
@@ -644,6 +651,21 @@ private final class AgoraRegistryIntegration {
             builds.agoraObserver = descriptor
             workspace.setPanelCustomTitle(panelId: builds.id, title: "Builds")
             seen.insert(descriptor.key)
+        }
+    }
+
+    /// A thread's CI has no log to follow, so the sidebar graph shows it as a
+    /// node of the thread's workspace, without a panel.
+    private func reconcileThreadCI(_ snapshot: AgoraServiceSnapshot) {
+        var current: [UUID: String] = [:]
+        for run in snapshot.runs where run.isThread {
+            guard let ci = run.ci, let workspace = bindings.workspaces["market/" + run.id] else { continue }
+            current[workspace] = ci
+        }
+        guard current != threadCI else { return }
+        threadCI = current
+        for manager in managers {
+            NotificationCenter.default.post(name: .sidebarGraphAgoraThreadCIChanged, object: manager)
         }
     }
 

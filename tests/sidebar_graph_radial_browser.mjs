@@ -129,9 +129,38 @@ try {
   checks.push('Completed thread plans turn yellow and retain their focus outline.');
   const builds = { id: 'build-log', type: 'terminal', title: 'Builds', agoraObserver: { root: '/local/agora', market: 'calc', stream: 'builds' } };
   await render([ws('market', [{ id: 'build-pane', surfaces: [builds] }])]);
-  assert.equal(await page.locator('g.node[data-id="build-pane"] circle.dot').getAttribute('fill'), '#D699B6');
+  assert.equal(await page.locator('g.node[data-id="build-pane"] circle.dot').getAttribute('fill'), '#E69875');
   await render(participantItems({ ...participant, surfaces: [...participant.surfaces, builds] }));
-  assert.equal((await datum('build-log')).color, '#D699B6');
+  assert.equal((await datum('build-log')).color, '#E69875');
+  // A thread's CI is a node of its workspace, dimmed while it waits for a slot.
+  const colours = {};
+  for (const ci of ['waiting', 'running']) {
+    await render([{ ...ws('lander', [pane('lander-plan')]), ci }]);
+    const node = await datum('lander/ci');
+    assert.deepEqual([node.parent, node.label, node.depth], ['lander', 'CI', 1]);
+    colours[ci] = node.color;
+  }
+  assert.equal(colours.running, '#E69875');
+  assert.notEqual(colours.waiting, colours.running);
+  await page.locator('g.node[data-id="lander/ci"] circle.hit').dispatchEvent('click');
+  assert.deepEqual(await page.evaluate(() => window.graphMessages.at(-1)), { type: 'select', kind: 'workspace', id: 'lander' });
+  await render([ws('lander', [pane('lander-plan')])]);
+  assert.equal(await page.locator('g.node[data-id="lander/ci"]').count(), 0);
+  // The only workspace of a group is folded into it: its CI hangs off the group.
+  await render([group([{ ...ws('lander', [pane('lander-plan')]), ci: 'running' }])]);
+  assert.equal((await datum('lander/ci')).parent, 'agora');
+
+  // The legend names the colours; waiting and done join it while they show.
+  const key = () => page.locator('#legend div').evaluateAll(rows => rows.map(r => r.textContent));
+  assert.deepEqual(await key(), ['Focused', 'Remote', 'Browser', 'CI', 'Database']);
+  await render([ws('asks', [{ id: 'asks-pane', surfaces: [{ id: 'asks-tab', title: 'Agent', type: 'terminal', waiting: true }] }]),
+    ws('over', [{ id: 'over-pane', surfaces: [{ id: 'over-tab', title: 'PLAN.md', type: 'markdown', completedThreadPlan: true }] }])]);
+  assert.deepEqual(await key(), ['Focused', 'Waiting', 'Remote', 'Browser', 'CI', 'Database', 'Done']);
+  const corner = await page.locator('#legend').boundingBox();
+  assert.deepEqual([corner.x + corner.width, corner.y + corner.height], [354, 894]);
+  await render([]);
+  assert.ok(await page.locator('#legend').isHidden());
+  checks.push('thread CI nodes and the colour legend');
   checks.push('Builds are purple in a dedicated pane and as a tab.');
   const browserTab = { id: 'qa', type: 'terminal', title: 'renamed', agoraObserver: observer('browser') };
   const qaPane = { ...participant, surfaces: [...participant.surfaces, browserTab] };

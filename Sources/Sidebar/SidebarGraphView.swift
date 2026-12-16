@@ -51,6 +51,7 @@ extension Notification.Name {
     /// graph fits itself again, as a double click on empty space does, once
     /// the change has been drawn. Other graph updates leave the camera alone.
     static let sidebarGraphAgoraDatabasesChanged = Notification.Name("c12.sidebarGraph.agoraDatabasesChanged")
+    static let sidebarGraphAgoraThreadCIChanged = Notification.Name("c12.sidebarGraph.agoraThreadCIChanged")
     static let sidebarGraphAgoraMarketsChanged = Notification.Name("c12.sidebarGraph.agoraMarketsChanged")
 }
 
@@ -114,6 +115,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
         let title: String
         let color: String?
         var orchestrator = false
+        /// An Agora thread's CI, "waiting" or "running": a node of its own.
+        var ci: String? = nil
         let panes: [Pane]
     }
 
@@ -135,6 +138,8 @@ struct SidebarGraphPayload: Encodable, Equatable {
     /// page fits the graph when it changes.
     let recenter: Int
     let emptyText: String
+    /// The words of the node colour legend, by its keys (graph.js).
+    let legend: [String: String]
     let items: [Item]
 
     @MainActor
@@ -152,6 +157,7 @@ struct SidebarGraphPayload: Encodable, Equatable {
                     guard let ws = workspacesById[id] else { return nil }
                     return Member(id: id.uuidString, title: ws.title, color: color(ws.customColor),
                                   orchestrator: AppDelegate.shared?.agoraIntegration?.isOrchestratorWorkspace(id) == true,
+                                  ci: AppDelegate.shared?.agoraIntegration?.threadCI(for: id),
                                   panes: panes(of: ws))
                 }
                 return Item(kind: "group", id: group.id.uuidString, name: group.sidebarName,
@@ -180,6 +186,15 @@ struct SidebarGraphPayload: Encodable, Equatable {
             selectedId: manager.selectedWorkspaceId?.uuidString,
             recenter: recenter,
             emptyText: String(localized: "sidebar.graph.empty", defaultValue: "No workspaces"),
+            legend: [
+                "focused": String(localized: "sidebar.graph.legend.focused", defaultValue: "Focused"),
+                "waiting": String(localized: "sidebar.graph.legend.waiting", defaultValue: "Waiting"),
+                "remote": String(localized: "sidebar.graph.legend.remote", defaultValue: "Remote"),
+                "browser": String(localized: "sidebar.graph.legend.browser", defaultValue: "Browser"),
+                "ci": String(localized: "sidebar.graph.legend.ci", defaultValue: "CI"),
+                "database": String(localized: "sidebar.graph.legend.database", defaultValue: "Database"),
+                "done": String(localized: "sidebar.graph.legend.done", defaultValue: "Done"),
+            ],
             items: items
         )
     }
@@ -252,6 +267,8 @@ final class SidebarGraphModel: ObservableObject {
         manager.$workspaceGroups.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         manager.$storedSelectedWorkspaceId.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         NotificationCenter.default.publisher(for: .sidebarGraphAgoraDatabasesChanged, object: manager)
+            .sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
+        NotificationCenter.default.publisher(for: .sidebarGraphAgoraThreadCIChanged, object: manager)
             .sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &managerSubscriptions)
         NotificationCenter.default.publisher(for: .sidebarGraphAgoraMarketsChanged, object: manager)
             .sink { [weak self] _ in

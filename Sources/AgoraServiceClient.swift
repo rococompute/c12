@@ -216,6 +216,8 @@ struct AgoraServiceSnapshot: Decodable, Sendable {
         var orchestratorHost: String? = nil
         var placementHost: String? = nil
         var hasPendingLandings: Bool? = nil
+        /// A thread's CI: "waiting" for a shared slot or "running".
+        var ci: String? = nil
 
         var isThread: Bool { kind == "thread" }
         var showsThreadAgent: Bool { isThread && state.contains("running") }

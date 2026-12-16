@@ -74,6 +74,90 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Служба Agora" } }
       }
     },
+    "sidebar.graph.legend.focused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focused" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フォーカス" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "У фокусі" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "포커스" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "聚焦" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "聚焦" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В фокусе" } }
+      }
+    },
+    "sidebar.graph.legend.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "待機中" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Очікує" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "대기 중" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "等待中" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "等待中" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ожидает" } }
+      }
+    },
+    "sidebar.graph.legend.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remote" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "リモート" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Віддалений" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "원격" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "远程" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "遠端" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалённый" } }
+      }
+    },
+    "sidebar.graph.legend.browser": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Browser" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ブラウザ" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Браузер" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "브라우저" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "浏览器" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "瀏覽器" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Браузер" } }
+      }
+    },
+    "sidebar.graph.legend.ci": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "CI" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "CI" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "CI" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "CI" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "CI" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "CI" } }
+      }
+    },
+    "sidebar.graph.legend.database": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Database" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "データベース" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "База" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "데이터베이스" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "数据库" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "資料庫" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "База" } }
+      }
+    },
+    "sidebar.graph.legend.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "完了" } },
+        "uk": { "stringUnit": { "state": "translated", "value": "Готово" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "완료" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "完成" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "完成" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Готово" } }
+      }
+    },
     "sidebar.graph.empty": {
       "extractionState": "manual",
       "localizations": {
