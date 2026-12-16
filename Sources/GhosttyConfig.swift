@@ -27,14 +27,15 @@ struct GhosttyConfig {
     var unfocusedSplitFill: NSColor?
     var splitDividerColor: NSColor?
 
-    // Colors (from theme or config)
-    var backgroundColor: NSColor = NSColor(hex: "#272822")!
+    // Colors (from theme or config). c12: without either, the bundled
+    // Solarized Dark and its background (c11: Monokai).
+    var backgroundColor: NSColor = NSColor(hex: "#24272d")!
     var backgroundOpacity: Double = 1.0
-    var foregroundColor: NSColor = NSColor(hex: "#fdfff1")!
-    var cursorColor: NSColor = NSColor(hex: "#c0c1b5")!
-    var cursorTextColor: NSColor = NSColor(hex: "#8d8e82")!
-    var selectionBackground: NSColor = NSColor(hex: "#57584f")!
-    var selectionForeground: NSColor = NSColor(hex: "#fdfff1")!
+    var foregroundColor: NSColor = NSColor(hex: "#839496")!
+    var cursorColor: NSColor = NSColor(hex: "#839496")!
+    var cursorTextColor: NSColor = NSColor(hex: "#073642")!
+    var selectionBackground: NSColor = NSColor(hex: "#073642")!
+    var selectionForeground: NSColor = NSColor(hex: "#93a1a1")!
 
     // Sidebar appearance
     var rawSidebarBackground: String?
@@ -265,7 +266,7 @@ struct GhosttyConfig {
     mutating func applyContrastFallbackIfNeeded() {
         if backgroundColor.isLightColor && foregroundColor.isLightColor {
             let oldFg = foregroundColor
-            foregroundColor = NSColor(hex: "#1A1A1A")!
+            foregroundColor = NSColor(hex: "#002B36")!
             #if DEBUG
             dlog("contrast-fallback: fg overridden from \(oldFg) to \(foregroundColor) -- bg=\(backgroundColor)")
             #else
@@ -332,7 +333,7 @@ struct GhosttyConfig {
                         selectionForeground = color
                     }
                 case "palette":
-                    // Parse palette entries like "0=#272822"
+                    // Parse palette entries like "0=#073642"
                     let paletteParts = value.split(separator: "=", maxSplits: 1)
                     if paletteParts.count == 2,
                        let index = Int(paletteParts[0]),

@@ -7186,18 +7186,18 @@ private class BrowserNavigationDelegate: NSObject, WKNavigationDelegate {
             font-family: -apple-system, BlinkMacSystemFont, sans-serif;
             display: flex; align-items: center; justify-content: center;
             min-height: 80vh; margin: 0; padding: 20px;
-            background: #1a1a1a; color: #e0e0e0;
+            background: #002b36; color: #eee8d5;
         }
         .container { text-align: center; max-width: 420px; }
         h1 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
-        p { font-size: 13px; color: #999; line-height: 1.5; }
-        .url { font-size: 12px; color: #666; word-break: break-all; margin-top: 16px; }
+        p { font-size: 13px; color: #93a1a1; line-height: 1.5; }
+        .url { font-size: 12px; color: #839496; word-break: break-all; margin-top: 16px; }
         button {
             margin-top: 20px; padding: 6px 20px;
-            background: #333; color: #e0e0e0; border: 1px solid #555;
+            background: #073642; color: #eee8d5; border: 1px solid #586e75;
             border-radius: 6px; font-size: 13px; cursor: pointer;
         }
-        button:hover { background: #444; }
+        button:hover { background: #586e75; }
         @media (prefers-color-scheme: light) {
             body { background: #fafafa; color: #222; }
             p { color: #666; }

@@ -27,12 +27,12 @@ SOCKET_PATH = os.environ.get("CMUX_SOCKET", "/tmp/cmux-debug.sock")
 
 EXPECTED = {
     "black": "#000000",
-    "surface": "#0a0a0a",
-    "rule": "#333333",
-    "dim": "#555555",
-    "white": "#e8e8e8",
-    "gold": "#c9a84c",
-    "gold_faint": "#c9a84c33",
+    "surface": "#002b36",
+    "rule": "#284952",
+    "dim": "#586e75",
+    "white": "#eee8d5",
+    "gold": "#b58900",
+    "gold_faint": "#b5890033",
 }
 
 
@@ -63,8 +63,8 @@ def main() -> int:
             _fail(f"palette.{name}: expected {expected_hex}, got {actual!r}")
 
     accent = str(result.get("accent_hex", "")).lower()
-    if accent != "#c9a84c":
-        _fail(f"accent_hex: expected #c9a84c, got {accent!r}")
+    if accent != "#b58900":
+        _fail(f"accent_hex: expected #b58900, got {accent!r}")
 
     font = result.get("font_family", "")
     if font != "JetBrains Mono":

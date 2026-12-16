@@ -795,7 +795,7 @@ struct AgentConfigRecipeEditor: View {
                  ? String(localized: "agentConfigEditor.override", defaultValue: "● override")
                  : String(localized: "agentConfigEditor.inherits", defaultValue: "○ inherits harness Settings"))
                 .font(.c12(size: 9, weight: isOverride ? .regular : .light))
-                .foregroundStyle(isOverride ? BrandColors.goldSwiftUI : Color(white: 0.29))
+                .foregroundStyle(isOverride ? BrandColors.goldSwiftUI : BrandColors.dimSwiftUI)
         )
     }
 

@@ -222,24 +222,24 @@ struct SwiftTermView: NSViewRepresentable {
         // SwiftTerm uses installColors to set the ANSI color palette
         // Build the color array (16 ANSI colors)
 
-        // Default Monokai Classic palette hex values
+        // Solarized Dark, the bundled default theme (c11: Monokai Classic)
         let defaultPaletteHex: [String] = [
-            "#272822", // 0 - black
-            "#f92672", // 1 - red
-            "#a6e22e", // 2 - green
-            "#e6db74", // 3 - yellow
-            "#fd971f", // 4 - blue (orange in Monokai)
-            "#ae81ff", // 5 - magenta
-            "#66d9ef", // 6 - cyan
-            "#fdfff1", // 7 - white
-            "#6e7066", // 8 - bright black
-            "#f92672", // 9 - bright red
-            "#a6e22e", // 10 - bright green
-            "#e6db74", // 11 - bright yellow
-            "#fd971f", // 12 - bright blue
-            "#ae81ff", // 13 - bright magenta
-            "#66d9ef", // 14 - bright cyan
-            "#fdfff1", // 15 - bright white
+            "#073642", // 0 - black
+            "#dc322f", // 1 - red
+            "#859900", // 2 - green
+            "#b58900", // 3 - yellow
+            "#268bd2", // 4 - blue
+            "#d33682", // 5 - magenta
+            "#2aa198", // 6 - cyan
+            "#eee8d5", // 7 - white
+            "#335e69", // 8 - bright black
+            "#cb4b16", // 9 - bright red
+            "#586e75", // 10 - bright green
+            "#657b83", // 11 - bright yellow
+            "#839496", // 12 - bright blue
+            "#6c71c4", // 13 - bright magenta
+            "#93a1a1", // 14 - bright cyan
+            "#fdf6e3", // 15 - bright white
         ]
 
         var colors: [SwiftTerm.Color] = []

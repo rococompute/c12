@@ -1555,8 +1555,10 @@ private struct OutlineShapeIcon: View {
 // MARK: - Brand color shims
 
 extension BrandColors {
-    static var surface2SwiftUI: Color { Color(red: 0.12, green: 0.12, blue: 0.135) }
-    static var surface3SwiftUI:  Color { Color(red: 0.175, green: 0.175, blue: 0.196) }
+    /// Fields and tiles: Solarized base02 mixed halfway toward base03 (c11: #1f1f22).
+    static var surface2SwiftUI: Color { Color(.sRGB, red: 0x04 / 255, green: 0x31 / 255, blue: 0x3c / 255) }
+    /// Chips and disabled buttons: Solarized base02 (c11: #2d2d32).
+    static var surface3SwiftUI:  Color { Color(.sRGB, red: 0x07 / 255, green: 0x36 / 255, blue: 0x42 / 255) }
 }
 
 // MARK: - Workspace chrome palette

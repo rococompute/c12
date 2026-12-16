@@ -10,10 +10,14 @@ import SwiftUI
 /// goes through the `system.brand` socket method (see module 5 spec).
 enum BrandColors {
     static let blackHex      = "#000000"
-    static let surfaceHex    = "#0a0a0a"
-    static let ruleHex       = "#333333"
-    static let dimHex        = "#555555"
-    static let whiteHex      = "#e8e8e8"
+    /// c12: Solarized base03 (c11: #0a0a0a).
+    static let surfaceHex    = "#002b36"
+    /// c12: base01 mixed 45% toward base03 (c11: #333333).
+    static let ruleHex       = "#284952"
+    /// c12: Solarized base01 (c11: #555555).
+    static let dimHex        = "#586e75"
+    /// c12: Solarized base2 (c11: #e8e8e8).
+    static let whiteHex      = "#eee8d5"
     /// c12: Solarized yellow (c11: #c9a84c brand gold).
     static let goldHex       = "#b58900"
     static let goldFaintHex  = "#b5890033"
@@ -24,10 +28,10 @@ enum BrandColors {
     static let accentFaintHex = "#268bd233"
 
     static let black: NSColor      = srgb(0x00, 0x00, 0x00)
-    static let surface: NSColor    = srgb(0x0a, 0x0a, 0x0a)
-    static let rule: NSColor       = srgb(0x33, 0x33, 0x33)
-    static let dim: NSColor        = srgb(0x55, 0x55, 0x55)
-    static let white: NSColor      = srgb(0xe8, 0xe8, 0xe8)
+    static let surface: NSColor    = srgb(0x00, 0x2b, 0x36)
+    static let rule: NSColor       = srgb(0x28, 0x49, 0x52)
+    static let dim: NSColor        = srgb(0x58, 0x6e, 0x75)
+    static let white: NSColor      = srgb(0xee, 0xe8, 0xd5)
     static let gold: NSColor       = srgb(0xb5, 0x89, 0x00)
     static let goldFaint: NSColor  = srgb(0xb5, 0x89, 0x00, alpha: 0x33)
     static let paperFill: NSColor  = srgb(0xE8, 0xE2, 0xD0)
