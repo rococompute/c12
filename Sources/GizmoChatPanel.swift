@@ -100,6 +100,7 @@ final class GizmoChatPanel: Panel {
     /// Bumped for each focus flash; the panel border plays it, as for terminals.
     @Published private(set) var focusFlashToken = 0
 
+    private let observedThread: String?
     private var process: Process?
     private var input: FileHandle?
     private var attempt = UUID()
@@ -108,7 +109,8 @@ final class GizmoChatPanel: Panel {
     private var submitted: String?
     private let writes = DispatchQueue(label: "c12.gizmo.write")
 
-    init(root: URL, id: UUID = UUID(), createdAt: Date? = Date()) {
+    init(root: URL, id: UUID = UUID(), createdAt: Date? = Date(), observedThread: String? = nil) {
+        self.observedThread = observedThread
         self.root = root
         self.id = id
         self.createdAt = createdAt
@@ -136,13 +138,16 @@ final class GizmoChatPanel: Panel {
     }
 
     func connect() {
-        guard !closed, process == nil, Self.isRPC(in: root) else { return }
+        guard !closed, process == nil else { return }
+        if let observedThread {
+            guard Self.isGremlinRPC(root: root, thread: observedThread) else { return }
+        } else if !Self.isRPC(in: root) { return }
         let token = UUID()
         attempt = token
         let child = Process(), outgoing = Pipe(), incoming = Pipe()
         child.executableURL = URL(fileURLWithPath: "/usr/bin/nc")
         // A short relative socket path also works under long registry paths.
-        child.currentDirectoryURL = root.appendingPathComponent("runtime/gizmo")
+        child.currentDirectoryURL = root.appendingPathComponent("runtime/" + (observedThread ?? "gizmo"))
         child.arguments = ["-U", "gizmo-rpc.sock"]
         child.standardInput = outgoing
         child.standardOutput = incoming
@@ -180,7 +185,17 @@ final class GizmoChatPanel: Panel {
         write(["type": "get_state", "id": "state"])
     }
 
+    static func isGremlinRPC(root: URL, thread: String) -> Bool {
+        struct State: Decodable { let agent, id, state: String; let rpc: Bool? }
+        guard AgoraObserverDescriptor.validID(thread),
+              let bytes = try? Data(contentsOf: root.appendingPathComponent("runtime/\(thread)/thread.json")),
+              let state = try? JSONDecoder().decode(State.self, from: bytes) else { return false }
+        return state.id == thread && state.state == "running" && state.rpc == true &&
+            ["gremlin", "mini-soma-agent"].contains(state.agent)
+    }
+
     private func write(_ record: [String: String]) {
+        if observedThread != nil, !["get_messages", "get_state"].contains(record["type"] ?? "") { return }
         guard let input, var data = try? JSONEncoder().encode(record) else { return }
         data.append(10)
         let token = attempt, bytes = data
@@ -276,6 +291,22 @@ final class GizmoChatPanel: Panel {
         input = nil
     }
 
+    func showMarketOutput(_ output: [Turn], inProgress: Bool = false) {
+        busy = inProgress
+        historyReload &+= 1
+        history = output
+    }
+
+    func stopObserving() {
+        guard observedThread != nil else { return }
+        attempt = UUID()
+        ready = false
+        busy = false
+        partial = ""
+        retry?.cancel()
+        releaseConnection()
+    }
+
     func close() { closed = true; retry?.cancel(); releaseConnection() }
     func focus() { focusRequest += 1 }
     func unfocus() {}
@@ -346,6 +377,8 @@ private struct GizmoActionButtonStyle: ButtonStyle {
 /// One document owns the transcript scroll position and text selection across RPC updates.
 private struct GizmoTranscript: NSViewRepresentable {
     @ObservedObject var panel: GizmoChatPanel
+    var participant: String? = nil
+    var source = "Market"
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -375,11 +408,15 @@ private struct GizmoTranscript: NSViewRepresentable {
     }
 
     func updateNSView(_ view: WKWebView, context: Context) {
+        context.coordinator.source = source
+        context.coordinator.participant = participant
         context.coordinator.panel = panel
         context.coordinator.update(view)
     }
 
     @MainActor final class Coordinator: NSObject, WKNavigationDelegate {
+        var source = "Market"
+        var participant: String?
         weak var panel: GizmoChatPanel?
         private var loaded = false
         private var sending = false
@@ -428,10 +465,18 @@ private struct GizmoTranscript: NSViewRepresentable {
                         turn.elapsed.map { "Thought for " + $0 } ?? "Activity",
                     "partial": latest ? panel.partial : ""
                 ]
+                if let participant {
+                    row["speaker"] = participant
+                    row["source"] = source
+                    if turn.activity.isEmpty && !panel.busy { row["label"] = "" }
+                }
                 if changedMessages {
                     row["user"] = turn.user.map { $0 as Any } ?? NSNull()
                     row["reply"] = turn.reply.map { $0 as Any } ?? NSNull()
-                    row["steps"] = turn.activity.map { ["author": $0.author, "text": $0.text, "literal": $0.literal] as [String: Any] }
+                    row["steps"] = turn.activity.map {
+                        ["author": $0.author == "Gizmo" ? participant ?? "Gizmo" : $0.author,
+                         "text": $0.text, "literal": $0.literal] as [String: Any]
+                    }
                 }
                 return row
             }
@@ -458,4 +503,308 @@ extension Panel {
         }
         return (self as? TerminalPanel)?.agoraObserver
     }
+}
+
+/// Keep the existing observer binding so restored tabs and graph selection target the same participant.
+struct GremlinPaneHost<Content: View>: View {
+    @ObservedObject var panel: TerminalPanel
+    let visible: Bool
+    let requestFocus: () -> Void
+    @ViewBuilder var content: () -> Content
+    @State private var console = false
+
+    var body: some View {
+        if let observer = panel.gremlinTranscriptObserver, let market = observer.market,
+           let name = observer.participant, AgoraObserverDescriptor.validID(name),
+           AgoraObserverDescriptor.validID(market) {
+            VStack(spacing: 0) {
+                if console {
+                    content()
+                } else {
+                    GremlinMarketTranscript(root: URL(fileURLWithPath: observer.root), market: market,
+                                            name: name, visible: visible, thread: observer.thread == true)
+                        .id(observer)
+                        .simultaneousGesture(TapGesture().onEnded { requestFocus() })
+                }
+                Divider()
+                HStack {
+                    Spacer()
+                    Button(console ? "Transcript" : "Console") { console.toggle() }
+                        .font(.custom("DepartureMono-Regular", fixedSize: 12))
+                        .buttonStyle(.plain)
+                }.padding(.horizontal, 12).padding(.vertical, 6)
+            }
+        } else {
+            content()
+        }
+    }
+}
+
+private struct GremlinMarketTranscript: View {
+    let root: URL
+    let market: String
+    let name: String
+    let visible: Bool
+    let thread: Bool
+    @StateObject private var panel: GizmoChatPanel
+    @State private var status = "Waiting for agent output…"
+    @State private var followsRPC = false
+
+    init(root: URL, market: String, name: String, visible: Bool, thread: Bool) {
+        self.thread = thread
+        self.root = root
+        self.market = market
+        self.name = name
+        self.visible = visible
+        _panel = StateObject(wrappedValue: GizmoChatPanel(root: root, observedThread: thread ? market : nil))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GizmoTranscript(panel: panel, participant: name, source: followsRPC ? "You" : thread ? "Assignment" : "Market")
+            Divider()
+            Text(followsRPC && !panel.status.isEmpty ? panel.status : status)
+                .font(.custom("DepartureMono-Regular", fixedSize: 13.5))
+                .foregroundStyle(.secondary).padding(12)
+        }
+        .task(id: visible) {
+            guard visible else { panel.stopObserving(); return }
+            let reader = MarketOutputReader(directory: root.appendingPathComponent("runtime/\(market)"), name: name)
+            while !Task.isCancelled {
+                let rpc = thread && GizmoChatPanel.isGremlinRPC(root: root, thread: market)
+                if rpc {
+                    followsRPC = true
+                    if !panel.ready { panel.connect() }
+                    status = "Following conversation"
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    continue
+                }
+                if followsRPC {
+                    panel.stopObserving()
+                    followsRPC = false
+                }
+                let update = thread ? await reader.pollThread() : await reader.poll()
+                if Task.isCancelled { return }
+                if let rows = update.rows {
+                    panel.showMarketOutput(rows.map { row in
+                        GizmoChatPanel.Turn(user: row.source, activity: row.steps.map {
+                            GizmoChatPanel.Activity(author: $0.author, text: $0.text, literal: true)
+                        }, reply: row.reply, started: row.started, ended: row.ended)
+                    }, inProgress: rows.last?.active == true)
+                }
+                status = update.status
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+            }
+        }
+        .onDisappear { panel.stopObserving() }
+    }
+}
+
+/// Tail the participant's local ledger replica. Empty consensus blocks never become transcript rows.
+private actor MarketOutputReader {
+    struct Step: Sendable {
+        let author: String
+        let text: String
+    }
+    struct Row: Sendable {
+        var source: String?
+        var reply: String?
+        var steps: [Step] = []
+        var started: Double?
+        var ended: Double?
+        var active = false
+    }
+    let directory: URL
+    let name: String
+    private var file: FileHandle?
+    private var inode: UInt64?
+    private var offset: UInt64 = 0
+    private var pending = Data()
+    private var history: [Row] = []
+    private var first = true
+    private var finished = false
+
+    init(directory: URL, name: String) {
+        self.directory = directory
+        self.name = name
+    }
+
+    private func row(_ fields: [String], author: String) -> Row? {
+        guard let kind = fields.first else { return nil }
+        if kind == "post", fields.count >= 3 {
+            return author == name ? Row(source: nil, reply: fields[2]) : Row(source: fields[2], reply: nil)
+        }
+        guard author == name else { return nil }
+        let text: String
+        switch kind {
+        case "tbid" where fields.count >= 5: text = fields[3] + "\n\n" + fields[4]
+        case "bid" where fields.count >= 4: text = fields[3]
+        case "reject" where fields.count >= 3: text = "Rejected bid " + fields[1] + "\n\n" + fields[2]
+        case "attest" where fields.count >= 3:
+            let reason = fields.dropFirst(fields[2] == "yes" ? 4 : 3).first
+            text = "Bid " + fields[1] + " · " + fields[2] + (reason.map { "\n\n" + $0 } ?? "")
+        case "merge" where fields.count >= 2: text = "Proposed merging bid " + fields[1]
+        case "close" where fields.count >= 2: text = "Closed task " + fields[1]
+        default: return nil
+        }
+        return Row(source: nil, reply: text)
+    }
+
+    private struct ThreadOutput: Decodable {
+        struct Landing: Decodable {
+            var title: String?
+            var note: String?
+        }
+        let state: String
+        var summary: String?
+        var landings: [Landing]?
+    }
+
+    private var lastThreadState: Data?
+    func pollThread() -> (rows: [Row]?, status: String) {
+        guard let bytes = try? Data(contentsOf: directory.appendingPathComponent("thread.json")),
+              let state = try? JSONDecoder().decode(ThreadOutput.self, from: bytes)
+        else { return (nil, "Offline") }
+        guard bytes != lastThreadState else { return (nil, state.state.capitalized) }
+        lastThreadState = bytes
+        var rows = [Row]()
+        if let goal = try? String(contentsOf: directory.appendingPathComponent("GOAL.md"), encoding: .utf8) {
+            rows.append(Row(source: goal, reply: nil))
+        }
+        for landing in (state.landings ?? []).suffix(200) {
+            let text = [landing.title, landing.note].compactMap { $0 }.filter { !$0.isEmpty }
+            if !text.isEmpty { rows.append(Row(source: nil, reply: text.joined(separator: "\n\n"))) }
+        }
+        if let summary = state.summary, !summary.isEmpty { rows.append(Row(source: nil, reply: summary)) }
+        return (rows, state.state.capitalized)
+    }
+
+    private struct Event: Decodable {
+        let kind: String
+        let text: String
+        let time: Double
+    }
+
+    private var journalSignature = [String]()
+    private var agentRows = [Row]()
+    private var workerOnline: Bool?
+
+    private func refreshJournal() -> Bool {
+        let participant = directory.appendingPathComponent("participants").appendingPathComponent(name)
+        let files = ["transcript.previous", "transcript.jsonl"].map { participant.appendingPathComponent($0) }
+        let signature = files.map { file -> String in
+            guard let attrs = try? FileManager.default.attributesOfItem(atPath: file.path) else { return "" }
+            return "\(attrs[.systemFileNumber] ?? "")/\(attrs[.size] ?? "")/\(attrs[.modificationDate] ?? "")"
+        }
+        guard signature != journalSignature else { return false }
+        journalSignature = signature
+        var rows = [Row]()
+        let decoder = JSONDecoder()
+        for file in files {
+            guard let bytes = try? Data(contentsOf: file) else { continue }
+            for line in bytes.split(separator: 10) {
+                guard let event = try? decoder.decode(Event.self, from: Data(line)) else { continue }
+                if event.kind == "thinking" || event.kind == "compacting" || rows.last?.active != true {
+                    if let last = rows.indices.last, rows[last].active {
+                        rows[last].active = false
+                        rows[last].ended = event.time
+                    }
+                    rows.append(Row(started: event.time, active: true))
+                }
+                let i = rows.count - 1
+                switch event.kind {
+                case "thinking": continue
+                case "compacting": rows[i].steps.append(Step(author: name, text: "Summarizing earlier turns"))
+                case "command": rows[i].steps.append(Step(author: "Shell", text: event.text))
+                case "result", "error", "rejected", "compacted", "submit", "activity":
+                    let label: String
+                    switch event.kind {
+                    case "result": label = "Shell result"
+                    case "error": label = "Model error"
+                    case "rejected": label = "Reply rejected by the action parser"
+                    case "submit": label = "Completion requested"
+                    case "compacted": label = "Context summary finished"
+                    default: label = "Recorded activity"
+                    }
+                    if !event.text.isEmpty && event.kind != "activity" {
+                        rows[i].steps.append(Step(author: label, text: event.text))
+                    }
+                    rows[i].active = false
+                    rows[i].ended = event.time
+                    if event.kind == "result" {
+                        let command = rows[i].steps.first(where: { $0.author == "Shell" })?.text
+                        let program = command?.split(whereSeparator: { $0.isWhitespace }).first
+                        let status = event.text.components(separatedBy: .newlines).first ?? label
+                        rows[i].reply = program.map { "\($0.prefix(60)) · \(status)" } ?? status
+                    } else {
+                        rows[i].reply = event.kind == "activity" ? event.text : label
+                    }
+                default: continue
+                }
+            }
+        }
+        agentRows = Array(rows.suffix(200))
+        return true
+    }
+
+    func poll() -> (rows: [Row]?, status: String) {
+        let node = directory.appendingPathComponent("net/\(name)")
+        let url = node.appendingPathComponent("blocks.log")
+        var changed = first
+        first = false
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let number = (attrs[.systemFileNumber] as? NSNumber)?.uint64Value {
+            if inode != number || (attrs[.size] as? NSNumber)?.uint64Value ?? 0 < offset {
+                file = try? FileHandle(forReadingFrom: url)
+                inode = file == nil ? nil : number
+                offset = 0
+                pending.removeAll()
+                history.removeAll()
+                changed = true
+            }
+            if let data = try? file?.read(upToCount: 1 << 20), !data.isEmpty {
+                offset += UInt64(data.count)
+                pending.append(data)
+                while let end = pending.firstIndex(of: 10) {
+                    let bytes = pending[..<end]
+                    if let block = try? JSONDecoder().decode(Block.self, from: bytes) {
+                        for tx in block.txs {
+                            if let record = try? JSONDecoder().decode(Transaction.self, from: Data(tx.utf8)),
+                               let entry = row(record.fields, author: record.agent) {
+                                history.append(entry)
+                                changed = true
+                            }
+                        }
+                    }
+                    pending.removeSubrange(...end)
+                }
+                if history.count > 200 { history.removeFirst(history.count - 200) }
+            }
+        }
+        struct NodeState: Decodable { let finished: Bool }
+        if let data = try? Data(contentsOf: node.appendingPathComponent("status.json")),
+           let state = try? JSONDecoder().decode(NodeState.self, from: data) { finished = state.finished }
+        let worker = directory.appendingPathComponent("processes/worker-\(name).json")
+        let online = FileManager.default.fileExists(atPath: worker.path)
+        let journalChanged = refreshJournal()
+        changed = changed || journalChanged || online != workerOnline
+        workerOnline = online
+        var transcript = history + agentRows
+        if (!online || finished), let i = transcript.indices.last { transcript[i].active = false }
+        let status = finished ? "Market finished" : !online ? "Offline" :
+            history.isEmpty ? "Waiting for agent output…" : "Following market output"
+        let inbox = directory.appendingPathComponent("net/.standalone/\(name)/inbox")
+        if online, !finished, let requests = try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil) {
+            for request in requests where FileManager.default.fileExists(atPath: request.appendingPathComponent("claimed").path) {
+                let kind = try? String(contentsOf: request.appendingPathComponent("kind"), encoding: .utf8)
+                if kind?.trimmingCharacters(in: .whitespacesAndNewlines) == "patch" {
+                    return (changed ? transcript : nil, "Working on a bid")
+                }
+            }
+        }
+        return (changed ? transcript : nil, status)
+    }
+
+    private struct Block: Decodable { let txs: [String] }
+    private struct Transaction: Decodable { let agent: String; let fields: [String] }
 }

@@ -43,7 +43,7 @@ function renderSteps(details) {
     updateRow(steps.children[i] ?? steps.appendChild(row()), step.author, step.text, step.literal);
   });
   if (details.partial) {
-    updateRow(steps.children[details.steps.length] ?? steps.appendChild(row()), "Gizmo", details.partial);
+    updateRow(steps.children[details.steps.length] ?? steps.appendChild(row()), details.speaker ?? "Gizmo", details.partial);
   }
   while (steps.children.length > details.steps.length + Number(!!details.partial)) steps.lastChild.remove();
 }
@@ -58,13 +58,14 @@ function updateTranscript(start, rows) {
     const node = transcript.children[start + offset] ?? transcript.appendChild(turn());
     const [user, status, details, reply] = node.children;
     if (data.steps) {
-      updateRow(user, "You", data.user);
-      updateRow(reply, "Gizmo", data.reply);
+      updateRow(user, data.source ?? "You", data.user);
+      updateRow(reply, data.speaker ?? "Gizmo", data.reply);
       details.steps = data.steps;
     }
+    details.speaker = data.speaker;
     details.partial = data.partial;
     const hasSteps = details.steps.length > 0 || !!data.partial;
-    status.hidden = hasSteps;
+    status.hidden = hasSteps || !data.label;
     details.hidden = !hasSteps;
     const label = hasSteps ? details.firstChild : status;
     if (label.textContent !== data.label) label.textContent = data.label;

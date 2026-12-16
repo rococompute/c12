@@ -34,20 +34,22 @@ struct PanelContentView: View {
         switch panel.panelType {
         case .terminal:
             if let terminalPanel = panel as? TerminalPanel {
-                TerminalPanelView(
-                    panel: terminalPanel,
-                    paneInteractionRuntime: workspace.paneInteractionRuntime,
-                    areaId: paneId.id,
-                    drawsPortalTopFrameEdge: true,
-                    isFocused: isFocused,
-                    isVisibleInUI: isVisibleInUI,
-                    portalPriority: portalPriority,
-                    isSplit: isSplit,
-                    appearance: appearance,
-                    hasUnreadNotification: hasUnreadNotification,
-                    onFocus: onFocus,
-                    onTriggerFlash: onTriggerFlash
-                )
+                GremlinPaneHost(panel: terminalPanel, visible: isVisibleInUI, requestFocus: onRequestPanelFocus) {
+                    TerminalPanelView(
+                        panel: terminalPanel,
+                        paneInteractionRuntime: workspace.paneInteractionRuntime,
+                        areaId: paneId.id,
+                        drawsPortalTopFrameEdge: true,
+                        isFocused: isFocused,
+                        isVisibleInUI: isVisibleInUI,
+                        portalPriority: portalPriority,
+                        isSplit: isSplit,
+                        appearance: appearance,
+                        hasUnreadNotification: hasUnreadNotification,
+                        onFocus: onFocus,
+                        onTriggerFlash: onTriggerFlash
+                    )
+                }
             }
         case .browser:
             if let browserPanel = panel as? BrowserPanel {

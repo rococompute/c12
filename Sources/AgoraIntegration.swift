@@ -131,6 +131,7 @@ private final class AgoraRegistryIntegration {
     private var presentedGroup = false
     private var seen = Set<String>()
     private(set) var orchestratorWorkspaces = Set<UUID>()
+    private var marketLayoutGeneration: [UUID: Date] = [:]
     private var threadCreatedAt: [String: Date] = [:]
     private var removing = Set<String>()
 
@@ -403,6 +404,7 @@ private final class AgoraRegistryIntegration {
                         _ = candidate.closePanel(panel.id, force: true)
                     }
                 }
+                marketLayoutGeneration.removeValue(forKey: workspace.id)
                 bindings.workspaces[key] = workspace.id
                 seen.insert(key)
                 continue
@@ -437,7 +439,10 @@ private final class AgoraRegistryIntegration {
             workspace.setCustomTitle(view.observer.market == nil ? String(localized: "agora.backend.title", defaultValue: "Agora backend") : view.title)
             workspace.groupId = group
             workspace.focusedTerminalPanel?.agoraObserver = firstObserver
-            if let run, let planPath { configureMarket(workspace, run: run, planPath: planPath, firstAgentReady: true) }
+            if let run, let planPath {
+                configureMarket(workspace, run: run, planPath: planPath, firstAgentReady: true)
+                marketLayoutGeneration[workspace.id] = marketGeneration(planPath)
+            }
             setServiceTitles(in: workspace, observer: view.observer)
             bindings.workspaces[key] = workspace.id
             seen.insert(key)
@@ -512,6 +517,10 @@ private final class AgoraRegistryIntegration {
 
         let terminals = workspace.panels.values.compactMap { $0 as? TerminalPanel }
         let agentPanel = terminals.first { $0.agoraObserver == agent }
+        let transcript = participant.provider == "gremlin" ? agent : nil
+        if let agentPanel, agentPanel.gremlinTranscriptObserver != transcript {
+            agentPanel.gremlinTranscriptObserver = transcript
+        }
         let review = terminals.first { $0.agoraObserver == plan }
         var markdown = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == planPath }
         let chat = workspace.panels.values.compactMap { $0 as? GizmoChatPanel }.first
@@ -543,6 +552,7 @@ private final class AgoraRegistryIntegration {
                     guard existing == nil || !seen.contains(agent.key), let command = agent.command(configuration: configuration),
                           let panel = workspace.newTerminalSurface(inPane: pane, focus: false, initialCommand: command) else { return }
                     panel.agoraObserver = agent
+                    panel.gremlinTranscriptObserver = transcript
                     workspace.setPanelCustomTitle(panelId: panel.id, title: participant.provider)
                 }
                 seen.insert(agent.key)
@@ -600,6 +610,7 @@ private final class AgoraRegistryIntegration {
                   let panel = workspace.newTerminalSplit(from: planPanel.id, orientation: .horizontal,
                                                          focus: false, initialCommand: command) {
             panel.agoraObserver = agent
+            panel.gremlinTranscriptObserver = transcript
             workspace.setPanelCustomTitle(panelId: panel.id, title: participant.provider)
             seen.insert(agent.key)
         }
@@ -766,6 +777,7 @@ private final class AgoraRegistryIntegration {
                       bound[workspace.id] != nil || !shown.contains(where: { $0 == nil }) else { continue }
                 manager.closeWorkspace(workspace)
                 guard !manager.workspaces.contains(where: { $0.id == workspace.id }) else { continue }
+                marketLayoutGeneration.removeValue(forKey: workspace.id)
                 marketsChanged(in: manager)
                 let gone = { (key: String) in markets.contains { key == "market/" + $0 || key.hasPrefix("market/" + $0 + "/") } }
                 bindings.workspaces = bindings.workspaces.filter { !gone($0.key) && $0.value != workspace.id }
@@ -781,7 +793,19 @@ private final class AgoraRegistryIntegration {
         NotificationCenter.default.post(name: .sidebarGraphAgoraMarketsChanged, object: manager)
     }
 
+    private func marketGeneration(_ planPath: String) -> Date? {
+        let directory = URL(fileURLWithPath: planPath).deletingLastPathComponent()
+        return try? directory.resourceValues(forKeys: [.creationDateKey]).creationDate
+    }
+
     private func upgradeMarket(_ workspace: Workspace, run: AgoraServiceSnapshot.Run, planPath: String) {
+        for case let terminal as TerminalPanel in workspace.panels.values {
+            guard let descriptor = terminal.agoraObserver, descriptor.stream == .agent,
+                  descriptor.root == configuration.stateDirectory.path, descriptor.market == run.id,
+                  let participant = run.participants.first(where: { $0.name == descriptor.participant }) else { continue }
+            let target = participant.provider == "gremlin" ? descriptor : nil
+            if terminal.gremlinTranscriptObserver != target { terminal.gremlinTranscriptObserver = target }
+        }
         // Refresh the old generated default once; explicit custom names survive.
         if (workspace.customTitle ?? workspace.title) == run.id, run.workspaceTitle != run.id {
             workspace.setCustomTitle(run.workspaceTitle, recordRename: false)
@@ -792,6 +816,22 @@ private final class AgoraRegistryIntegration {
                   let participant = observer.participant,
                   workspace.panelCustomTitles[terminal.id] == participant + " / Pantheon" else { continue }
             workspace.setPanelCustomTitle(panelId: terminal.id, title: participant + " / Market")
+        }
+        // A finished or torn-down market can leave its plan behind. If the same
+        // ID starts again between polls, restore the participant layout once.
+        if let generation = marketGeneration(planPath) {
+            let plan = workspace.panels.values.compactMap { $0 as? MarkdownPanel }.first { $0.filePath == planPath }
+            plan?.recoverAvailableFile()
+            if marketLayoutGeneration[workspace.id] != generation {
+                if workspace.panels.count == 1, let plan, let first = run.participants.first {
+                    guard let command = observer(run, first, .agent).command(configuration: configuration),
+                          let anchor = workspace.newTerminalSplit(from: plan.id, orientation: .horizontal,
+                                                                 focus: false, initialCommand: command) else { return }
+                    arrangeParticipants(in: workspace, run: run, anchor: anchor)
+                    if let manager = workspace.owningWorkspaceManager { marketsChanged(in: manager) }
+                }
+                marketLayoutGeneration[workspace.id] = generation
+            }
         }
         // Native panel descriptors survive even when the preference cache did
         // not. A user's closed tabs and rearranged splits are not rebuilt on polls.
@@ -842,6 +882,7 @@ private final class AgoraRegistryIntegration {
             }
             if index < columns { tops.append(agent) }
             agent.agoraObserver = observer(run, participant, .agent)
+            if participant.provider == "gremlin" { agent.gremlinTranscriptObserver = agent.agoraObserver }
             workspace.setPanelCustomTitle(panelId: agent.id, title: participant.name)
             guard let pane = workspace.paneId(forPanelId: agent.id),
                   let command = observer(run, participant, .node).command(configuration: configuration),

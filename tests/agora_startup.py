@@ -447,6 +447,30 @@ try:
     wait(lambda: build_panel() is None)
     check("retained stopped markets remain stopped", not list((runtime / "processes").glob("*.json")))
     market_id = alpha_workspace()["id"]
+    # Reproduce a plan-only saved workspace while the old ID is reused offline.
+    for panel in rpc("panel.list", workspace_id=market_id)["panels"]:
+        if panel["id"] != plan_panel["id"]:
+            rpc("panel.close", workspace_id=market_id, panel_id=panel["id"])
+    rpc("session.save")
+    process.terminate(); process.wait(timeout=15); process = None
+    cli("market", "teardown", "retained")
+    cli("market", "create", "retained", "--repo", seed, "--goal", goal, "--disposable-agents",
+        "--participant", "author=sh", "--participant", "reviewer=sh", "--participant", "verifier=sh")
+    launch(True)
+    expected_titles = {title for name in ("author", "reviewer", "verifier")
+                       for title in (name, name + " / Market")}
+    def recovered_market():
+        panels = rpc("panel.list", workspace_id=market_id)["panels"]
+        return (len(panels) == 7 and any(p["id"] == plan_panel["id"] for p in panels)
+                and {p["title"] for p in panels if p["type"] == "terminal"} == expected_titles)
+    check("a recreated market restores its participant panes alongside the original plan", wait(recovered_market))
+    graph = rpc("system.tree", scope="window", include_sidebar_graph=True)["windows"][0]["sidebar_graph"]
+    market = next(w for group in graph["items"] for w in group.get("members", [])
+                  if w["id"].lower() == market_id.lower())
+    observers = [surface.get("agoraObserver", {}) for pane in market["panes"] for surface in pane["surfaces"]]
+    check("the sidebar graph binds each recovered agent to its market",
+          {o.get("participant") for o in observers if o.get("market") == "retained" and o.get("stream") == "agent"}
+          == {"author", "reviewer", "verifier"})
     cli("market", "teardown", "retained")
     wait(lambda: market_id not in [w["id"] for w in rpc("workspace.list")["workspaces"]])
     left = groups()

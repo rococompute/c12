@@ -748,6 +748,13 @@ final class MarkdownPanel: Panel, ObservableObject {
 
     // MARK: - File I/O
 
+    func recoverAvailableFile() {
+        guard !isClosed, isFileUnavailable, let path = filePath,
+              FileManager.default.isReadableFile(atPath: path) else { return }
+        loadFileContent()
+        if fileWatchSource == nil { startFileWatcher() }
+    }
+
     private func loadFileContent() {
         guard let filePath else {
             content = ""
@@ -913,7 +920,7 @@ final class MarkdownPanel: Panel, ObservableObject {
         watchQueue.asyncAfter(deadline: .now() + Self.reattachDelay) { [weak self] in
             guard let self else { return }
             DispatchQueue.main.async {
-                guard !self.isClosed, let filePath = self.filePath else { return }
+                guard !self.isClosed, self.fileWatchSource == nil, let filePath = self.filePath else { return }
                 if FileManager.default.fileExists(atPath: filePath) {
                     self.isFileUnavailable = false
                     self.loadFileContent()
