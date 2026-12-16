@@ -81,16 +81,14 @@ func sidebarActiveForegroundNSColor(
     return baseColor.withAlphaComponent(clampedOpacity)
 }
 
-// c11 brand accent. Stage 11 is void-dominant; accent is a single gold
-// regardless of appearance. See `BrandColors`.
+// The highlight colour: Everforest green, darker in the light appearance
+// (c11: one gold for both). See `BrandColors`.
 func cmuxAccentNSColor(for colorScheme: ColorScheme) -> NSColor {
-    _ = colorScheme
-    return BrandColors.accent
+    colorScheme == .light ? BrandColors.accentLight : BrandColors.accentDark
 }
 
 func cmuxAccentNSColor(for appAppearance: NSAppearance?) -> NSColor {
-    _ = appAppearance
-    return BrandColors.accent
+    BrandColors.accent(for: appAppearance)
 }
 
 func cmuxAccentNSColor() -> NSColor {
@@ -9119,7 +9117,7 @@ struct WorkspaceSidebar: View {
     }
 
     /// Drop target for a panel dragged out of a panel strip: the card under
-    /// the cursor takes the pane drop-zone highlight (the accent blue, a 25%
+    /// the cursor takes the pane drop-zone highlight (the highlight green, a 25%
     /// fill and a 2 pt border), and releasing moves the panel into that
     /// workspace's focused area. The operator stays where they are, so several
     /// panels can be moved in a row.
@@ -10999,7 +10997,7 @@ private struct SidebarNotificationsButton: View {
                     if notificationStore.unreadCount > 0 {
                         Text(verbatim: "\(min(notificationStore.unreadCount, 99))")
                             .font(.c12(size: 7, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(BrandColors.accentInkSwiftUI)
                             .frame(minWidth: 11, minHeight: 11)
                             .background(Circle().fill(cmuxAccentColor()))
                             .offset(x: 2, y: 1)
@@ -12136,11 +12134,11 @@ enum WorkspacePulseDividerColorResolver {
         customHex: String?,
         colorScheme: ColorScheme
     ) -> NSColor {
-        guard let customHex else { return BrandColors.accent }
+        guard let customHex else { return cmuxAccentNSColor(for: colorScheme) }
         return WorkspaceColorSettings.displayNSColor(
             hex: customHex,
             colorScheme: colorScheme
-        ) ?? BrandColors.accent
+        ) ?? cmuxAccentNSColor(for: colorScheme)
     }
 }
 
@@ -12312,12 +12310,12 @@ private struct WorkspaceRowView: View, Equatable {
         isHovering && canCloseWorkspace
     }
 
-    /// Accent blue on the selected card, like the visible panel's number in the
+    /// The highlight green on the selected card, like the visible panel's number in the
     /// panel bar; muted elsewhere. A custom-tinted selected card keeps its
     /// inverted foreground so the number stays legible on the tint.
     private var workspaceIdColor: Color {
         guard isActive else { return activeSecondaryColor(0.55) }
-        return usesInvertedActiveForeground ? activePrimaryTextColor : Color(nsColor: BrandColors.accent)
+        return usesInvertedActiveForeground ? activePrimaryTextColor : BrandColors.accentSwiftUI
     }
 
     private var remoteWorkspaceSidebarText: String? {
@@ -12775,7 +12773,7 @@ private struct WorkspaceRowView: View, Equatable {
                     .truncationMode(.tail)
                     .layoutPriority(1)
 
-                // c12: blue badge of this workspace's panels asking for
+                // c12: green badge of this workspace's panels asking for
                 // something (flagged plus waiting); nothing at zero.
                 C12AttentionBadge(count: attentionCount,
                                   fontSize: chromeTokens.sidebarWorkspaceDetail,
@@ -13775,7 +13773,7 @@ private struct WorkspaceRowView: View, Equatable {
                         defaultValue: "Enter a hex color in the format #RRGGBB."
                     ),
                     defaultValue: seed,
-                    placeholder: "#268BD2",
+                    placeholder: "#A7C080",
                     confirmLabel: String(
                         localized: "alert.customColor.apply",
                         defaultValue: "Apply"
@@ -13819,7 +13817,7 @@ private struct WorkspaceRowView: View, Equatable {
         alert.informativeText = String(localized: "alert.customColor.message", defaultValue: "Enter a hex color in the format #RRGGBB.")
 
         let input = NSTextField(string: seed)
-        input.placeholderString = "#268BD2"
+        input.placeholderString = "#A7C080"
         input.frame = NSRect(x: 0, y: 0, width: 240, height: 22)
         alert.accessoryView = input
         alert.addButton(withTitle: String(localized: "alert.customColor.apply", defaultValue: "Apply"))
@@ -15146,7 +15144,7 @@ private struct SidebarVisualEffectBackground: NSViewRepresentable {
 /// The window's own background (Ghostty's background colour and opacity),
 /// kept live, so the sidebar reads as part of the window rather than a
 /// separately tinted material.
-/// c12: the sidebar paints the terminal background (RGB 36,39,45 by default,
+/// c12: the sidebar paints the terminal background (#333C43 by default,
 /// `Resources/ghostty/c11-default.conf`), kept live as it changes.
 private struct SidebarWindowBackground: View {
     @State private var color = GhosttyBackgroundTheme.currentColor()

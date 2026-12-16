@@ -17,9 +17,9 @@ import AppKit
 /// Local palette for the tokens `BrandColors` does not expose (exact prototype hex),
 /// kept private so we never collide with another feature's shim.
 private enum PickerPalette {
-    /// c12: Solarized base02 mixed halfway toward base03 (prototype: #1f1f22)
+    /// c12: Everforest bg1 (prototype: #1f1f22)
     static let surface2 = BrandColors.surface2SwiftUI
-    /// c12: Solarized base02 (prototype: #2d2d32)
+    /// c12: Everforest bg2 (prototype: #2d2d32)
     static let surface3 = BrandColors.surface3SwiftUI
     /// gold @ 0.10 (the prototype's `--gold-ghost`)
     static let goldGhost = BrandColors.goldSwiftUI.opacity(0.10)

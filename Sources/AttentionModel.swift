@@ -39,7 +39,7 @@ final class PanelFlagKindRegistry: @unchecked Sendable {
     static let storageKey = "attention.flagKinds.v1"
     static let didChangeNotification = Notification.Name("c11.panelFlagKindsDidChange")
     static let builtIns: [PanelFlagKind] = [
-        PanelFlagKind(id: "chief-of-staff", name: "Chief of Staff", color: .green, emoji: nil),
+        PanelFlagKind(id: "chief-of-staff", name: "Chief of Staff", color: .blue, emoji: nil),
         PanelFlagKind(id: "merge-issue", name: "Merge Issue", color: .red, emoji: nil),
     ]
 

@@ -644,17 +644,16 @@ private struct MarkdownReaderToolbar: View {
 
 private struct MarkdownReaderPalette {
     let isDark: Bool
-    // c12: the dark shell matches the viewer's Solarized Dark theme (paper
-    // and chrome base03, ink base1, secondary base00, rule base01, controls
-    // base02).
-    var paper: Color { isDark ? Self.solarized(0x24272D) : Color(nsColor: NSColor(calibratedWhite: 0.985, alpha: 1)) }
-    var chrome: Color { isDark ? Self.solarized(0x24272D) : Color(nsColor: NSColor(calibratedWhite: 0.93, alpha: 1)) }
-    var ink: Color { isDark ? Self.solarized(0x93A1A1) : Color(nsColor: NSColor(calibratedWhite: 0.08, alpha: 1)) }
-    var secondary: Color { isDark ? Self.solarized(0x657B83) : Color(nsColor: NSColor(calibratedWhite: 0.38, alpha: 1)) }
-    var rule: Color { isDark ? Self.solarized(0x586E75) : Color(nsColor: NSColor(calibratedWhite: 0.7, alpha: 1)) }
-    var selected: Color { isDark ? Self.solarized(0x073642) : Color(nsColor: NSColor(calibratedWhite: 0.89, alpha: 1)) }
+    // c12: the dark shell matches the viewer's Everforest Dark Soft theme
+    // (paper and chrome bg0, ink fg, secondary grey2, rule bg4, controls bg2).
+    var paper: Color { isDark ? Self.everforest(0x333C43) : Color(nsColor: NSColor(calibratedWhite: 0.985, alpha: 1)) }
+    var chrome: Color { isDark ? Self.everforest(0x333C43) : Color(nsColor: NSColor(calibratedWhite: 0.93, alpha: 1)) }
+    var ink: Color { isDark ? Self.everforest(0xD3C6AA) : Color(nsColor: NSColor(calibratedWhite: 0.08, alpha: 1)) }
+    var secondary: Color { isDark ? Self.everforest(0x9DA9A0) : Color(nsColor: NSColor(calibratedWhite: 0.38, alpha: 1)) }
+    var rule: Color { isDark ? Self.everforest(0x555F66) : Color(nsColor: NSColor(calibratedWhite: 0.7, alpha: 1)) }
+    var selected: Color { isDark ? Self.everforest(0x434F55) : Color(nsColor: NSColor(calibratedWhite: 0.89, alpha: 1)) }
 
-    private static func solarized(_ rgb: Int) -> Color {
+    private static func everforest(_ rgb: Int) -> Color {
         Color(nsColor: NSColor(
             srgbRed: CGFloat((rgb >> 16) & 0xFF) / 255,
             green: CGFloat((rgb >> 8) & 0xFF) / 255,

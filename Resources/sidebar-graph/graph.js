@@ -36,7 +36,7 @@
   }
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#268bd2", surface: "#1e1e1e", done: "#b58900", waiting: "#268bd2", fontSize: 12, fontFamilies: [] };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#5a5a5a", accent: "#a7c080", surface: "#1e1e1e", done: "#dbbc7f", waiting: "#a7c080", fontSize: 12, fontFamilies: [] };
   // Labels use the terminal's font. Ghostty's default, JetBrains Mono, is
   // bundled (vendor/fonts.css); start loading it before the first fit
   // measures label widths.
@@ -247,9 +247,9 @@
         node.color = theme.done;
       } else if (node.waiting) node.color = theme.waiting;
       // Remote compute wins over the browser violet; builds are magenta wherever they run.
-      else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D33682";
-      else if (node.kind === "database" || node.kind === "table") node.color = "#B58900";
-      else if (node.browserTab) node.color = "#6C71C4";
+      else if ((surface && surface.remoteCompute) || (observer && observer.stream === "builds")) node.color = "#D699B6";
+      else if (node.kind === "database" || node.kind === "table") node.color = "#DBBC7F";
+      else if (node.browserTab) node.color = "#7FBBB3";
       else node.color = nodeColor(Math.min(node.depth, NODE_COLOR_LEVELS - 1) / (NODE_COLOR_LEVELS - 1));
       node.agoraGroup = node.isAgora === true || !!(parentNode && parentNode.agoraGroup);
       nodesById.set(node.id, node);
@@ -331,7 +331,7 @@
     });
     nodes.forEach(function (node) {
       node.ring = nodesById.has(selectedResource) ? node.id === selectedResource : node === highlighted;
-      // Databases and tables stay yellow. A blue outline marks a database
+      // Databases and tables stay yellow. A highlight outline marks a database
       // while it is open (its tables showing), whether or not it is selected,
       // and the selected table.
       var keepsColor = node.completedThreadPlan || node.kind === "database" || node.kind === "table";

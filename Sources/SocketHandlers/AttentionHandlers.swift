@@ -261,7 +261,7 @@ extension TerminalController {
                   let color = PanelFlagColorToken(rawValue: colorRaw) else {
                 return .err(
                     code: "invalid_params",
-                    message: "id, name, and color (green, red, pink, or teal) are required",
+                    message: "id, name, and color (green, red, pink, teal, or blue) are required",
                     data: nil
                 )
             }

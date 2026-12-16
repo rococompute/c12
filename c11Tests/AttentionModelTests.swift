@@ -194,7 +194,7 @@ final class AttentionModelTests: XCTestCase {
         let registry = PanelFlagKindRegistry(defaults: defaults)
 
         XCTAssertEqual(registry.kind(id: "chief-of-staff"), PanelFlagKind(
-            id: "chief-of-staff", name: "Chief of Staff", color: .green, emoji: nil
+            id: "chief-of-staff", name: "Chief of Staff", color: .blue, emoji: nil
         ))
         XCTAssertEqual(registry.kind(id: "merge-issue"), PanelFlagKind(
             id: "merge-issue", name: "Merge Issue", color: .red, emoji: nil
@@ -970,7 +970,7 @@ final class AttentionModelTests: XCTestCase {
         XCTAssertTrue(kinds.contains { $0["id"] as? String == "merge-issue" })
 
         let invalid = try send("flag.kind.set", params: [
-            "id": id, "name": "Socket Test", "color": "blue",
+            "id": id, "name": "Socket Test", "color": "mauve",
         ], requestID: 183)
         XCTAssertEqual(invalid["ok"] as? Bool, false)
         XCTAssertEqual((invalid["error"] as? [String: Any])?["code"] as? String, "invalid_params")

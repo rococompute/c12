@@ -1868,7 +1868,7 @@ extension TerminalController {
             guard let color = FlashAppearance.parseHex(raw) else {
                 return .err(
                     code: "invalid_argument",
-                    message: "--color must be a hex value like #268BD2.",
+                    message: "--color must be a hex value like #A7C080.",
                     data: ["color": raw]
                 )
             }

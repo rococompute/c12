@@ -165,13 +165,13 @@ struct SidebarGraphPayload: Encodable, Equatable {
         }
         let dark = colorScheme == .dark
         let theme = Theme(
-            // c12: Solarized Dark tones (base1, base00, base01, base02).
-            ink: dark ? "#93A1A1" : "#1F1F1F",
-            muted: dark ? "#657B83" : "#6E6E6E",
-            edge: dark ? "#586E75" : "#C4C4C4",
+            // c12: Everforest Dark Soft tones (fg, grey2, bg5, bg2).
+            ink: dark ? "#D3C6AA" : "#1F1F1F",
+            muted: dark ? "#9DA9A0" : "#6E6E6E",
+            edge: dark ? "#5D6B66" : "#C4C4C4",
             accent: PanelFocusBorder.color(workspace: manager.selectedWorkspace, focused: true).hexString(),
-            surface: dark ? "#073642" : "#FFFFFF",
-            waiting: BrandColors.accentHex,
+            surface: dark ? "#434F55" : "#FFFFFF",
+            waiting: dark ? BrandColors.accentHex : BrandColors.accentLightHex,
             fontSize: Double(GhosttyApp.shared.configuredFontSizePoints() ?? Float(GhosttyConfig.load().fontSize)),
             fontFamilies: GhosttyConfig.load().fontFamilies
         )

@@ -5565,12 +5565,12 @@ final class Workspace: Identifiable, ObservableObject {
     }
 
     /// The cold line of an agent whose prompt cache expired, so the next
-    /// message re-caches its whole context. c12 dark: Solarized orange, the
+    /// message re-caches its whole context. c12 dark: Everforest orange, the
     /// one accent no other mark uses (c11: #5287D6 blue); light: dark blue,
     /// darker than the generic flag. Each value keeps a 2pt line above 3:1
     /// against its chrome.
     nonisolated static func promptCacheColdHex(lightBackground: Bool) -> String {
-        lightBackground ? "#2C5597" : "#CB4B16"
+        lightBackground ? "#2C5597" : "#E69875"
     }
 
     /// The mark's recolor: a named flag uses its adaptive token, generic flag
@@ -5585,8 +5585,8 @@ final class Workspace: Identifiable, ObservableObject {
         usageLimited: Bool = false
     ) -> String? {
         switch ActivityMarkTint.resolve(flagged: isFlagged, promptCacheExpired: promptCacheExpired, usageLimited: usageLimited) {
-        case .flag: return flagKind?.colorHex(lightBackground: lightBackground) ?? "#6C71C4"
-        case .usageLimit: return lightBackground ? "#B42318" : "#DC322F"
+        case .flag: return flagKind?.colorHex(lightBackground: lightBackground) ?? (lightBackground ? "#6C71C4" : "#D699B6")
+        case .usageLimit: return lightBackground ? "#B42318" : "#E67E80"
         case .promptCacheCold: return promptCacheColdHex(lightBackground: lightBackground)
         case .lifecycle: return nil
         }
@@ -5596,12 +5596,13 @@ final class Workspace: Identifiable, ObservableObject {
     /// agent rollup bar, and bonsplit surface-tab activity chips.
     ///
     /// running/idle/cold are a neutral white-to-gray ramp (running most present,
-    /// cold most receded) so `waiting` gold stays the only chromatic lifecycle
+    /// cold most receded) so `waiting` green stays the only chromatic lifecycle
     /// color in the chrome: the brand's deliberate "needs you" signal. Two
     /// modifiers recolor a mark: a flag kind (or generic violet) wins, then blue on a cold mark
     /// whose prompt cache expired. Delegates keep these colors and draw a
-    /// lineage baseline instead. c12: the dark set is Solarized (running
-    /// base2, idle base1, cold base01, waiting blue on a base03 ink).
+    /// lineage baseline instead. c12: the dark set is Everforest
+    /// Dark Soft (running fg, idle grey2, cold grey0, waiting green on a bg0
+    /// ink); waiting on light is the same green, darkened.
     nonisolated static func resolvedSurfaceTabActivityColors(
         from backgroundColor: NSColor
     ) -> BonsplitConfiguration.Appearance.TabActivityColors {
@@ -5610,16 +5611,16 @@ final class Workspace: Identifiable, ObservableObject {
                 runningHex: "#1D2024",
                 idleHex: "#585D66",
                 coldHex: "#8D939C",
-                waitingHex: "#35688C",
+                waitingHex: BrandColors.accentOnLightHex.uppercased(),
                 waitingInkHex: "#FFFDF8"
             )
         }
         return .init(
-            runningHex: "#EEE8D5",
-            idleHex: "#93A1A1",
-            coldHex: "#586E75",
-            waitingHex: "#268BD2",
-            waitingInkHex: "#002B36"
+            runningHex: "#D3C6AA",
+            idleHex: "#9DA9A0",
+            coldHex: "#7A8478",
+            waitingHex: "#A7C080",
+            waitingInkHex: "#333C43"
         )
     }
 
@@ -5636,14 +5637,25 @@ final class Workspace: Identifiable, ObservableObject {
         )
     }
 
-    private static func resolvedActiveIndicatorHex(context: ThemeContext?) -> String? {
+    private static func resolvedActiveIndicatorHex(context: ThemeContext?, on backgroundColor: NSColor) -> String? {
         guard let context else { return nil }
         let manager = ThemeManager.shared
         guard manager.isEnabled else { return nil }
         guard let color: NSColor = manager.resolve(.tabBar_activeIndicator, context: context) else {
             return nil
         }
-        return color.hexString(includeAlpha: color.alphaComponent < 0.999)
+        return activeIndicatorHex(for: color, workspaceColor: context.workspaceColor, on: backgroundColor)
+    }
+
+    /// On a light background a workspace without a colour of its own takes the
+    /// darker highlight (`BrandColors.accentOnLightHex`), as its waiting marks do.
+    private static func activeIndicatorHex(
+        for color: NSColor, workspaceColor: String?, on backgroundColor: NSColor
+    ) -> String {
+        let hex = color.hexString(includeAlpha: color.alphaComponent < 0.999)
+        guard workspaceColor == nil, backgroundColor.isLightColor,
+              hex == BrandColors.accentHex.uppercased() else { return hex }
+        return BrandColors.accentOnLightHex.uppercased()
     }
 
     private static func bonsplitAppearance(
@@ -5653,7 +5665,7 @@ final class Workspace: Identifiable, ObservableObject {
         tokens: ChromeScaleTokens = .standard
     ) -> BonsplitConfiguration.Appearance {
         let divider = resolvedDividerPresentation()
-        let activeIndicatorHex = resolvedActiveIndicatorHex(context: context)
+        let activeIndicatorHex = resolvedActiveIndicatorHex(context: context, on: backgroundColor)
         var appearance = BonsplitConfiguration.Appearance(
             splitButtonTooltips: Self.currentSplitButtonTooltips(),
             enableAnimations: false,
@@ -5816,7 +5828,9 @@ final class Workspace: Identifiable, ObservableObject {
                 nextHex = themed.hexString(includeAlpha: themed.alphaComponent < 0.999)
             }
             if let activeIndicatorColor: NSColor = ThemeManager.shared.resolve(.tabBar_activeIndicator, context: context) {
-                nextActiveIndicatorHex = activeIndicatorColor.hexString(includeAlpha: activeIndicatorColor.alphaComponent < 0.999)
+                nextActiveIndicatorHex = Self.activeIndicatorHex(
+                    for: activeIndicatorColor, workspaceColor: context.workspaceColor, on: backgroundColor
+                )
             }
         }
 
@@ -14055,7 +14069,7 @@ extension Workspace: BonsplitDelegate {
         }
 
         // Converge AppKit first responder with bonsplit's selected tab in the focused pane.
-        // Without this, keyboard input can remain on a different terminal than the blue tab indicator.
+        // Without this, keyboard input can remain on a different terminal than the tab indicator.
         if reassertAppKitFocus, let terminalPanel = panel as? TerminalPanel {
             if shouldMoveTerminalSurfaceFocus(for: activationIntent),
                !terminalPanel.hostedView.isSurfaceViewFirstResponder() {
@@ -15804,7 +15818,7 @@ extension Workspace: BonsplitDelegate {
     }
 
     private func promptCustomPanelColor(panelId: UUID) {
-        let seed = panelCustomColors[panelId] ?? "#268BD2"
+        let seed = panelCustomColors[panelId] ?? "#A7C080"
         let alert = NSAlert()
         alert.messageText = String(
             localized: "alert.tabColor.title",
@@ -15816,7 +15830,7 @@ extension Workspace: BonsplitDelegate {
         )
 
         let input = NSTextField(string: seed)
-        input.placeholderString = "#268BD2"
+        input.placeholderString = "#A7C080"
         input.frame = NSRect(x: 0, y: 0, width: 240, height: 22)
         alert.accessoryView = input
         alert.addButton(withTitle: String(

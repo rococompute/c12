@@ -361,13 +361,13 @@ final class WorkspacePulseDividerColorResolverTests: XCTestCase {
         )
     }
 
-    func testInvalidWorkspaceColorFallsBackToBrandGold() {
+    func testInvalidWorkspaceColorFallsBackToTheHighlight() {
         XCTAssertEqual(
             WorkspacePulseDividerColorResolver.resolve(
                 customHex: "not-a-color",
                 colorScheme: .light
             ).hexString(),
-            BrandColors.goldHex.uppercased()
+            BrandColors.accentLightHex.uppercased()
         )
     }
 }

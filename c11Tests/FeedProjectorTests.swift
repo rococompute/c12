@@ -57,7 +57,7 @@ final class FeedProjectorTests: XCTestCase {
         XCTAssertEqual(namedSnapshot["color"] as? String, "red")
         XCTAssertEqual(namedSnapshot["emoji"] as? String, "🧩")
         XCTAssertEqual(kind.colorHex(lightBackground: true), "#B42331")
-        XCTAssertEqual(kind.colorHex(lightBackground: false), "#DC322F")
+        XCTAssertEqual(kind.colorHex(lightBackground: false), "#E67E80")
 
         let genericRow = try XCTUnwrap(FeedProjector.project(
             journalRows: [], attention: [flag()], notes: [:], scope: .attention

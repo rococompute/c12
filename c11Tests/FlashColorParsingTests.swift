@@ -68,11 +68,14 @@ final class FlashColorParsingTests: XCTestCase {
         XCTAssertEqual(srgb.redComponent, 0xF5 / 255.0, accuracy: 0.001)
     }
 
-    func testDefaultColorIsC12AccentBlue() throws {
-        let srgb = try XCTUnwrap(FlashAppearance.defaultColor.usingColorSpace(.sRGB))
-        XCTAssertEqual(srgb.redComponent, 0x26 / 255.0, accuracy: 0.001)
-        XCTAssertEqual(srgb.greenComponent, 0x8B / 255.0, accuracy: 0.001)
-        XCTAssertEqual(srgb.blueComponent, 0xD2 / 255.0, accuracy: 0.001)
+    func testDefaultColorIsC12HighlightGreen() throws {
+        let srgb = try XCTUnwrap(BrandColors.accentDark.usingColorSpace(.sRGB))
+        XCTAssertEqual(srgb.redComponent, 0xA7 / 255.0, accuracy: 0.001)
+        XCTAssertEqual(srgb.greenComponent, 0xC0 / 255.0, accuracy: 0.001)
+        XCTAssertEqual(srgb.blueComponent, 0x80 / 255.0, accuracy: 0.001)
         XCTAssertEqual(srgb.alphaComponent, 1.0, accuracy: 0.001)
+        XCTAssertEqual(FlashAppearance.defaultColor, BrandColors.accent)
+        XCTAssertEqual(BrandColors.accent(for: NSAppearance(named: .aqua)), BrandColors.accentLight)
+        XCTAssertEqual(BrandColors.accent(for: NSAppearance(named: .darkAqua)), BrandColors.accentDark)
     }
 }

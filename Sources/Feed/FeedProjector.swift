@@ -25,23 +25,28 @@ enum FeedNoteError: String, Error, Equatable {
 
 /// A named flag carries a stable identifier and an immutable display snapshot.
 /// The generic flag has no kind and remains violet. Only these named tokens
-/// may tint a flag; gray, blue, gold and violet retain their existing meanings.
+/// may tint a flag; gray, orange, gold and violet retain their existing meanings.
+/// c12 adds blue: green is the highlight colour here, so a green flag would
+/// read as waiting.
 enum PanelFlagColorToken: String, CaseIterable, Codable, Hashable, Sendable {
     case green
     case red
     case pink
     case teal
+    case blue
 
     func hex(lightBackground: Bool) -> String {
         switch (self, lightBackground) {
         case (.green, true): return "#167A42"
-        case (.green, false): return "#859900"
+        case (.green, false): return "#A7C080"
         case (.red, true): return "#B42331"
-        case (.red, false): return "#DC322F"
+        case (.red, false): return "#E67E80"
         case (.pink, true): return "#A91D70"
-        case (.pink, false): return "#D33682"
+        case (.pink, false): return "#E07C9C"
+        case (.blue, true): return "#1F6FB5"
+        case (.blue, false): return "#7FBBB3"
         case (.teal, true): return "#00786F"
-        case (.teal, false): return "#2AA198"
+        case (.teal, false): return "#83C092"
         }
     }
 
@@ -51,6 +56,7 @@ enum PanelFlagColorToken: String, CaseIterable, Codable, Hashable, Sendable {
         case .red: return String(localized: "flag.kind.color.red", defaultValue: "Red")
         case .pink: return String(localized: "flag.kind.color.pink", defaultValue: "Pink")
         case .teal: return String(localized: "flag.kind.color.teal", defaultValue: "Teal")
+        case .blue: return String(localized: "flag.kind.color.blue", defaultValue: "Blue")
         }
     }
 }

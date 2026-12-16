@@ -324,7 +324,7 @@ struct EditorDraft: Equatable {
 // MARK: - Editor sheet chrome tokens
 
 private enum EditorTheme {
-    // c12: selection, and the flash of a saved row, are the highlight blue
+    // c12: selection, and the flash of a saved row, are the highlight green
     // (c11: gold); gold is left to the default, unsaved and override marks.
     static var selectedGhost: Color { BrandColors.accentSwiftUI.opacity(0.10) }
     static var selectedFaint: Color { BrandColors.accentFaintSwiftUI }

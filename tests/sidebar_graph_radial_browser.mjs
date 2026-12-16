@@ -95,22 +95,22 @@ try {
     { type: 'toggleDatabase', group: 'agora', id: databaseID });
   await render([dbGroup(true)]);
   const databaseDot = name => page.locator(`g.node[data-id="${databaseID}"] circle.dot`).getAttribute(name);
-  assert.equal(await databaseDot('fill'), '#B58900');
+  assert.equal(await databaseDot('fill'), '#DBBC7F');
   assert.equal(await databaseDot('stroke'), '#1670ba');
   assert.equal((await datum(databaseID)).ring, true);
   const table = page.locator('g.node').filter({ has: page.locator('text', { hasText: /^messages$/ }) });
   await table.locator('circle.dot').click();
   await render([dbGroup(true)]);
   assert(await table.evaluate(g => g.__data__.ring));
-  assert.equal(await table.locator('circle.dot').getAttribute('fill'), '#B58900');
+  assert.equal(await table.locator('circle.dot').getAttribute('fill'), '#DBBC7F');
   assert.equal(await table.locator('circle.dot').getAttribute('stroke'), '#1670ba');
   // open, it keeps its outline with a table selected
   assert.equal(await databaseDot('stroke'), '#1670ba');
   await page.locator(`g.node[data-id="${databaseID}"] circle.dot`).click();
   await render([dbGroup(false)]);
-  assert.equal(await databaseDot('fill'), '#B58900');
+  assert.equal(await databaseDot('fill'), '#DBBC7F');
   assert.notEqual(await databaseDot('stroke'), '#1670ba'); // closed, though selected
-  checks.push('database expansion, yellow with a blue outline while open, and table selection across refresh');
+  checks.push('database expansion, yellow with a highlight outline while open, and table selection across refresh');
 
   const plan = { id: 'thread-plan', title: 'PLAN.md', type: 'markdown', focused: true };
   for (const extraTab of [false, true]) {
@@ -121,7 +121,7 @@ try {
       await render([ws('thread', [{ id: 'plan-pane', focused: true, surfaces: tabs }])], true, 'thread');
       const leaf = page.locator(`g.node[data-id="${id}"]`);
       assert.equal(await leaf.locator('text').textContent(), done ? 'Done' : 'PLAN.md');
-      assert.equal(await leaf.locator('.dot').getAttribute('fill'), done ? '#b58900' : '#1670ba');
+      assert.equal(await leaf.locator('.dot').getAttribute('fill'), done ? '#dbbc7f' : '#1670ba');
       assert.equal(await leaf.locator('.dot').getAttribute('stroke'), '#1670ba');
       if (extraTab) assert.equal((await datum('notes')).label, 'PLAN.md');
     }
@@ -129,16 +129,16 @@ try {
   checks.push('Completed thread plans turn yellow and retain their focus outline.');
   const builds = { id: 'build-log', type: 'terminal', title: 'Builds', agoraObserver: { root: '/local/agora', market: 'calc', stream: 'builds' } };
   await render([ws('market', [{ id: 'build-pane', surfaces: [builds] }])]);
-  assert.equal(await page.locator('g.node[data-id="build-pane"] circle.dot').getAttribute('fill'), '#D33682');
+  assert.equal(await page.locator('g.node[data-id="build-pane"] circle.dot').getAttribute('fill'), '#D699B6');
   await render(participantItems({ ...participant, surfaces: [...participant.surfaces, builds] }));
-  assert.equal((await datum('build-log')).color, '#D33682');
-  checks.push('Builds are magenta in a dedicated pane and as a tab.');
+  assert.equal((await datum('build-log')).color, '#D699B6');
+  checks.push('Builds are purple in a dedicated pane and as a tab.');
   const browserTab = { id: 'qa', type: 'terminal', title: 'renamed', agoraObserver: observer('browser') };
   const qaPane = { ...participant, surfaces: [...participant.surfaces, browserTab] };
   const incoming = id => page.locator('g.links line').evaluateAll((lines, id) =>
     lines.map(line => line.__data__).filter(edge => edge.target.id === id).map(edge => edge.source.id).sort(), id);
   await render(participantItems(qaPane));
-  assert.equal((await datum('qa')).color, '#6C71C4');
+  assert.equal((await datum('qa')).color, '#7FBBB3');
   assert.equal((await datum('grok-pane')).label, '');
   assert.equal(await page.locator('g.node[data-id="grok-pane"] text').textContent(), '');
   assert.equal((await datum('qa')).label, 'grok-1 browser');
@@ -172,14 +172,14 @@ try {
   await render([ws('local', [{ id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser' }] }])], true, 'local');
   const dot = page.locator('g.node[data-id="local-pane"] circle.dot');
   assert.equal(await dot.getAttribute('fill'), '#1670ba');
-  assert.equal((await datum('local-pane')).color, '#6C71C4');
+  assert.equal((await datum('local-pane')).color, '#7FBBB3');
   const animationName = () => dot.evaluate(el => getComputedStyle(el).animationName);
   assert.equal(await animationName(), 'none');
   const waitingPane = { id: 'local-pane', focused: true, surfaces: [{ id: 'web', type: 'browser', waiting: true }] };
   await render([ws('local', [waitingPane])]);
-  assert.equal(await dot.getAttribute('fill'), '#268bd2');
+  assert.equal(await dot.getAttribute('fill'), '#a7c080');
   assert.equal(await animationName(), 'waiting-pulse');
-  assert.equal(await dot.getAttribute('stroke'), '#268bd2');
+  assert.equal(await dot.getAttribute('stroke'), '#a7c080');
   assert.deepEqual(await dot.evaluate(el => {
     const pulse = el.getAnimations()[0];
     pulse.pause();
@@ -198,22 +198,22 @@ try {
   waitingPane.surfaces[0].waiting = false;
   await render([ws('local', [waitingPane])]);
   assert.equal(await animationName(), 'none');
-  assert.equal(await dot.getAttribute('fill'), '#6C71C4');
+  assert.equal(await dot.getAttribute('fill'), '#7FBBB3');
   checks.push('focus matches the pane accent and waiting pulses independently, respecting reduced motion');
-  checks.push('The agent and violet browser are sibling leaves; moving the browser preserves only its new parent edge.');
+  checks.push('The agent and blue browser are sibling leaves; moving the browser preserves only its new parent edge.');
   const remoteAgent = { ...participant.surfaces[0], waiting: false, remoteCompute: true };
   const remoteBrowser = { ...browserTab, remoteCompute: true };
   const remotePane = { ...participant, surfaces: [remoteAgent, participant.surfaces[1], remoteBrowser] };
   await render(participantItems(remotePane));
-  assert.equal((await datum('grok-pane')).color, '#D33682');
-  assert.equal((await datum('grok-agent')).color, '#D33682');
-  assert.equal((await datum('qa')).color, '#D33682');
+  assert.equal((await datum('grok-pane')).color, '#D699B6');
+  assert.equal((await datum('grok-agent')).color, '#D699B6');
+  assert.equal((await datum('qa')).color, '#D699B6');
   await render(participantItems({ ...participant, surfaces: [remoteAgent, participant.surfaces[1]] }));
-  assert.equal((await datum('grok-pane')).color, '#D33682');
+  assert.equal((await datum('grok-pane')).color, '#D699B6');
   remoteAgent.remoteCompute = false;
   await render(participantItems({ ...participant, surfaces: [remoteAgent, participant.surfaces[1]] }));
-  assert.notEqual((await datum('grok-pane')).color, '#D33682');
-  checks.push('Remote agents and their browsers are magenta, and local placements reset.');
+  assert.notEqual((await datum('grok-pane')).color, '#D699B6');
+  checks.push('Remote agents and their browsers are purple, and local placements reset.');
   const serviceWorkspace = ws('service-workspace', [{
     id: 'service-pane', selectedSurfaceId: 'service-surface', focused: true,
     surfaces: [{ id: 'service-surface', title: 'Agora service', type: 'terminal',

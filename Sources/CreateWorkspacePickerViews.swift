@@ -313,13 +313,13 @@ extension View {
     }
 }
 
-/// The green "already open in c11" dot.
+/// The blue "already open in c11" dot.
 struct OpenDot: View {
     var body: some View {
         Circle()
-            .fill(WorkspaceChromePalette.green)
+            .fill(WorkspaceChromePalette.open)
             .frame(width: 6, height: 6)
-            .overlay(Circle().stroke(WorkspaceChromePalette.green.opacity(0.25), lineWidth: 2))
+            .overlay(Circle().stroke(WorkspaceChromePalette.open.opacity(0.25), lineWidth: 2))
     }
 }
 

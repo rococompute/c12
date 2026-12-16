@@ -879,28 +879,30 @@ private struct TipPalette {
         )
     }
 
-    /// c12: the highlight blue, as the rail's selected row and the waiting
-    /// marks it previews; waiting is muted on light (c11: gold #d4a72c and
+    /// c12: the highlight green, as the rail's selected row and the waiting
+    /// marks it previews; both are darker on light (c11: gold #d4a72c and
     /// amber #e0a030).
-    private static let accent = rgb(0x268bd2)
+    private static let accent = rgb(0xa7c080)
+    private static let accentOnLight = rgb(0x7a9148)
     private static let waitingOnDark = accent
-    private static let waitingOnLight = rgb(0x35688c)
-    private static let violet = rgb(0x6c71c4)
-    /// Ink on the highlight colour, Solarized base03 (c11: #1b1b1b).
-    private static let ink = rgb(0x002b36)
+    private static let waitingOnLight = rgb(0x5f7439)
+    private static let violet = rgb(0xd699b6)
+    private static let violetOnLight = rgb(0x6c71c4)
+    /// Ink on the highlight colour, Everforest bg0 (c11: #1b1b1b).
+    private static let ink = rgb(0x333c43)
 
     private static let dark = TipPalette(
-        background: rgb(0x1d1e23),
-        header: rgb(0x191a1e),
-        text: rgb(0xe8e8ea),
-        dim: rgb(0x9a9ca3),
-        faint: rgb(0x74777f),
-        border: rgb(0x4a4c55),
-        separator: rgb(0x2c2e34),
+        background: rgb(0x333c43),
+        header: rgb(0x293136),
+        text: rgb(0xd3c6aa),
+        dim: rgb(0x9da9a0),
+        faint: rgb(0x859289),
+        border: rgb(0x555f66),
+        separator: rgb(0x434f55),
         accent: accent,
         ink: ink,
-        rowActive: rgb(0x25272d),
-        count: rgb(0x2f3138),
+        rowActive: rgb(0x3a464c),
+        count: rgb(0x434f55),
         waiting: waitingOnDark,
         violet: violet
     )
@@ -913,11 +915,11 @@ private struct TipPalette {
         faint: rgb(0x7d8088),
         border: rgb(0xb9bdc7),
         separator: rgb(0xdcdfe5),
-        accent: accent,
-        ink: ink,
+        accent: accentOnLight,
+        ink: .white,
         rowActive: rgb(0xf0f1f5),
         count: rgb(0xeceef2),
         waiting: waitingOnLight,
-        violet: violet
+        violet: violetOnLight
     )
 }

@@ -359,17 +359,17 @@ final class PanelLivenessDeriverTests: XCTestCase {
 
     func testPanelActivityColorsMatchDarkAndLightContract() {
         let dark = Workspace.resolvedSurfaceTabActivityColors(from: NSColor(hex: "#101114")!)
-        XCTAssertEqual(dark.runningHex, "#EEE8D5")
-        XCTAssertEqual(dark.idleHex, "#93A1A1")
-        XCTAssertEqual(dark.coldHex, "#586E75")
-        XCTAssertEqual(dark.waitingHex, "#268BD2")
-        XCTAssertEqual(dark.waitingInkHex, "#002B36")
+        XCTAssertEqual(dark.runningHex, "#D3C6AA")
+        XCTAssertEqual(dark.idleHex, "#9DA9A0")
+        XCTAssertEqual(dark.coldHex, "#7A8478")
+        XCTAssertEqual(dark.waitingHex, "#A7C080")
+        XCTAssertEqual(dark.waitingInkHex, "#333C43")
 
         let light = Workspace.resolvedSurfaceTabActivityColors(from: NSColor(hex: "#F5F3EF")!)
         XCTAssertEqual(light.runningHex, "#1D2024")
         XCTAssertEqual(light.idleHex, "#585D66")
         XCTAssertEqual(light.coldHex, "#8D939C")
-        XCTAssertEqual(light.waitingHex, "#35688C")
+        XCTAssertEqual(light.waitingHex, "#5F7439")
         XCTAssertEqual(light.waitingInkHex, "#FFFDF8")
     }
 
@@ -776,8 +776,9 @@ final class PanelLivenessDeriverTests: XCTestCase {
 
     func testTheFlagVioletBeatsTheCacheBlueInBothThemes() {
         for light in [false, true] {
-            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: true, lightBackground: light), "#6C71C4")
-            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: false, lightBackground: light), "#6C71C4")
+            let violet = light ? "#6C71C4" : "#D699B6"
+            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: true, lightBackground: light), violet)
+            XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: true, promptCacheExpired: false, lightBackground: light), violet)
             XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: false, promptCacheExpired: true, lightBackground: light),
                            Workspace.promptCacheColdHex(lightBackground: light))
             XCTAssertNil(Workspace.activityColorOverrideHex(isFlagged: false, promptCacheExpired: false, lightBackground: light))
@@ -793,16 +794,16 @@ final class PanelLivenessDeriverTests: XCTestCase {
         ), "#167A42")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: true, lightBackground: false, flagKind: green
-        ), "#859900")
+        ), "#A7C080")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: false, lightBackground: true, flagKind: red
         ), "#B42331")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: false, lightBackground: false, flagKind: red
-        ), "#DC322F")
+        ), "#E67E80")
         XCTAssertEqual(Workspace.activityColorOverrideHex(
             isFlagged: true, promptCacheExpired: true, lightBackground: false
-        ), "#6C71C4", "a generic flag retains violet")
+        ), "#D699B6", "a generic flag retains violet")
     }
 
     func testMarkTintPrecedenceIsFlagThenCacheBlueThenLifecycle() {

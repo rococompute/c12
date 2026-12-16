@@ -53,7 +53,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
             return color
         }
         // No group colour: the white ring of a selected workspace card
-        // (near-black on light), not the workspace's indicator blue.
+        // (near-black on light), not the workspace's indicator green.
         return colorScheme == .light
             ? BrandColors.blackSwiftUI.opacity(0.92)
             : BrandColors.whiteSwiftUI
@@ -100,7 +100,7 @@ struct WorkspaceGroupHeaderView: View, Equatable {
                     .accessibilityHidden(true)
 
                 Button { onFocus(group.id) } label: {
-                    // c12: "name [K]", K a blue badge of panels asking for
+                    // c12: "name [K]", K a green badge of panels asking for
                     // something (flagged plus waiting), hidden at zero. The
                     // name truncates first.
                     HStack(spacing: 5 * scale) {
@@ -366,7 +366,7 @@ private func workspaceGroupOutlinedSymbolName(_ raw: String?) -> String {
     return NSImage(systemSymbolName: outlined, accessibilityDescription: nil) != nil ? outlined : name
 }
 
-/// c12: the blue pill after a workspace group's or a workspace card's title,
+/// c12: the green pill after a workspace group's or a workspace card's title,
 /// counting panels asking for something (flagged plus waiting). Draws nothing
 /// at zero; above 99 reads "99+". Decorative: the counts are in the owner's
 /// accessibility summary.
@@ -382,7 +382,7 @@ struct C12AttentionBadge: View {
                  : String(count))
                 .font(.c12(size: fontSize, weight: .semibold))
                 .monospacedDigit()
-                .foregroundColor(.white)
+                .foregroundColor(BrandColors.accentInkSwiftUI)
                 .padding(.horizontal, height * 0.3)
                 .frame(minWidth: height, minHeight: height)
                 .background(Capsule().fill(BrandColors.accentSwiftUI))

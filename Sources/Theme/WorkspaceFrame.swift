@@ -311,8 +311,9 @@ enum WindowCornerRadius {
 /// c12's panel border, in place of the workspace frame: each panel is wrapped
 /// (sides and bottom; its tab bar's bottom line is the top) in the colour of
 /// the selected tab's top indicator. While the panel's area is focused that is
-/// the indicator colour; otherwise it is that colour drained to grey, the way
-/// an unfocused area's tab bar shows it (bonsplit's `tabBarSaturation`). The
+/// the indicator colour; otherwise it is a quiet grey (`unfocusedDarkHex`), or on
+/// a light background that colour drained to grey. Bonsplit's
+/// `TabBarColors.paneBorder` draws the rest of the outline the same way. The
 /// split dividers are drawn invisible (`Workspace.resolvedDividerPresentation`)
 /// so the two borders beside a divider are the only lines there.
 @MainActor
@@ -342,11 +343,17 @@ enum PanelFocusBorder {
         workspace?.bonsplitController.focusedPaneId?.id == areaId
     }
 
-    /// The tab indicator's colour, or its greyscale (luminance) when unfocused.
+    /// Everforest Dark Soft bg4: the indicator's own luminance would be near
+    /// white, since the highlight is a pastel.
+    static let unfocusedDarkHex = "#555F66"
+
+    /// The tab indicator's colour, or a quiet grey when unfocused.
     static func color(workspace: Workspace?, focused: Bool) -> NSColor {
-        let hex = workspace?.bonsplitController.configuration.appearance.chromeColors.activeIndicatorHex
-        let indicator = hex.flatMap { NSColor(hex: $0) } ?? .controlAccentColor
+        let colors = workspace?.bonsplitController.configuration.appearance.chromeColors
+        let indicator = colors?.activeIndicatorHex.flatMap { NSColor(hex: $0) } ?? .controlAccentColor
         guard !focused else { return indicator }
+        if colors?.backgroundHex.flatMap({ NSColor(hex: $0) })?.isLightColor != true,
+           let quiet = NSColor(hex: unfocusedDarkHex) { return quiet }
         let rgb = indicator.usingColorSpace(.sRGB) ?? indicator
         let luminance = 0.2126 * rgb.redComponent + 0.7152 * rgb.greenComponent + 0.0722 * rgb.blueComponent
         return NSColor(srgbRed: luminance, green: luminance, blue: luminance, alpha: rgb.alphaComponent)

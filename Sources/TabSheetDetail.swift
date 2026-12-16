@@ -149,11 +149,11 @@ enum PanelSheetDetailBuilder {
     static func agentTintHex(terminalKind: String?, model: String?, modelLabel: String?) -> String? {
         guard AgentIdentityPolicy.isAgentKind(terminalKind) else { return nil }
         let name = [model, modelLabel].compactMap { $0 }.joined(separator: " ").lowercased()
-        if name.contains("fable") { return "#6C71C4" }
-        if name.contains("opus") { return "#EEE8D5" }
-        if name.contains("sonnet") { return "#268BD2" }
-        if name.contains("haiku") { return "#D33682" }
-        return "#2AA198"
+        if name.contains("fable") { return "#D699B6" }
+        if name.contains("opus") { return "#D3C6AA" }
+        if name.contains("sonnet") { return "#7FBBB3" }
+        if name.contains("haiku") { return "#E07C9C" }
+        return "#83C092"
     }
 
     /// The tab's kind for the sheet's Type column, shown when it hosts no agent.

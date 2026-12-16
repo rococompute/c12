@@ -55529,43 +55529,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flashes a blue outline when c11 highlights an area."
+            "value": "Flashes a green outline when c11 highlights an area."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 がエリアを強調表示するとき、青いアウトラインを点滅させます。"
+            "value": "c11 がエリアを強調表示するとき、緑のアウトラインを点滅させます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11이 영역을 강조할 때 파란 윤곽선을 깜빡입니다."
+            "value": "c11이 영역을 강조할 때 초록 윤곽선을 깜빡입니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 高亮区域时闪现蓝色轮廓。"
+            "value": "c11 高亮区域时闪现绿色轮廓。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "c11 強調區域時閃爍藍色外框。"
+            "value": "c11 強調區域時閃爍綠色外框。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мигает синим контуром, когда c11 выделяет область."
+            "value": "Мигает зелёным контуром, когда c11 выделяет область."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Блимає синім контуром, коли c11 підсвічує область."
+            "value": "Блимає зеленим контуром, коли c11 підсвічує область."
           }
         }
       }
@@ -55623,43 +55623,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rings unread areas in blue."
+            "value": "Rings unread areas in green."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "未読エリアに青で呼びかけます。"
+            "value": "未読エリアに緑で呼びかけます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "읽지 않은 영역을 파랗게 울립니다."
+            "value": "읽지 않은 영역을 초록색으로 울립니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为未读区域叩上蓝环。"
+            "value": "为未读区域叩上绿环。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "以藍環叩響未讀區域。"
+            "value": "以綠環叩響未讀區域。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Звенит синим на непрочитанных областях."
+            "value": "Звенит зелёным на непрочитанных областях."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Гукає непрочитані області синім кільцем."
+            "value": "Гукає непрочитані області зеленим кільцем."
           }
         }
       }
@@ -86226,6 +86226,53 @@
         "zh-Hans": {"stringUnit": {"state": "translated", "value": "%@ 的子面板"}},
         "zh-Hant": {"stringUnit": {"state": "translated", "value": "%@ 的子面板"}},
         "ru": {"stringUnit": {"state": "translated", "value": "Дочерняя панель %@"}}
+      }
+    },
+    "flag.kind.color.blue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синій"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파랑"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "藍色"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синий"
+          }
+        }
       }
     },
     "flag.kind.color.green": {

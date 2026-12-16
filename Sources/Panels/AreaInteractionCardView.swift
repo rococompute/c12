@@ -290,7 +290,7 @@ private struct TextInputCard: View {
             )
             .frame(minHeight: 22)
             // c12: a base02 field like the New Workspace window's, outlined
-            // in the highlight blue while it has the selection.
+            // in the highlight green while it has the selection.
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
             .background(

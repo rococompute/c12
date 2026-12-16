@@ -50,8 +50,8 @@ final class WorkspaceGroupTests: XCTestCase {
         for entry in palette {
             XCTAssertEqual(WorkspaceColorSettings.paletteName(forHex: entry.hex, in: palette), entry.name)
         }
-        XCTAssertEqual(WorkspaceColorSettings.paletteName(forHex: "268bd2", in: palette), "Blue")
-        XCTAssertEqual(WorkspaceColorSettings.paletteName(forHex: " #dc322f ", in: palette), "Red")
+        XCTAssertEqual(WorkspaceColorSettings.paletteName(forHex: "7fbbb3", in: palette), "Blue")
+        XCTAssertEqual(WorkspaceColorSettings.paletteName(forHex: " #e67e80 ", in: palette), "Red")
     }
 
     func testUnknownHexHasNoPaletteNameAndDisplaysAsHex() {

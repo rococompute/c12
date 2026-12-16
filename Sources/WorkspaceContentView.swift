@@ -115,7 +115,7 @@ struct WorkspaceContentView: View {
                     hasUnreadNotification: hasUnreadNotification,
                     onFocus: {
                         // Keep bonsplit focus in sync with the AppKit first responder for the
-                        // active workspace. This prevents divergence between the blue focused-tab
+                        // active workspace. This prevents divergence between the focused-tab
                         // indicator and where keyboard input/flash-focus actually lands.
                         guard isWorkspaceInputActive else { return }
                         guard workspace.panels[panel.id] != nil else { return }

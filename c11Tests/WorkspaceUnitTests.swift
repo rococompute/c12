@@ -516,7 +516,7 @@ final class WorkspaceTabColorSettingsTests: XCTestCase {
         let palette = WorkspaceColorSettings.defaultPaletteWithOverrides(defaults: defaults)
         XCTAssertEqual(palette.count, 16)
         XCTAssertEqual(palette.first?.name, "Red")
-        XCTAssertEqual(palette.first?.hex, "#DC322F")
+        XCTAssertEqual(palette.first?.hex, "#E67E80")
         XCTAssertEqual(palette.last?.name, "Charcoal")
         XCTAssertFalse(palette.contains(where: { $0.name == "Gold" }))
     }

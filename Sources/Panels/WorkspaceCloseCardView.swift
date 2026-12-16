@@ -293,13 +293,13 @@ struct WorkspaceCloseInventoryView: View {
     /// the row count so the card opens at (nearly) its final size.
     @State private var measuredListHeight: CGFloat?
 
-    // c12: waiting is the highlight blue, as on every other waiting mark
-    // (c11: amber #e0a030); the rest are Solarized violet, base1 and base0
+    // c12: waiting is the highlight green, as on every other waiting mark
+    // (c11: amber #e0a030); the rest are Everforest purple, grey2 and grey1
     // (c11: #9d8ad9, #9a9ca3, #74777f).
     private static let waiting = BrandColors.accentSwiftUI
-    private static let violet = Color(.sRGB, red: 0x6c / 255, green: 0x71 / 255, blue: 0xc4 / 255)
-    private static let dim = Color(.sRGB, red: 0x93 / 255, green: 0xa1 / 255, blue: 0xa1 / 255)
-    private static let faint = Color(.sRGB, red: 0x83 / 255, green: 0x94 / 255, blue: 0x96 / 255)
+    private static let violet = Color(.sRGB, red: 0xd6 / 255, green: 0x99 / 255, blue: 0xb6 / 255)
+    private static let dim = Color(.sRGB, red: 0x9d / 255, green: 0xa9 / 255, blue: 0xa0 / 255)
+    private static let faint = Color(.sRGB, red: 0x85 / 255, green: 0x92 / 255, blue: 0x89 / 255)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

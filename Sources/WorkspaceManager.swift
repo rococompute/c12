@@ -361,7 +361,7 @@ enum WorkspaceColorSettings {
     static func defaultColorHex(named name: String, defaults: UserDefaults = .standard) -> String {
         let palette = defaultPalette
         guard let entry = palette.first(where: { $0.name == name }) else {
-            return palette.first?.hex ?? "#268BD2"
+            return palette.first?.hex ?? "#A7C080"
         }
         return defaultOverrideMap(defaults: defaults)[name] ?? entry.hex
     }

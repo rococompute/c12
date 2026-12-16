@@ -5805,7 +5805,7 @@ struct SettingsView: View {
         SettingsCard {
             SettingsCardRow(
                 String(localized: "settings.notifications.paneRing.title", defaultValue: "Unread Area Ring"),
-                subtitle: String(localized: "settings.notifications.paneRing.subtitle", defaultValue: "Rings unread areas in blue.")
+                subtitle: String(localized: "settings.notifications.paneRing.subtitle", defaultValue: "Rings unread areas in green.")
             ) {
                 Toggle("", isOn: $notificationPaneRingEnabled)
                     .labelsHidden()
@@ -5819,7 +5819,7 @@ struct SettingsView: View {
 
             SettingsCardRow(
                 String(localized: "settings.notifications.paneFlash.title", defaultValue: "Area Flash"),
-                subtitle: String(localized: "settings.notifications.paneFlash.subtitle", defaultValue: "Flashes a blue outline when c11 highlights an area.")
+                subtitle: String(localized: "settings.notifications.paneFlash.subtitle", defaultValue: "Flashes a green outline when c11 highlights an area.")
             ) {
                 Toggle("", isOn: $notificationPaneFlashEnabled)
                     .labelsHidden()
@@ -6551,7 +6551,7 @@ struct SettingsView: View {
     private func baseWorkspaceColorHex(for name: String) -> String {
         WorkspaceColorSettings.defaultPalette
             .first(where: { $0.name == name })?
-            .hex ?? "#268BD2"
+            .hex ?? "#A7C080"
     }
 
     private func removeWorkspaceCustomColor(_ hex: String) {

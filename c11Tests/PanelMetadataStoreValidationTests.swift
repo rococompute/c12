@@ -294,7 +294,7 @@ final class PanelMetadataStoreValidationTests: XCTestCase {
         XCTAssertNil(PanelMetadataStore.validateReservedKey(MetadataKey.flagKind, valid.jsonObject))
         for invalid: Any in [
             ["id": "Release Review", "name": "Release Review", "color": "teal"],
-            ["id": "release-review", "name": "Release Review", "color": "blue"],
+            ["id": "release-review", "name": "Release Review", "color": "mauve"],
             ["id": "release-review", "name": " ", "color": "teal"],
             "release-review",
         ] {

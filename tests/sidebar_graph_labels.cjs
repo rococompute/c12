@@ -2,7 +2,7 @@
 const assert = require('assert');
 const model = require('../Resources/sidebar-graph/graph.js');
 const d3 = { interpolateRgb: () => () => '#fff' };
-const theme = { muted: '#888', accent: '#268bd2', waiting: '#268bd2', done: '#b58900' };
+const theme = { muted: '#888', accent: '#a7c080', waiting: '#a7c080', done: '#dbbc7f' };
 
 const surface = (id, title) => ({ id, title, type: 'terminal' });
 const pane = (id, surfaces) => ({ id, surfaces });
@@ -76,7 +76,7 @@ const privateID = 'private/databases/notes';
 const dbGraph = model(databasePayload, theme, d3, privateID);
 const dbs = dbGraph.nodes.filter(n => n.kind === 'database');
 assert.deepEqual(dbs.map(n => n.parent), ['primary', 'private']);
-assert(dbs.every(n => n.fillColor === '#B58900'));
+assert(dbs.every(n => n.fillColor === '#DBBC7F'));
 assert.deepEqual(dbs.map(n => n.outlined), [false, true]); // closed, open
 const closedID = 'primary/databases/notes'; // selected, but closed: no outline
 assert.equal(model(databasePayload, theme, d3, closedID).nodes.find(n => n.id === closedID).outlined, false);
@@ -85,7 +85,7 @@ assert(dbs[1].ring);
 const tables = dbGraph.nodes.filter(n => n.kind === 'table');
 assert.deepEqual(tables.map(n => n.label), ['messages', 'requests']);
 assert(tables.every(n => n.parent === privateID));
-assert(tables.every(n => n.fillColor === '#B58900'));
+assert(tables.every(n => n.fillColor === '#DBBC7F'));
 const selectedTable = model(databasePayload, theme, d3, tables[0].id).nodes.find(n => n.id === tables[0].id);
 assert(selectedTable.ring && selectedTable.outlined);
-assert.equal(selectedTable.fillColor, '#B58900');
+assert.equal(selectedTable.fillColor, '#DBBC7F');

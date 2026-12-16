@@ -1026,7 +1026,7 @@ extension CMUXCLI {
             return """
             Usage:
               c11 flag-kind list [--json]
-              c11 flag-kind set --id <slug> --name <name> --color <green|red|pink|teal> [--emoji <emoji>] [--json]
+              c11 flag-kind set --id <slug> --name <name> --color <green|red|pink|teal|blue> [--emoji <emoji>] [--json]
               c11 flag-kind rm --id <slug> [--json]
 
             Set creates or updates a named flag kind. Removing a built-in kind
@@ -1123,7 +1123,7 @@ extension CMUXCLI {
             Flags:
               --workspace <id|ref>   Workspace context (default: $C11_WORKSPACE_ID)
               --panel <id|ref>   Target panel (default: $C11_PANEL_ID)
-              --color <#hex>         One-shot color override (e.g. "#268BD2" or "#268BD2FF").
+              --color <#hex>         One-shot color override (e.g. "#A7C080" or "#A7C080FF").
                                      Defaults to the c11 yellow signal color. Tints the
                                      terminal area ring and the sidebar workspace-row pulse.
                                      Browser and Markdown panel overlays and the panel-bar

@@ -6,20 +6,20 @@ version      = "0.01.001"
 schema       = 1
 
 [palette]
-void    = "#24272D"
-surface = "#073642"
-gold    = "#B58900"
-blue    = "#268BD2"
-fog     = "#073642"
-text    = "#93A1A1"
-textDim = "#586E75"
+void    = "#333C43"
+surface = "#434F55"
+gold    = "#DBBC7F"
+green   = "#A7C080"
+fog     = "#434F55"
+text    = "#D3C6AA"
+textDim = "#9DA9A0"
 
 [variables]
 background          = "$palette.void"
 surface             = "$palette.surface"
 foreground          = "$palette.text"
 foregroundSecondary = "$palette.textDim"
-accent              = "$palette.blue"
+accent              = "$palette.green"
 separator           = "$palette.fog"
 workspaceColor      = "$workspaceColor"
 ghosttyBackground   = "$ghosttyBackground"

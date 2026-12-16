@@ -1353,7 +1353,7 @@ struct GoldCTAButtonStyle: ButtonStyle {
 // MARK: - New Workspace CTA button style
 
 /// The New Workspace sheet's primary call to action: the gold CTA's shape
-/// in the workspace highlight colour (Solarized blue fill, base03 ink).
+/// in the workspace highlight colour (Everforest green fill, bg0 ink).
 struct NewWorkspaceCTAButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -1555,45 +1555,44 @@ private struct OutlineShapeIcon: View {
 // MARK: - Brand color shims
 
 extension BrandColors {
-    /// Fields and tiles: Solarized base02 mixed halfway toward base03 (c11: #1f1f22).
-    static var surface2SwiftUI: Color { Color(.sRGB, red: 0x04 / 255, green: 0x31 / 255, blue: 0x3c / 255) }
-    /// Chips and disabled buttons: Solarized base02 (c11: #2d2d32).
-    static var surface3SwiftUI:  Color { Color(.sRGB, red: 0x07 / 255, green: 0x36 / 255, blue: 0x42 / 255) }
+    /// Fields and tiles: Everforest bg1 (c11: #1f1f22).
+    static var surface2SwiftUI: Color { Color(.sRGB, red: 0x3a / 255, green: 0x46 / 255, blue: 0x4c / 255) }
+    /// Chips and disabled buttons: Everforest bg2 (c11: #2d2d32).
+    static var surface3SwiftUI:  Color { Color(.sRGB, red: 0x43 / 255, green: 0x4f / 255, blue: 0x55 / 255) }
 }
 
 // MARK: - Workspace chrome palette
 
 /// c12: colours for windows that should look like the workspace chrome (the
-/// stage11 theme on Solarized) rather than c11's brand black and gold: the
+/// stage11 theme on Everforest) rather than c11's brand black and gold: the
 /// New Workspace window and the text-input card (Rename Workspace, Rename
-/// Panel, custom colour). c11's gold becomes the highlight blue, as
+/// Panel, custom colour). c11's gold becomes the highlight green, as
 /// everywhere else in c12; the shared `GoldCTAButtonStyle` and surface shims
 /// stay as they are for the agent-config editor in Settings.
 enum WorkspaceChromePalette {
     /// The workspace background (stage11 void; c11: #0a0a0a).
-    static let background = rgb(0x24, 0x27, 0x2D)
-    /// Workspace text, Solarized base1 (c11: #e8e8e8).
-    static let text = rgb(0x93, 0xA1, 0xA1)
-    /// Ink on the highlight colour, Solarized base03 (c11: black).
-    static let ink = rgb(0x00, 0x2B, 0x36)
-    /// The highlight colour, Solarized blue (c11: gold #c9a84c).
-    static let accent = rgb(0x26, 0x8B, 0xD2)
-    static let accentFaint = rgb(0x26, 0x8B, 0xD2, alpha: 0x33)
-    /// Fields and tiles: base02 mixed halfway toward the background
-    /// (c11: #1f1f23).
-    static let raised = rgb(0x16, 0x2E, 0x38)
-    /// Chips, disabled buttons and tile tops: base02, the workspace
+    static let background = rgb(0x33, 0x3C, 0x43)
+    /// Workspace text, Everforest fg (c11: #e8e8e8).
+    static let text = rgb(0xD3, 0xC6, 0xAA)
+    /// Ink on the highlight colour, the background (c11: black).
+    static let ink = rgb(0x33, 0x3C, 0x43)
+    /// The highlight colour, Everforest green (c11: gold #c9a84c).
+    static let accent = rgb(0xA7, 0xC0, 0x80)
+    static let accentFaint = rgb(0xA7, 0xC0, 0x80, alpha: 0x33)
+    /// Fields and tiles: bg1 (c11: #1f1f23).
+    static let raised = rgb(0x3A, 0x46, 0x4C)
+    /// Chips, disabled buttons and tile tops: bg2, the workspace
     /// surface (c11: #2d2d32).
-    static let raisedStrong = rgb(0x07, 0x36, 0x42)
-    /// Rules and outlines: base01 mixed 45% toward the background
-    /// (c11: #333333).
-    static let rule = rgb(0x40, 0x4E, 0x55)
-    /// Hovered outlines, Solarized base00 (c11: 37% white).
-    static let ruleStrong = rgb(0x65, 0x7B, 0x83)
-    /// The open-workspace dot, Solarized green (c11: #80c48a).
-    static let green = rgb(0x85, 0x99, 0x00)
-    /// The refusal flash, Solarized red (c11: #bf4f4c).
-    static let red = rgb(0xDC, 0x32, 0x2F)
+    static let raisedStrong = rgb(0x43, 0x4F, 0x55)
+    /// Rules and outlines: bg4 (c11: #333333).
+    static let rule = rgb(0x55, 0x5F, 0x66)
+    /// Hovered outlines, grey0 (c11: 37% white).
+    static let ruleStrong = rgb(0x7A, 0x84, 0x78)
+    /// The open-workspace dot, Everforest blue: green is the highlight
+    /// (c11: #80c48a).
+    static let open = rgb(0x7F, 0xBB, 0xB3)
+    /// The refusal flash, Everforest red (c11: #bf4f4c).
+    static let red = rgb(0xE6, 0x7E, 0x80)
 
     private static func rgb(_ r: Int, _ g: Int, _ b: Int, alpha a: Int = 0xFF) -> Color {
         Color(.sRGB, red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255,

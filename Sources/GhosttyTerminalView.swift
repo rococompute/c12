@@ -1374,7 +1374,7 @@ class GhosttyApp {
     }
 
     /// c12: the bundled default palette (`Resources/ghostty/c11-default.conf`,
-    /// Solarized Dark) goes in first, so every file the user's Ghostty config
+    /// Everforest Dark Soft) goes in first, so every file the user's Ghostty config
     /// loads afterwards overrides it. The chrome's colour reader
     /// (`GhosttyConfig.loadFromDisk`) layers the same file the same way, so
     /// the window background and the terminals agree.
@@ -7710,7 +7710,7 @@ private struct PanelFlagBanner: View {
     private var bannerColor: Color {
         guard let kind,
               let color = NSColor(hex: kind.colorHex(lightBackground: colorScheme == .light)) else {
-            return Color(red: 157.0 / 255.0, green: 138.0 / 255.0, blue: 217.0 / 255.0)
+            return Color(red: 0xD6 / 255.0, green: 0x99 / 255.0, blue: 0xB6 / 255.0)
         }
         return Color(nsColor: color)
     }

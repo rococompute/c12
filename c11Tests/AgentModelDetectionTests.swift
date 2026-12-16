@@ -1533,7 +1533,7 @@ extension AgentModelDetectionTests {
             XCTAssertTrue(help.usageLimited)
             XCTAssertTrue(help.text(at: Date()).contains(kind.label))
             XCTAssertEqual(Workspace.activityColorOverrideHex(isFlagged: false, promptCacheExpired: false,
-                lightBackground: false, usageLimited: help.usageLimited), "#DC322F")
+                lightBackground: false, usageLimited: help.usageLimited), "#E67E80")
             XCTAssertEqual(coordinator.readback(panelID: target.surfaceId)["usage_limit"] as? String, kind.rawValue)
             try hook(.turnCompleted, turn: "prompt-A")
             XCTAssertNotNil(coordinator.snapshot(panelID: target.surfaceId)?.usageLimit, "same failed turn is not recovery")

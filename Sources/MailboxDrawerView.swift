@@ -4,7 +4,7 @@ import Bonsplit
 
 // C11-397: the subtitle bar's mailbox cell and the drawer it opens.
 //
-// The cell is `[unread] envelope [received]`: unread in the accent blue (on an accent
+// The cell is `[unread] envelope [received]`: unread in the highlight green (on an accent
 // backdrop for three minutes after the newest unread message lands), received
 // in gray. Each number has a fixed slot sized for five characters (exact
 // through 99999, then `123k`), so nothing in the bar moves when a count
@@ -2196,7 +2196,7 @@ private struct MailboxInsightsView: View {
     }
 }
 
-/// A clickable Insights row: a light wash on hover, a blue outline when its
+/// A clickable Insights row: a light wash on hover, a green outline when its
 /// filter is on. Negative padding keeps the row aligned with plain rows.
 private struct MailboxInsightsRowButton<Label: View>: View {
     let selected: Bool

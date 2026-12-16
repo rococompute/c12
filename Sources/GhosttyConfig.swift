@@ -28,14 +28,14 @@ struct GhosttyConfig {
     var splitDividerColor: NSColor?
 
     // Colors (from theme or config). c12: without either, the bundled
-    // Solarized Dark and its background (c11: Monokai).
-    var backgroundColor: NSColor = NSColor(hex: "#24272d")!
+    // Everforest Dark Soft (c11: Monokai).
+    var backgroundColor: NSColor = NSColor(hex: "#333c43")!
     var backgroundOpacity: Double = 1.0
-    var foregroundColor: NSColor = NSColor(hex: "#839496")!
-    var cursorColor: NSColor = NSColor(hex: "#839496")!
-    var cursorTextColor: NSColor = NSColor(hex: "#073642")!
-    var selectionBackground: NSColor = NSColor(hex: "#073642")!
-    var selectionForeground: NSColor = NSColor(hex: "#93a1a1")!
+    var foregroundColor: NSColor = NSColor(hex: "#d3c6aa")!
+    var cursorColor: NSColor = NSColor(hex: "#d3c6aa")!
+    var cursorTextColor: NSColor = NSColor(hex: "#333c43")!
+    var selectionBackground: NSColor = NSColor(hex: "#5c3f4f")!
+    var selectionForeground: NSColor = NSColor(hex: "#d3c6aa")!
 
     // Sidebar appearance
     var rawSidebarBackground: String?
@@ -208,7 +208,7 @@ struct GhosttyConfig {
         if let bundleDefaults {
             config.parse(bundleDefaults)
         }
-        // c12: the bundled defaults name a theme (Solarized Dark). Apply it
+        // c12: the bundled defaults name a theme (Everforest Dark Soft). Apply it
         // now, before the user's files, so their explicit colours override
         // it as they do in the terminals; a user `theme` loads again below.
         let bundledTheme = config.theme
@@ -219,7 +219,7 @@ struct GhosttyConfig {
                 bundleResourceURL: Bundle.main.resourceURL,
                 preferredColorScheme: preferredColorScheme
             )
-            // Explicit keys beside the theme (the c12 background) beat the
+            // Explicit keys beside the theme, should there be any, beat the
             // theme's values, as Ghostty orders them.
             if let bundleDefaults {
                 config.parse(bundleDefaults)
@@ -266,7 +266,7 @@ struct GhosttyConfig {
     mutating func applyContrastFallbackIfNeeded() {
         if backgroundColor.isLightColor && foregroundColor.isLightColor {
             let oldFg = foregroundColor
-            foregroundColor = NSColor(hex: "#002B36")!
+            foregroundColor = NSColor(hex: "#333C43")!
             #if DEBUG
             dlog("contrast-fallback: fg overridden from \(oldFg) to \(foregroundColor) -- bg=\(backgroundColor)")
             #else
@@ -333,7 +333,7 @@ struct GhosttyConfig {
                         selectionForeground = color
                     }
                 case "palette":
-                    // Parse palette entries like "0=#073642"
+                    // Parse palette entries like "0=#4d5960"
                     let paletteParts = value.split(separator: "=", maxSplits: 1)
                     if paletteParts.count == 2,
                        let index = Int(paletteParts[0]),

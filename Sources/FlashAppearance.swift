@@ -162,18 +162,16 @@ public struct FlashAppearance: Equatable {
     /// Resolved by the CMUX-10 ticket: a warm yellow distinct from the gold
     /// accent so the flash reads as a *signal*, not just chrome.
     ///
-    /// `static let` (not `var`) so the `NSColor` is allocated once at class
-    /// initialization, not on every read. Sidebar overlay reads this on each
-    /// pulse animation tick; a computed accessor would build a fresh
-    /// `NSColor` per tick per row.
+    /// Reads one of two stored colours by the app's appearance, so the
+    /// sidebar overlay's read on each pulse tick allocates nothing.
     ///
     /// TODO(theme-engine, CMUX-9): read `flash.color` from the active theme
     /// when the theme engine ships; until then this constant is the source of
     /// truth and per-call overrides come through `--color`.
     ///
-    /// c12: the accent blue (`BrandColors.accent`, #268bd2) instead of c11's
+    /// c12: the highlight green (`BrandColors.accent`, #a7c080) instead of c11's
     /// #F5C518 yellow, so flash, unread and waiting share one colour.
-    public static let defaultColor: NSColor = BrandColors.accent
+    public static var defaultColor: NSColor { BrandColors.accent }
 
     /// Parse a hex color string of the form `#RRGGBB` or `#RRGGBBAA`
     /// (case-insensitive, optional leading `#`). Returns `nil` for any other
