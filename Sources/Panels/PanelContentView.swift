@@ -34,7 +34,9 @@ struct PanelContentView: View {
         switch panel.panelType {
         case .terminal:
             if let terminalPanel = panel as? TerminalPanel {
-                GremlinPaneHost(panel: terminalPanel, visible: isVisibleInUI, requestFocus: onRequestPanelFocus) { terminalVisible in
+                GremlinPaneHost(panel: terminalPanel, visible: isVisibleInUI, focused: isFocused,
+                                actionBorderColor: Color(nsColor: PanelFocusBorder.color(workspace: workspace, focused: false)),
+                                requestFocus: onRequestPanelFocus) { terminalVisible in
                     TerminalPanelView(
                         panel: terminalPanel,
                         paneInteractionRuntime: workspace.paneInteractionRuntime,

@@ -1,5 +1,6 @@
 import AppKit
 import CryptoKit
+import SQLite3
 import SwiftUI
 import WebKit
 
@@ -15,6 +16,7 @@ final class GizmoChatPanel: Panel {
 
     struct Turn {
         var user: String?
+        var userLabel: String?
         var activity: [Activity] = []
         var reply: String?
         var started: Double?
@@ -195,7 +197,6 @@ final class GizmoChatPanel: Panel {
     }
 
     private func write(_ record: [String: String]) {
-        if observedThread != nil, !["get_messages", "get_state"].contains(record["type"] ?? "") { return }
         guard let input, var data = try? JSONEncoder().encode(record) else { return }
         data.append(10)
         let token = attempt, bytes = data
@@ -206,7 +207,7 @@ final class GizmoChatPanel: Panel {
     }
 
     func send() {
-        guard ready, !busy, !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard ready, submitted == nil, (!busy || observedThread != nil), !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let record = ["type": "prompt", "message": draft, "id": "send"]
         guard let bytes = try? JSONEncoder().encode(record), bytes.count <= 256 * 1024 else {
             status = "Message exceeds the relay’s 256 KiB limit."
@@ -276,7 +277,7 @@ final class GizmoChatPanel: Panel {
         busy = false
         partial = ""
         if submitted != nil { status = "Disconnected. Check history before resending."; submitted = nil }
-        else if status.isEmpty || status == "Connecting…" { status = "Waiting for the Gizmo relay…" }
+        else if status.isEmpty || status == "Connecting…" { status = "Waiting for the chat relay…" }
         retry?.cancel()
         retry = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -318,6 +319,7 @@ final class GizmoChatPanel: Panel {
 
 struct GizmoChatView: View {
     @ObservedObject var panel: GizmoChatPanel
+    var participant: String? = nil
     let focused: Bool
     let actionBorderColor: Color
     let requestFocus: () -> Void
@@ -327,18 +329,21 @@ struct GizmoChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GizmoTranscript(panel: panel)
+            GizmoTranscript(panel: panel, participant: participant, source: "You")
             Divider()
             VStack(alignment: .leading, spacing: 8) {
                 if !panel.status.isEmpty { Text(panel.status).foregroundStyle(.secondary) }
                 HStack(alignment: .bottom) {
-                    TextField("Message Gizmo", text: $panel.draft, axis: .vertical)
+                    TextField("Message \(participant ?? "Gizmo")", text: $panel.draft, axis: .vertical)
                         .lineLimit(1...8).textFieldStyle(.plain).focused($composing)
                         .onSubmit { panel.send() }
                         .accessibilityIdentifier("gizmo.message")
                     Group {
                         if panel.busy { Button("Stop") { panel.abort() } }
-                        else { Button("Send") { panel.send() }.disabled(!panel.ready || panel.draft.isEmpty) }
+                        if !panel.busy || participant != nil {
+                            Button(panel.busy ? "Queue" : "Send") { panel.send() }
+                                .disabled(!panel.ready || panel.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        }
                     }
                     .buttonStyle(GizmoActionButtonStyle(font: chatFont, borderColor: actionBorderColor))
                 }
@@ -466,7 +471,7 @@ private struct GizmoTranscript: NSViewRepresentable {
                 ]
                 if let participant {
                     row["speaker"] = participant
-                    row["source"] = source
+                    row["source"] = turn.userLabel ?? source
                     if turn.activity.isEmpty && !panel.busy { row["label"] = "" }
                 }
                 if changedMessages {
@@ -508,6 +513,8 @@ extension Panel {
 struct GremlinPaneHost<Content: View>: View {
     @ObservedObject var panel: TerminalPanel
     let visible: Bool
+    let focused: Bool
+    let actionBorderColor: Color
     let requestFocus: () -> Void
     @ViewBuilder var content: (_ terminalVisible: Bool) -> Content
     @State private var console = false
@@ -526,7 +533,7 @@ struct GremlinPaneHost<Content: View>: View {
                         .accessibilityHidden(!console)
                     if !console {
                         GremlinMarketTranscript(root: URL(fileURLWithPath: observer.root), market: market,
-                                                name: name, visible: visible, thread: observer.thread == true)
+                                                name: name, visible: visible, thread: observer.thread == true, focused: focused, actionBorderColor: actionBorderColor, requestFocus: requestFocus)
                             .id(observer)
                             .simultaneousGesture(TapGesture().onEnded { requestFocus() })
                     }
@@ -550,12 +557,21 @@ private struct GremlinMarketTranscript: View {
     let market: String
     let name: String
     let visible: Bool
+    let focused: Bool
+    let actionBorderColor: Color
     let thread: Bool
+    let requestFocus: () -> Void
+    @State private var marketDraft = ""
+    @State private var marketError = ""
+    @State private var marketOnline = false
     @StateObject private var panel: GizmoChatPanel
     @State private var status = "Waiting for agent output…"
     @State private var followsRPC = false
 
-    init(root: URL, market: String, name: String, visible: Bool, thread: Bool) {
+    init(root: URL, market: String, name: String, visible: Bool, thread: Bool, focused: Bool, actionBorderColor: Color, requestFocus: @escaping () -> Void) {
+        self.focused = focused
+        self.actionBorderColor = actionBorderColor
+        self.requestFocus = requestFocus
         self.thread = thread
         self.root = root
         self.market = market
@@ -566,11 +582,24 @@ private struct GremlinMarketTranscript: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GizmoTranscript(panel: panel, participant: name, source: followsRPC ? "You" : thread ? "Assignment" : "Market")
-            Divider()
-            Text(followsRPC && !panel.status.isEmpty ? panel.status : status)
-                .font(.c12(size: 13.5))
-                .foregroundStyle(.secondary).padding(12)
+            if followsRPC {
+                GizmoChatView(panel: panel, participant: name, focused: focused,
+                              actionBorderColor: actionBorderColor, requestFocus: requestFocus)
+            } else {
+                GizmoTranscript(panel: panel, participant: name, source: thread ? "Assignment" : "Market")
+                Divider()
+                Text(marketError.isEmpty ? status : marketError)
+                    .font(.c12(size: 13.5)).foregroundStyle(.secondary).padding(12)
+                if !thread && marketOnline {
+                    HStack {
+                        TextField("Message \(name)", text: $marketDraft, axis: .vertical)
+                            .textFieldStyle(.plain).lineLimit(1...8).onSubmit { sendMarketMessage() }
+                        Button("Send") { sendMarketMessage() }
+                            .disabled(marketDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .buttonStyle(GizmoActionButtonStyle(font: .c12(size: 13.5), borderColor: actionBorderColor))
+                    }.font(.c12(size: 13.5)).padding()
+                }
+            }
         }
         .task(id: visible) {
             guard visible else { panel.stopObserving(); return }
@@ -590,19 +619,44 @@ private struct GremlinMarketTranscript: View {
                 }
                 let update = thread ? await reader.pollThread() : await reader.poll()
                 if Task.isCancelled { return }
-                if let rows = update.rows {
+                if thread, update.rows != nil, let saved = await reader.savedChat() {
+                    var turns = saved.reduce(into: [GizmoChatPanel.Turn]()) { turns, data in
+                        if let message = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+                            GizmoChatPanel.Turn.append(message, to: &turns)
+                        }
+                    }
+                    if let last = turns.indices.last, turns[last].reply == nil,
+                       let summary = await reader.finishedSummary() {
+                        turns[last].reply = summary
+                    }
+                    panel.showMarketOutput(turns)
+                } else if let rows = update.rows {
                     panel.showMarketOutput(rows.map { row in
-                        GizmoChatPanel.Turn(user: row.source, activity: row.steps.map {
+                        GizmoChatPanel.Turn(user: row.source, userLabel: row.userLabel, activity: row.steps.map {
                             GizmoChatPanel.Activity(author: $0.author, text: $0.text, literal: true)
                         }, reply: row.reply, started: row.started, ended: row.ended)
                     }, inProgress: rows.last?.active == true)
                 }
+                marketOnline = !thread && update.status != "Offline" && update.status != "Market finished"
                 status = update.status
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
             }
         }
         .onDisappear { panel.stopObserving() }
     }
+
+    private func sendMarketMessage() {
+        let text = marketDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        do {
+            try MarketOutputReader.enqueue(text, directory: root.appendingPathComponent("runtime/\(market)"), name: name)
+            marketDraft = ""
+            marketError = ""
+        } catch {
+            marketError = error.localizedDescription
+        }
+    }
+
 }
 
 /// Tail the participant's local ledger replica. Empty consensus blocks never become transcript rows.
@@ -613,6 +667,7 @@ private actor MarketOutputReader {
     }
     struct Row: Sendable {
         var source: String?
+        var userLabel: String?
         var reply: String?
         var steps: [Step] = []
         var started: Double?
@@ -663,6 +718,31 @@ private actor MarketOutputReader {
         let state: String
         var summary: String?
         var landings: [Landing]?
+    }
+
+    func savedChat() -> [Data]? {
+        let file = directory.appendingPathComponent(".gremlin-sessions/chat.sqlite")
+        var database: OpaquePointer?
+        guard sqlite3_open_v2(file.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+            sqlite3_close(database)
+            return nil
+        }
+        defer { sqlite3_close(database) }
+        var statement: OpaquePointer?
+        let sql = "SELECT body FROM (SELECT rowid,body FROM messages ORDER BY rowid DESC LIMIT 1000) ORDER BY rowid"
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else { return nil }
+        defer { sqlite3_finalize(statement) }
+        var rows = [Data]()
+        while sqlite3_step(statement) == SQLITE_ROW, let bytes = sqlite3_column_blob(statement, 0) {
+            rows.append(Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, 0))))
+        }
+        return rows
+    }
+
+    func finishedSummary() -> String? {
+        guard let lastThreadState, let state = try? JSONDecoder().decode(ThreadOutput.self, from: lastThreadState),
+              state.state == "finished" else { return nil }
+        return state.summary
     }
 
     private var lastThreadState: Data?
@@ -752,6 +832,46 @@ private actor MarketOutputReader {
         return true
     }
 
+    // Publish through the same participant-scoped answer inbox that the
+    // resident worker already claims. The rename makes partial requests invisible.
+    static func enqueue(_ text: String, directory: URL, name: String) throws {
+        guard text.utf8.count <= 256 * 1024 else {
+            throw NSError(domain: "Agora", code: 1, userInfo: [NSLocalizedDescriptionKey: "Message exceeds 256 KiB."])
+        }
+        let inbox = directory.appendingPathComponent("net/.standalone/\(name)/inbox")
+        let fm = FileManager.default
+        let timestamp = Int(Date().timeIntervalSince1970)
+        let nonce = UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "")
+        let id = "\(timestamp)-\(nonce)"
+        let staging = inbox.appendingPathComponent(".chat-\(nonce)")
+        try fm.createDirectory(at: staging, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        defer { try? fm.removeItem(at: staging) }
+        let prompt = "Operator message to \(name). Reply with a JSON object containing a string field named answer using market-inbox reply \(id). Then continue your market assignment.\n\n" + text
+        for (file, value) in [("operator-message", text), ("kind", "answer"), ("deadline", String(timestamp + 1800)), ("prompt.txt", prompt)] {
+            try Data(value.utf8).write(to: staging.appendingPathComponent(file))
+        }
+        try fm.moveItem(at: staging, to: inbox.appendingPathComponent(id))
+    }
+
+    private var previousMessages = [String]()
+    private func operatorRows(in inbox: URL) -> ([Row], Bool) {
+        let requests = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil)) ?? []
+        var rows = [Row]()
+        var signature = [String]()
+        for request in requests.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) where !request.lastPathComponent.hasPrefix(".") {
+            guard let prompt = try? String(contentsOf: request.appendingPathComponent("operator-message"), encoding: .utf8) else { continue }
+            let raw = try? Data(contentsOf: request.appendingPathComponent("reply.txt"))
+            let reply = raw.flatMap { (try? JSONSerialization.jsonObject(with: $0) as? [String: Any])?["answer"] as? String ?? String(data: $0, encoding: .utf8) }
+            let deadline = (try? String(contentsOf: request.appendingPathComponent("deadline"), encoding: .utf8)).flatMap(Double.init) ?? 0
+            let answer = reply ?? (Date().timeIntervalSince1970 >= deadline ? "Delivery expired" : "Queued for " + name)
+            rows.append(Row(source: prompt, userLabel: "You", reply: answer))
+            signature.append(request.lastPathComponent + answer)
+        }
+        let changed = signature != previousMessages
+        previousMessages = signature
+        return (rows, changed)
+    }
+
     func poll() -> (rows: [Row]?, status: String) {
         let node = directory.appendingPathComponent("net/\(name)")
         let url = node.appendingPathComponent("blocks.log")
@@ -799,6 +919,9 @@ private actor MarketOutputReader {
         let status = finished ? "Market finished" : !online ? "Offline" :
             history.isEmpty ? "Waiting for agent output…" : "Following market output"
         let inbox = directory.appendingPathComponent("net/.standalone/\(name)/inbox")
+        let (messages, messagesChanged) = operatorRows(in: inbox)
+        transcript += messages
+        changed = changed || messagesChanged
         if online, !finished, let requests = try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil) {
             for request in requests where FileManager.default.fileExists(atPath: request.appendingPathComponent("claimed").path) {
                 let kind = try? String(contentsOf: request.appendingPathComponent("kind"), encoding: .utf8)
