@@ -169,10 +169,10 @@ struct SidebarGraphPayload: Encodable, Equatable {
         }
         let dark = colorScheme == .dark
         let theme = Theme(
-            // c12: Everforest Dark Soft tones (fg, grey2, bg3, bg2).
+            // c12: Everforest Dark Soft tones (fg, grey2, bg4, bg2).
             ink: dark ? "#D3C6AA" : "#1F1F1F",
             muted: dark ? "#9DA9A0" : "#6E6E6E",
-            edge: dark ? "#4D5960" : "#C4C4C4",
+            edge: dark ? "#555F66" : "#C4C4C4",
             accent: PanelFocusBorder.color(workspace: manager.selectedWorkspace, focused: true).hexString(),
             surface: dark ? "#434F55" : "#FFFFFF",
             waiting: dark ? BrandColors.accentHex : BrandColors.accentLightHex,

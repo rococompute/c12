@@ -153,7 +153,7 @@ try {
   // Edges are one quiet colour, whatever the colour of the node they leave.
   const edges = await page.locator('g.links line').evaluateAll(lines => lines.map(line => line.getAttribute('stroke')));
   assert.ok(edges.length);
-  assert.deepEqual([...new Set(edges)], ['#4d5960']);
+  assert.deepEqual([...new Set(edges)], ['#555f66']);
   checks.push('thread CI nodes; edges in one colour');
   checks.push('Builds are purple in a dedicated pane and as a tab.');
   const browserTab = { id: 'qa', type: 'terminal', title: 'renamed', agoraObserver: observer('browser') };

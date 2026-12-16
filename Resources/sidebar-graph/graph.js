@@ -40,7 +40,7 @@
   }
   var container = document.getElementById("graph");
   var empty = document.getElementById("empty");
-  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#4d5960", accent: "#a7c080", surface: "#1e1e1e", done: "#dbbc7f", waiting: "#a7c080", fontSize: 12, fontFamilies: [] };
+  var theme = { ink: "#e6e6e6", muted: "#8a8a8a", edge: "#555f66", accent: "#a7c080", surface: "#1e1e1e", done: "#dbbc7f", waiting: "#a7c080", fontSize: 12, fontFamilies: [] };
   // Labels use the terminal's font. Ghostty's default, JetBrains Mono, is
   // bundled (vendor/fonts.css); start loading it before the first fit
   // measures label widths.
