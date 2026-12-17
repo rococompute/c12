@@ -61,10 +61,8 @@ const orchestrator = model({
     members: [{ ...workspace('captain', [pane('agent', [surface('sh', 'sh')])]),
       orchestrator: true, title: 'captain · orchestrator on windows · running on runner' }] }],
 }, theme, d3).nodes.find(node => node.id === 'captain');
-shown(orchestrator);
+hidden(orchestrator);
 assert.ok(orchestrator.label.includes('running on runner'));
-
-console.log('sidebar graph labels: roots and leaves stay visible');
 
 const registry = (id, expanded) => ({
   kind: 'group', id, isAgora: true, members: [],
@@ -80,12 +78,16 @@ assert(dbs.every(n => n.fillColor === '#DBBC7F'));
 assert.deepEqual(dbs.map(n => n.outlined), [false, true]); // closed, open
 const closedID = 'primary/databases/notes'; // selected, but closed: no outline
 assert.equal(model(databasePayload, theme, d3, closedID).nodes.find(n => n.id === closedID).outlined, false);
-assert(dbs.every(n => !n.labelOnHover));
+shown(dbs[0]);  // Collapsed database is a visible leaf.
+hidden(dbs[1]); // Expanded database has table children.
 assert(dbs[1].ring);
 const tables = dbGraph.nodes.filter(n => n.kind === 'table');
 assert.deepEqual(tables.map(n => n.label), ['messages', 'requests']);
 assert(tables.every(n => n.parent === privateID));
+tables.forEach(shown);
 assert(tables.every(n => n.fillColor === '#DBBC7F'));
 const selectedTable = model(databasePayload, theme, d3, tables[0].id).nodes.find(n => n.id === tables[0].id);
 assert(selectedTable.ring && selectedTable.outlined);
 assert.equal(selectedTable.fillColor, '#DBBC7F');
+
+console.log('sidebar graph labels: roots and leaves stay visible');

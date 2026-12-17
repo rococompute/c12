@@ -355,7 +355,7 @@
     // between them appears only while the pointer is over it.
     var branch = new Set(links.map(function (link) { return link.source; }));
     nodes.forEach(function (node) {
-      node.labelOnHover = !!(node.parent && branch.has(node.id) && !node.orchestrator && node.kind !== "database");
+      node.labelOnHover = !!(node.parent && branch.has(node.id));
     });
     return { nodes: nodes, links: links };
   }

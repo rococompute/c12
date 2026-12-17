@@ -34,7 +34,7 @@ try {
   const transcriptPositions = await page.evaluate(() => {
     const scroll = document.scrollingElement;
     const atBottom = () => scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
-    const message = {user: '# Question', reply: '**Answer**', label: 'Thought for 2s', steps: [], partial: ''};
+    const message = {user: '# Question', reply: '**Answer**', label: 'Worked for 2s', steps: [], partial: ''};
     updateTranscript(0, Array(40).fill(message));
     const openedAtBottom = scroll.scrollTop > 0 && atBottom();
     updateTranscript(40, [message]);
@@ -44,15 +44,30 @@ try {
     const stayed = scroll.scrollTop === 100;
     scroll.scrollTop = scroll.scrollHeight;
     const details = document.querySelector('article:last-child details');
-    updateTranscript(41, [{label: 'Thinking...', partial: 'More'}]);
+    updateTranscript(41, [{label: 'Working...', partial: 'More'}]);
     details.open = true;
     scroll.scrollTop = scroll.scrollHeight;
-    updateTranscript(41, [{label: 'Thinking...', partial: 'More paragraphs.\n\n'.repeat(20)}]);
+    updateTranscript(41, [{label: 'Working...', partial: 'More paragraphs.\n\n'.repeat(20)}]);
     return [openedAtBottom, followed, stayed, atBottom(), details.open,
       !!document.querySelector('article h1'), !!document.querySelector('article strong')];
   });
   assert.ok(transcriptPositions.every(Boolean), 'Gizmo retains scroll intent and renders Markdown during updates');
   scenario('Gizmo transcript follows the bottom and preserves scrollback');
+  const steps = [
+    {author: 'run_bash(...)', text: 'echo "<b>literal</b>"', literal: true},
+    {author: 'run_bash output', text: '<b>literal</b>', literal: true}
+  ];
+  await page.evaluate(steps => updateTranscript(0, [{user: 'Test', steps, label: 'Working...'}]), steps);
+  const working = page.locator('article > details');
+  await working.locator(':scope > summary').click();
+  const calls = working.locator('details');
+  assert.deepEqual(await calls.evaluateAll(nodes => nodes.map(node => node.open)), [false, false]);
+  await calls.first().locator('summary').press('Enter');
+  assert.equal(await calls.first().locator('.content').innerText(), steps[0].text);
+  assert.equal(await calls.first().locator('b').count(), 0);
+  await page.evaluate(steps => updateTranscript(0, [{user: 'Test', steps, label: 'Worked for 2s', reply: 'Done'}]), steps);
+  assert.deepEqual(await calls.evaluateAll(nodes => nodes.map(node => node.open)), [true, false]);
+  scenario('Working steps disclose independently and retain selection on completion');
   await page.goto(pathToFileURL(path.join(bundle,'index.html')).href);
   await page.waitForFunction(()=>window.testMessages.some(m=>m.type==='ready'));
   const policy=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

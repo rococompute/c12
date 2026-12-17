@@ -10,9 +10,9 @@ function element(tag, className) {
   return node;
 }
 
-function row() {
-  const node = element("div", "row");
-  node.append(element("div", "author"), element("div", "content"));
+function row(collapsible = false) {
+  const node = element(collapsible ? "details" : "div", "row");
+  node.append(element(collapsible ? "summary" : "div", "author"), element("div", "content"));
   return node;
 }
 
@@ -39,12 +39,16 @@ function turn() {
 
 function renderSteps(details) {
   const steps = details.lastChild;
-  details.steps.forEach((step, i) => {
-    updateRow(steps.children[i] ?? steps.appendChild(row()), step.author, step.text, step.literal);
-  });
-  if (details.partial) {
-    updateRow(steps.children[details.steps.length] ?? steps.appendChild(row()), details.speaker ?? "Gizmo", details.partial);
+  function updateStep(i, author, text, literal, partial = false) {
+    const node = steps.children[i] ?? steps.appendChild(row(true));
+    // A streaming entry may be replaced by a different call at this index.
+    if (node.partial !== partial || node.firstChild.textContent !== author ||
+        (!partial && node.source !== text)) node.open = false;
+    node.partial = partial;
+    updateRow(node, author, text, literal);
   }
+  details.steps.forEach((step, i) => updateStep(i, step.author, step.text, step.literal));
+  if (details.partial) updateStep(details.steps.length, details.speaker ?? "Gizmo", details.partial, false, true);
   while (steps.children.length > details.steps.length + Number(!!details.partial)) steps.lastChild.remove();
 }
 

@@ -749,10 +749,18 @@ final class MarkdownPanel: Panel, ObservableObject {
     // MARK: - File I/O
 
     func recoverAvailableFile() {
-        guard !isClosed, isFileUnavailable, let path = filePath,
-              FileManager.default.isReadableFile(atPath: path) else { return }
+        guard !isClosed, let path = filePath else { return }
+        var current = stat()
+        guard stat(path, &current) == 0 else { return }
+        var watched = stat()
+        let watchesCurrentFile = fileDescriptor >= 0 && fstat(fileDescriptor, &watched) == 0
+            && watched.st_dev == current.st_dev && watched.st_ino == current.st_ino
+        guard isFileUnavailable || !watchesCurrentFile else { return }
+        if !watchesCurrentFile {
+            stopFileWatcher()
+            startFileWatcher()
+        }
         loadFileContent()
-        if fileWatchSource == nil { startFileWatcher() }
     }
 
     private func loadFileContent() {

@@ -590,6 +590,7 @@ private final class AgoraRegistryIntegration {
             }
         }
         guard let planPanel = markdown else { return }
+        planPanel.recoverAvailableFile()
         if let initial { _ = workspace.closePanel(initial.id, force: true) }
 
         let reviewKey = plan.key + "/review"

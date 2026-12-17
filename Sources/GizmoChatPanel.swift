@@ -52,16 +52,21 @@ final class GizmoChatPanel: Panel {
             }
             if role == "toolResult" {
                 if !text.isEmpty {
-                    turns[i].activity.append(Activity(author: message["toolName"] as? String ?? "Tool", text: text, literal: true))
+                    turns[i].activity.append(Activity(author: (message["toolName"] as? String).map { "\($0) output" } ?? "Tool output", text: text, literal: true))
                 }
                 return
             }
-            let toolStep = message["stopReason"] as? String == "toolUse" || blocks.contains { $0["type"] as? String == "toolCall" }
+            let hasToolCall = blocks.contains { $0["type"] as? String == "toolCall" }
+            let shellStep = message["stopReason"] as? String == "toolUse" && !hasToolCall
             var answer: [String] = []
             for block in blocks {
                 switch block["type"] as? String {
                 case "toolCall":
-                    turns[i].activity.append(Activity(author: "Tool", text: block["name"] as? String ?? "Tool call", literal: true))
+                    let name = block["name"] as? String ?? "Tool"
+                    let arguments = block["arguments"] as? [String: Any] ?? [:]
+                    let encoded = try? JSONSerialization.data(withJSONObject: arguments, options: [.prettyPrinted, .sortedKeys])
+                    let body = arguments["command"] as? String ?? encoded.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                    turns[i].activity.append(Activity(author: "\(name)(...)", text: body, literal: true))
                 case "text":
                     guard let part = block["text"] as? String, !part.isEmpty else { continue }
                     var commentary = false
@@ -69,12 +74,16 @@ final class GizmoChatPanel: Panel {
                        let fields = (try? JSONSerialization.jsonObject(with: Data(signature.utf8))) as? [String: Any] {
                         commentary = fields["phase"] as? String == "commentary"
                     }
-                    if toolStep || commentary { turns[i].activity.append(Activity(author: "Gizmo", text: part)) }
+                    if shellStep { turns[i].activity.append(Activity(author: "run_bash(...)", text: part, literal: true)) }
+                    else if hasToolCall || commentary { turns[i].activity.append(Activity(author: "Gizmo", text: part)) }
                     else { answer.append(part) }
                 default: break
                 }
             }
-            if blocks.isEmpty && !text.isEmpty { answer.append(text) }
+            if blocks.isEmpty && !text.isEmpty {
+                if shellStep { turns[i].activity.append(Activity(author: "run_bash(...)", text: text, literal: true)) }
+                else { answer.append(text) }
+            }
             if !answer.isEmpty {
                 // A later assistant step in the same user turn supersedes this reply.
                 if let previous = turns[i].reply { turns[i].activity.append(Activity(author: "Gizmo", text: previous)) }
@@ -465,8 +474,8 @@ private struct GizmoTranscript: NSViewRepresentable {
                 let turn = turns[index]
                 let latest = index == turns.count - 1
                 var row: [String: Any] = [
-                    "label": latest && panel.busy && turn.reply == nil ? "Thinking..." :
-                        turn.elapsed.map { "Thought for " + $0 } ?? "Activity",
+                    "label": latest && panel.busy && turn.reply == nil ? "Working..." :
+                        turn.elapsed.map { "Worked for " + $0 } ?? "Activity",
                     "partial": latest ? panel.partial : ""
                 ]
                 if let participant {
@@ -800,7 +809,7 @@ private actor MarketOutputReader {
                 switch event.kind {
                 case "thinking": continue
                 case "compacting": rows[i].steps.append(Step(author: name, text: "Summarizing earlier turns"))
-                case "command": rows[i].steps.append(Step(author: "Shell", text: event.text))
+                case "command": rows[i].steps.append(Step(author: "run_bash(...)", text: event.text))
                 case "result", "error", "rejected", "compacted", "submit", "activity":
                     let label: String
                     switch event.kind {
@@ -817,7 +826,7 @@ private actor MarketOutputReader {
                     rows[i].active = false
                     rows[i].ended = event.time
                     if event.kind == "result" {
-                        let command = rows[i].steps.first(where: { $0.author == "Shell" })?.text
+                        let command = rows[i].steps.first(where: { $0.author == "run_bash(...)" })?.text
                         let program = command?.split(whereSeparator: { $0.isWhitespace }).first
                         let status = event.text.components(separatedBy: .newlines).first ?? label
                         rows[i].reply = program.map { "\($0.prefix(60)) · \(status)" } ?? status
